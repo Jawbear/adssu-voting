@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use App\Models\Program;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
+class UserController extends Controller
+{
+    public function index(Request $request)
+    {
+        $query = User::with('program');
+
+        if ($request->search) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('full_name', 'like', "%{$search}%")
+                  ->orWhere('username', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($request->role) {
+            $query->where('role', $request->role);
+        }
+
+        $users = $query->orderBy('created_at', 'desc')->get();
+        $programs = Program::orderBy('college')->orderBy('name')->get();
+
+        return view('users.index', compact('users', 'programs'));
+    }
+
+    public function store(Request $request)
+    {
+        $request->validate([
+            'username' => 'required|unique:users|max:50',
+            'password' => 'required|min:4',
+            'full_name' => 'required|max:100',
+            'email' => 'required|email|unique:users|max:100',
+            'student_id' => 'nullable|max:50',
+            'program_id' => 'nullable|exists:programs,id',
+            'role' => 'required|in:super_admin,admin,voter',
+        ]);
+
+        User::create([
+            'username' => $request->username,
+            'password' => Hash::make($request->password),
+            'full_name' => $request->full_name,
+            'email' => $request->email,
+            'student_id' => $request->student_id,
+            'program_id' => $request->program_id,
+            'role' => $request->role,
+            'status' => 'active',
+        ]);
+
+        return redirect()->route('users.index')->with('success', 'User created successfully!');
+    }
+
+    public function update(Request $request, User $user)
+    {
+        $request->validate([
+            'program_id' => 'nullable|exists:programs,id',
+        ]);
+
+        $user->update([
+            'program_id' => $request->program_id,
+        ]);
+
+        return redirect()->route('users.index')->with('success', 'User updated successfully!');
+    }
+
+    public function destroy(User $user)
+    {
+        $user->delete();
+        return redirect()->route('users.index')->with('success', 'User deleted successfully!');
+    }
+}

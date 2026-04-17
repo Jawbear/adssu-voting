@@ -12,8 +12,11 @@ RUN a2enmod rewrite
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Configure Apache: serve from /var/www/html/public on port 8080
-RUN echo '<VirtualHost *:8080>\n\
+# Configure Apache to listen on port 8080
+RUN sed -i 's/Listen 80/Listen 8080/' /etc/apache2/ports.conf
+
+# Configure VirtualHost: serve from public/ on port 8080
+RUN printf '<VirtualHost *:8080>\n\
     DocumentRoot /var/www/html/public\n\
     <Directory /var/www/html/public>\n\
         AllowOverride All\n\
@@ -21,9 +24,7 @@ RUN echo '<VirtualHost *:8080>\n\
     </Directory>\n\
     ErrorLog ${APACHE_LOG_DIR}/error.log\n\
     CustomLog ${APACHE_LOG_DIR}/access.log combined\n\
-</VirtualHost>' > /etc/apache2/sites-available/000-default.conf
-
-RUN echo 'Listen 8080' > /etc/apache2/ports.conf
+</VirtualHost>\n' > /etc/apache2/sites-available/000-default.conf
 
 # Set working directory
 WORKDIR /var/www/html
@@ -32,19 +33,18 @@ WORKDIR /var/www/html
 COPY . .
 
 # Fix Windows line endings
-RUN dos2unix /var/www/html/docker-entrypoint.sh || true
+RUN find . -name "*.sh" -exec dos2unix {} \;
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
 
 # Set permissions
-RUN chown -R www-data:www-data storage bootstrap/cache
-RUN chmod -R 775 storage bootstrap/cache
+RUN chown -R www-data:www-data storage bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# Entrypoint
-RUN chmod +x /var/www/html/docker-entrypoint.sh
+# Make entrypoint executable
+RUN chmod +x docker-entrypoint.sh
 
 EXPOSE 8080
 
-ENTRYPOINT ["/var/www/html/docker-entrypoint.sh"]
-CMD ["apache2-foreground"]
+CMD ["bash", "-c", "php artisan migrate --force 2>/dev/null; php artisan storage:link 2>/dev/null; apache2-foreground"]

@@ -9,6 +9,7 @@ RUN apt-get update && apt-get install -y \
     libxml2-dev \
     zip \
     unzip \
+    dos2unix \
     && docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd xml \
     && apt-get clean && rm -rf /var/lib/apt/lists/*
 
@@ -23,6 +24,9 @@ WORKDIR /var/www/html
 
 # Copy project files
 COPY . .
+
+# Fix Windows line endings on shell scripts
+RUN dos2unix /var/www/html/docker-entrypoint.sh
 
 # Install PHP dependencies
 RUN composer install --no-dev --optimize-autoloader --no-interaction
@@ -42,11 +46,10 @@ RUN sed -i '/<Directory \/var\/www\/>/,/<\/Directory>/ s/AllowOverride None/Allo
 # Use Railway's PORT environment variable
 RUN sed -i 's/80/${PORT}/g' /etc/apache2/sites-available/000-default.conf /etc/apache2/ports.conf
 
-# Start script
-COPY docker-entrypoint.sh /usr/local/bin/
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# Entrypoint
+RUN chmod +x /var/www/html/docker-entrypoint.sh
 
 EXPOSE ${PORT}
 
-ENTRYPOINT ["docker-entrypoint.sh"]
+ENTRYPOINT ["/var/www/html/docker-entrypoint.sh"]
 CMD ["apache2-foreground"]

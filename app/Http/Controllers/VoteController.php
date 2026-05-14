@@ -85,7 +85,7 @@ class VoteController extends Controller
 
         $referenceCode = 'VR-' . $vote->created_at->format('Ymd') . '-' . str_pad($user->id, 4, '0', STR_PAD_LEFT) . str_pad($election->id, 2, '0', STR_PAD_LEFT);
         $token = \Illuminate\Support\Facades\Crypt::encryptString($user->id . '|' . $election->id);
-        $verifyUrl = route('verify.receipt', ['token' => $token]);
+        $verifyUrl = request()->getSchemeAndHttpHost() . '/verify-receipt?token=' . urlencode($token);
 
         return view('elections.receipt', compact('election', 'user', 'vote', 'referenceCode', 'verifyUrl'));
     }

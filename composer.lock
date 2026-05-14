@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d966b8e02e7699d1417155b4d52a56b8",
+    "content-hash": "a7d57d259b95b9fd51d80a5c8e058bd4",
     "packages": [
         {
             "name": "asm89/stack-cors",
@@ -8660,9 +8660,7 @@
     ],
     "aliases": [],
     "minimum-stability": "dev",
-    "stability-flags": {
-        "simplesoftwareio/simple-qrcode": 10
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

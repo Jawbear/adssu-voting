@@ -22,6 +22,9 @@ Route::middleware('guest')->group(function () {
     Route::get('/access-denied', [AuthController::class, 'accessDenied'])->name('google.denied');
 });
 
+// Public verification route
+Route::get('/verify-receipt', [VoteController::class, 'verifyReceipt'])->name('verify.receipt');
+
 // Authenticated routes
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -54,6 +57,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:voter')->group(function () {
         Route::get('/vote/{election}', [VoteController::class, 'showBallot'])->name('elections.vote');
         Route::post('/vote/{election}', [VoteController::class, 'submitVote'])->name('elections.submitVote');
+        Route::get('/vote/{election}/receipt', [VoteController::class, 'receipt'])->name('elections.receipt');
     });
 
     // Results (all authenticated users)

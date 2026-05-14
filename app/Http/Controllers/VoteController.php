@@ -67,7 +67,58 @@ class VoteController extends Controller
             }
         });
 
-        return redirect()->route('elections.vote', $election)->with('success', '🎉 Your vote has been submitted successfully!');
+        return redirect()->route('elections.receipt', $election)->with('success', '🎉 Your vote has been submitted successfully!');
+    }
+
+    public function receipt(Election $election)
+    {
+        $user = auth()->user();
+
+        // Check if voted
+        $vote = Vote::where('voter_id', $user->id)
+                    ->where('election_id', $election->id)
+                    ->first();
+
+        if (!$vote) {
+            return redirect()->route('elections.index')->with('error', 'No voting record found for this election.');
+        }
+
+        $referenceCode = 'VR-' . $vote->created_at->format('Ymd') . '-' . str_pad($user->id, 4, '0', STR_PAD_LEFT) . str_pad($election->id, 2, '0', STR_PAD_LEFT);
+        $token = \Illuminate\Support\Facades\Crypt::encryptString($user->id . '|' . $election->id);
+        $verifyUrl = route('verify.receipt', ['token' => $token]);
+
+        return view('elections.receipt', compact('election', 'user', 'vote', 'referenceCode', 'verifyUrl'));
+    }
+
+    public function verifyReceipt(Request $request)
+    {
+        try {
+            $token = $request->query('token');
+            if (!$token) {
+                return abort(404, 'No verification token provided.');
+            }
+            
+            $decrypted = \Illuminate\Support\Facades\Crypt::decryptString($token);
+            [$voterId, $electionId] = explode('|', $decrypted);
+
+            $user = \App\Models\User::findOrFail($voterId);
+            $election = Election::findOrFail($electionId);
+            
+            $vote = Vote::where('voter_id', $user->id)
+                        ->where('election_id', $election->id)
+                        ->first();
+
+            if (!$vote) {
+                return abort(404, 'No voting record found.');
+            }
+
+            $referenceCode = 'VR-' . $vote->created_at->format('Ymd') . '-' . str_pad($user->id, 4, '0', STR_PAD_LEFT) . str_pad($election->id, 2, '0', STR_PAD_LEFT);
+
+            return view('elections.verify', compact('user', 'election', 'vote', 'referenceCode'));
+            
+        } catch (\Exception $e) {
+            return abort(400, 'Invalid or expired voting receipt.');
+        }
     }
 
     public function results()

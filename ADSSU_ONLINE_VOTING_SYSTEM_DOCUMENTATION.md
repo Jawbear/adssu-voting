@@ -46,13 +46,21 @@
 - 6.2 Code Flow — CREATE: Voter Registration — 37
 - 6.3 Code Flow — CREATE: Create Election by Admin — 39
 
+### CHAPTER 7: Deployment & Production Infrastructure
+- 7.1 Deployment Platform — 40
+- 7.2 Docker Configuration — 40
+- 7.3 Railway Nixpacks Configuration — 41
+- 7.4 Environment Variables — 41
+
 ---
 
 ## PRELIMINARIES
 
-This document presents the complete technical and functional documentation of the **ADSSU Online Voting System (OVS)**, a web-based application developed to digitize and streamline the conduct of student elections at Agusan Del Sur State University. The document is organized into six (6) chapters covering the system overview, architecture, UML diagrams, entity-relationship model, and data entry implementation.
+This document presents the complete technical and functional documentation of the **ADSSU Online Voting System (OVS)**, a web-based application developed to digitize and streamline the conduct of student elections at Agusan Del Sur State University. The document is organized into seven (7) chapters covering the system overview, architecture, UML diagrams, entity-relationship model, data entry implementation, and deployment infrastructure.
 
-The system was developed using a modern web technology stack: **Laravel 10.x (PHP 8.x)** as the full-stack application framework, **Blade** templating with **Tailwind CSS** for the front-end interface, and **MySQL 8.x** as the relational database engine. **Google OAuth 2.0** is integrated for institutional authentication. The application supports three distinct user roles — **Super Admin**, **Admin**, and **Voter** — each with their own dashboard and set of privileges.
+The system was developed using a modern web technology stack: **Laravel 10.x (PHP 8.x)** as the full-stack application framework, **Blade** templating with **Tailwind CSS** for the front-end interface, and **MySQL 8.x** as the relational database engine. **Google OAuth 2.0** is integrated for institutional authentication. The application supports three distinct user roles — **Super Admin**, **Admin**, and **Voter** — each with their own dashboard and set of privileges. The system enforces a **one-time program selection** policy for voters, where once a voter selects their academic program, it is permanently locked and can only be changed by an administrator.
+
+The application is deployed to **Railway** using Docker containerization for production hosting, with automated database migrations and program seeding on startup.
 
 This documentation is submitted in partial fulfillment of the requirements for **ITCC 104 — Relational Database Management System** under the supervision of **Bernie S. Balighot, LPT, MIT, IT Chairperson**.
 
@@ -74,6 +82,7 @@ This documentation is submitted in partial fulfillment of the requirements for *
 - Figure 12: Sequence Diagram — Manage Election Programs (UPDATE)
 - Figure 13: Sequence Diagram — Logout as Admin
 - Figure 14: Entity Relationship Diagram — online_voting_system
+- Figure 15: Deployment Architecture — Railway + Docker
 
 ---
 
@@ -98,6 +107,7 @@ This documentation is submitted in partial fulfillment of the requirements for *
 - Table 17: Data Dictionary — positions
 - Table 18: Data Dictionary — candidates
 - Table 19: Data Dictionary — votes
+- Table 20: Environment Variables — Production Deployment
 
 ---
 
@@ -115,16 +125,26 @@ This documentation is submitted in partial fulfillment of the requirements for *
 **Appendix B: Blade Views**
 - auth/login.blade.php — Login page with Google OAuth
 - auth/register.blade.php — Voter registration form with program selection
+- auth/access-denied.blade.php — Access denied page for non-institutional emails
 - elections/index.blade.php — Admin election management dashboard
 - elections/voter-index.blade.php — Voter election listing (filtered by program)
+- elections/show.blade.php — Admin election detail with positions and candidates management
 - elections/vote.blade.php — Voting ballot page
-- elections/results.blade.php — Election results with statistics
+- elections/results-index.blade.php — Election results listing page
+- elections/results.blade.php — Detailed election results with statistics
 - users/index.blade.php — User management with program assignment
-- profile/show.blade.php — User profile editing page
+- profile/show.blade.php — User profile editing page with one-time program lock
+- layouts/app.blade.php — Main application layout with sidebar navigation
 
 **Appendix C: Database**
 - Name: online_voting_system | Type: MySQL 8.x | Engine: InnoDB
 - 7 Tables: users, elections, programs, election_program, positions, candidates, votes
+
+**Appendix D: Deployment Files**
+- Dockerfile — Docker container configuration for PHP 8.2 with MySQL extensions
+- nixpacks.toml — Railway Nixpacks build configuration
+- docker-entrypoint.sh — Container startup script
+- .env — Environment variable configuration (production secrets excluded)
 
 ---
 
@@ -134,7 +154,7 @@ This documentation is submitted in partial fulfillment of the requirements for *
 
 The **ADSSU Online Voting System (OVS)** is a web-based application that enables Agusan Del Sur State University to conduct secure, transparent, and organized student elections digitally. It was built using **Laravel 10.x (PHP 8.x)**, **Blade templates with Tailwind CSS**, **Alpine.js**, and **MySQL 8.x** as a school project for ITCC 104.
 
-There are three types of users: the **Super Admin**, the **Admin**, and the **Voter**. The Super Admin can manage users, elections, positions, candidates, and program restrictions. The Admin can create and manage elections, positions, and candidates. The Voter can register, select their program, browse active elections (filtered by their program), cast votes, view results, and manage their profile. The system enforces that students can only vote in elections designated for their specific academic program, while supporting school-wide elections accessible to all programs. This document covers the READ and CREATE functionalities of the system.
+There are three types of users: the **Super Admin**, the **Admin**, and the **Voter**. The Super Admin can manage users, elections, positions, candidates, and program restrictions. The Admin can create and manage elections, positions, and candidates. The Voter can register, select their program (one-time only — locked after first selection), browse active elections (filtered by their program), cast votes, view results, and manage their profile. The system enforces that students can only vote in elections designated for their specific academic program, while supporting school-wide elections accessible to all programs. A **one-time program selection** policy prevents voters from switching programs to access restricted elections; only administrators can change a voter's program after it has been set. This document covers the READ and CREATE functionalities of the system.
 
 ### 1.2 Target Users of the System
 
@@ -153,11 +173,12 @@ There are three types of users: the **Super Admin**, the **Admin**, and the **Vo
 
 **Voter (Student)**
 - Can register using an institutional @adssu.edu.ph email or sign in with Google OAuth
-- Must select their academic program during registration
+- Must select their academic program during registration (one-time selection — locked permanently after first choice)
 - Can view only elections that are open to their program or are school-wide
 - Can cast one vote per position in each eligible election
 - Can view election results after an election closes
-- Can edit their profile to update their program, name, and password
+- Can edit their profile to update their name, student ID, and password
+- **Cannot** change their program after initial selection — must contact an administrator
 
 ### 1.3 Objectives of the System
 
@@ -172,6 +193,8 @@ There are three types of users: the **Super Admin**, the **Admin**, and the **Vo
 **Objective 5:** To enforce a structured voting workflow where a voter can only cast a ballot if they have a valid account with a matching program, ensuring that all votes are associated with eligible students.
 
 **Objective 6:** To implement secure authentication for all users using bcrypt password hashing and Google OAuth 2.0, protecting user credentials and restricting access to @adssu.edu.ph institutional emails only.
+
+**Objective 7:** To prevent election fraud through a one-time program selection mechanism for voters. Once a voter selects their academic program, the choice is permanently locked and can only be changed by a Super Admin, ensuring students cannot switch programs to gain unauthorized access to program-restricted elections.
 
 ### 1.4 Scope of the System
 
@@ -194,10 +217,12 @@ There are three types of users: the **Super Admin**, the **Admin**, and the **Vo
 **Voter Privileges**
 - Register using full name, student ID, email (@adssu.edu.ph), program selection, username, and password.
 - Alternatively, sign in using Google OAuth with an @adssu.edu.ph account.
+- Select their academic program once (first-time selection only — **permanently locked after initial choice**).
 - View active elections filtered by their assigned program (only eligible elections shown).
 - Cast one vote per position in an eligible election.
 - View election results after an election is closed.
-- Edit their profile to update their name, student ID, program, and password.
+- Edit their profile to update their name, student ID, and password.
+- **Cannot** change their program after initial selection — must contact an administrator for program reassignment.
 - Log out.
 
 ### 1.5 Technology Stack
@@ -444,11 +469,11 @@ The following tables provide detailed descriptions for each identified use case 
 |---|---|
 | Use Case Name | Edit Profile |
 | Actor | Voter / Admin / Super Admin |
-| Description | A user edits their own profile information including program assignment |
+| Description | A user edits their own profile information. For voters, program selection is a one-time action — once set, the program field is permanently locked. |
 | Pre-conditions | User must be authenticated |
-| Main Flow | 1. User clicks "My Profile" in the sidebar. 2. System displays profile page with current info. 3. User can edit: Full Name, Student ID, Program/Course (dropdown), and Password. 4. User clicks "Save Changes". 5. System validates and updates the user record. |
-| Post-conditions | User record is updated. If program changed, the user's election eligibility is recalculated on next page load. |
-| Alternative Flow | Password change requires entering current password first. |
+| Main Flow | 1. User clicks "My Profile" in the sidebar. 2. System loads user profile with program relationship and checks if program is locked (`$programLocked = $user->isVoter() && $user->program_id !== null`). 3. System displays profile page with current info. 4. **If voter has no program set:** System shows a warning banner ("You can only set your program once. Choose carefully.") and an editable program dropdown. **If voter already has a program:** System shows the program as a disabled/locked field with a lock icon and message ("Program is locked. Contact the election administrator to change it."). **If admin or super admin:** Program dropdown is always editable. 5. User can edit: Full Name, Student ID, and Password. 6. User clicks "Save Changes". 7. System validates input and updates the user record. For voters, the server enforces the one-time lock: `if ($user->program_id === null && $request->program_id) { $user->program_id = $request->program_id; }` — if program is already set, the value is silently ignored. |
+| Post-conditions | User record is updated. If voter set their program for the first time, it is now permanently locked. The user's election eligibility is recalculated on next page load based on their program. |
+| Alternative Flow | Password change requires entering current password first (validated via `Hash::check()`). If current password is incorrect, error is shown. New password must be confirmed (password confirmation validation). Admin and Super Admin users can freely change their program at any time. |
 
 ---
 
@@ -535,7 +560,7 @@ The three main participants in every interaction are:
 **Sequence Diagram: Edit Profile (UPDATE)**
 
 > *Prompt for app.diagrams.net:*
-> Create a UML Sequence Diagram with three lifelines: "User (Browser)", "Laravel Server (ProfileController)", "MySQL Database". Steps: 1. User sends GET /profile. 2. Server loads user with program relationship. 3. Server queries all programs. 4. DB returns programs. 5. Server returns profile view. 6. User edits fields and sends PUT /profile. 7. Server validates input. 8. Server updates user record (name, student_id, program_id, optional password). 9. DB confirms update. 10. Server redirects with success. Title: "Figure 7: Sequence Diagram — Edit Profile (UPDATE)"
+> Create a UML Sequence Diagram with three lifelines: "User (Browser)", "Laravel Server (ProfileController)", "MySQL Database". Steps: 1. User sends GET /profile. 2. Server loads user with program relationship. 3. Server checks program lock status: `$programLocked = $user->isVoter() && $user->program_id !== null`. 4. Server queries all programs from DB. 5. DB returns programs list. 6. Server returns profile view with `$programLocked` flag. 7. **If voter with no program:** Browser shows editable program dropdown with one-time warning. **If voter with program set:** Browser shows locked program field (disabled input with lock icon). 8. User edits allowed fields and sends PUT /profile. 9. Server validates input. 10. **Server enforces one-time program lock:** For voters, only sets `program_id` if it is currently null — if already set, the submitted value is silently ignored. For admins, program is always updated. 11. Server updates user record (name, student_id, conditional program_id, optional password). 12. DB confirms update. 13. Server redirects with success. Title: "Figure 7: Sequence Diagram — Edit Profile (UPDATE)"
 
 ---
 
@@ -610,8 +635,8 @@ The ERD shows all the tables in the database, their columns, and how they are co
 | program_id | BIGINT UNSIGNED | NULLABLE, FK → programs.id | User's academic program |
 | google_id | VARCHAR(255) | NULLABLE | Google OAuth identifier |
 | avatar | VARCHAR(255) | NULLABLE | Google profile picture URL |
-| role | ENUM | NOT NULL, DEFAULT 'voter' | User role: super_admin, admin, voter |
-| status | VARCHAR(20) | NOT NULL, DEFAULT 'active' | Account status: active, inactive |
+| role | ENUM('super_admin','admin','voter') | NOT NULL, DEFAULT 'voter' | User role: super_admin, admin, voter |
+| status | ENUM('active','inactive') | NOT NULL, DEFAULT 'active' | Account status: active, inactive |
 | created_at | TIMESTAMP | NULLABLE | Record creation timestamp |
 | updated_at | TIMESTAMP | NULLABLE | Record update timestamp |
 
@@ -626,7 +651,7 @@ The ERD shows all the tables in the database, their columns, and how they are co
 | description | TEXT | NULLABLE | Election description |
 | start_date | DATE | NOT NULL | Voting start date |
 | end_date | DATE | NOT NULL | Voting end date |
-| status | ENUM | NOT NULL, DEFAULT 'pending' | Election status: pending, active, closed |
+| status | ENUM('pending','active','closed') | NOT NULL, DEFAULT 'pending' | Election status: pending, active, closed |
 | created_at | TIMESTAMP | NULLABLE | Record creation timestamp |
 | updated_at | TIMESTAMP | NULLABLE | Record update timestamp |
 
@@ -663,8 +688,7 @@ The ERD shows all the tables in the database, their columns, and how they are co
 | description | TEXT | NULLABLE | Position description |
 | max_votes | INT | NOT NULL, DEFAULT 1 | Maximum votes allowed |
 | display_order | INT | NOT NULL, DEFAULT 0 | Display order in ballot |
-| created_at | TIMESTAMP | NULLABLE | Record creation timestamp |
-| updated_at | TIMESTAMP | NULLABLE | Record update timestamp |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation timestamp |
 
 ---
 
@@ -677,8 +701,8 @@ The ERD shows all the tables in the database, their columns, and how they are co
 | full_name | VARCHAR(100) | NOT NULL | Candidate's full name |
 | party | VARCHAR(100) | NULLABLE | Party or affiliation |
 | platform | TEXT | NULLABLE | Campaign platform/statement |
-| created_at | TIMESTAMP | NULLABLE | Record creation timestamp |
-| updated_at | TIMESTAMP | NULLABLE | Record update timestamp |
+| photo_url | VARCHAR(255) | NULLABLE | URL to candidate's photo |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Record creation timestamp |
 
 ---
 
@@ -691,8 +715,7 @@ The ERD shows all the tables in the database, their columns, and how they are co
 | election_id | BIGINT UNSIGNED | FK → elections.id, ON DELETE CASCADE | The election being voted in |
 | position_id | BIGINT UNSIGNED | FK → positions.id, ON DELETE CASCADE | The position being voted for |
 | candidate_id | BIGINT UNSIGNED | FK → candidates.id, ON DELETE CASCADE | The selected candidate |
-| created_at | TIMESTAMP | NULLABLE | Record creation timestamp |
-| updated_at | TIMESTAMP | NULLABLE | Record update timestamp |
+| voted_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Timestamp when the vote was cast |
 
 ### 5.3 Entity Relationship Diagram
 
@@ -700,13 +723,13 @@ The ERD shows all the tables in the database, their columns, and how they are co
 
 > Create an Entity Relationship Diagram (ERD) for the "online_voting_system" database with the following 7 tables and their relationships:
 >
-> **users** (id PK, username, password, full_name, email, student_id, program_id FK, google_id, avatar, role, status, timestamps)
-> **elections** (id PK, title, description, start_date, end_date, status, timestamps)
-> **programs** (id PK, college, name, abbreviation)
-> **election_program** (election_id FK, program_id FK) — composite PK
-> **positions** (id PK, election_id FK, title, description, max_votes, display_order, timestamps)
-> **candidates** (id PK, position_id FK, full_name, party, platform, timestamps)
-> **votes** (id PK, voter_id FK, election_id FK, position_id FK, candidate_id FK, timestamps)
+> **users** (id PK, username, password, full_name, email, student_id, google_id, avatar, program_id FK, role ENUM, status ENUM, created_at, updated_at)
+> **elections** (id PK, title, description, start_date, end_date, status ENUM, created_at, updated_at)
+> **programs** (id PK, college, name, abbreviation) — 27 seeded records, no timestamps
+> **election_program** (election_id FK, program_id FK) — composite PK, no timestamps
+> **positions** (id PK, election_id FK, title, description, max_votes, display_order, created_at) — single timestamp only
+> **candidates** (id PK, position_id FK, full_name, party, platform, photo_url, created_at) — single timestamp only
+> **votes** (id PK, voter_id FK, election_id FK, position_id FK, candidate_id FK, voted_at) — uses voted_at instead of timestamps
 >
 > Relationships:
 > - programs 1──M users (one program has many users)
@@ -861,6 +884,110 @@ VALUES ('CCIS Student Council Election 2026', 'Vote for your college leaders', '
 INSERT INTO election_program (election_id, program_id) VALUES (1, 7);
 INSERT INTO election_program (election_id, program_id) VALUES (1, 8);
 ```
+
+---
+
+## CHAPTER 7: DEPLOYMENT & PRODUCTION INFRASTRUCTURE
+
+### 7.1 Deployment Platform
+
+The ADSSU Online Voting System is deployed to **Railway**, a cloud platform-as-a-service (PaaS) that supports Docker-based deployments with managed MySQL databases. The production environment uses:
+
+- **Railway App Service** — Hosts the Laravel PHP application in a Docker container
+- **Railway MySQL Add-on** — Provides a managed MySQL 8.x database instance
+- **HTTPS** — Railway automatically provisions SSL certificates for secure connections
+
+### 7.2 Docker Configuration
+
+The application uses a custom `Dockerfile` based on `php:8.2-cli` with the following setup:
+
+```dockerfile
+FROM php:8.2-cli
+
+# Install system dependencies and PHP extensions
+RUN apt-get update && apt-get install -y \
+    git curl libpng-dev libonig-dev libxml2-dev zip unzip \
+    && docker-php-ext-install pdo_mysql mbstring xml bcmath \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+# Install Composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /var/www/html
+
+# Copy composer files first (for Docker layer caching)
+COPY composer.json composer.lock ./
+
+# Install dependencies with increased memory
+RUN COMPOSER_MEMORY_LIMIT=-1 composer install --no-dev --optimize-autoloader --no-interaction --no-scripts
+
+# Copy rest of files
+COPY . .
+
+# Run post-install scripts
+RUN composer dump-autoload --optimize
+
+# Set permissions
+RUN chmod -R 777 storage bootstrap/cache
+
+EXPOSE 8080
+
+CMD php artisan migrate --force 2>/dev/null; php artisan db:seed --force 2>/dev/null; php artisan serve --host=0.0.0.0 --port=${PORT:-8080}
+```
+
+**Key features:**
+- Uses Docker multi-stage build for efficient layer caching (composer files copied first)
+- Installs only production dependencies (`--no-dev`)
+- Automatically runs migrations and seeders on startup
+- Serves on configurable port via `$PORT` environment variable (Railway standard)
+
+### 7.3 Railway Nixpacks Configuration
+
+An alternative build configuration is provided via `nixpacks.toml` for Railway's native Nixpacks builder:
+
+```toml
+[phases.setup]
+nixPkgs = ["...", "php82", "php82Extensions.pdo", "php82Extensions.pdo_mysql",
+           "php82Extensions.mbstring", "php82Extensions.xml", "php82Extensions.curl",
+           "php82Extensions.gd", "php82Extensions.bcmath", "php82Extensions.tokenizer",
+           "php82Extensions.zip"]
+
+[phases.install]
+cmds = ["composer install --no-dev --optimize-autoloader", "npm install"]
+
+[phases.build]
+cmds = ["npm run production", "php artisan view:cache"]
+
+[start]
+cmd = "php artisan migrate --force && php artisan serve --host=0.0.0.0 --port=${PORT:-8080}"
+```
+
+### 7.4 Environment Variables
+
+**Table 20: Environment Variables — Production Deployment**
+
+| Variable | Description | Example Value |
+|---|---|---|
+| APP_ENV | Application environment | production |
+| APP_KEY | Laravel encryption key | base64:... (auto-generated) |
+| APP_DEBUG | Debug mode (must be false in production) | false |
+| APP_URL | Production URL | https://your-app.railway.app |
+| DB_CONNECTION | Database driver | mysql |
+| DB_HOST | MySQL host (from Railway) | roundhouse.proxy.rlwy.net |
+| DB_PORT | MySQL port (from Railway) | 12345 |
+| DB_DATABASE | Database name | railway |
+| DB_USERNAME | Database username | root |
+| DB_PASSWORD | Database password | (provided by Railway) |
+| GOOGLE_CLIENT_ID | Google OAuth client ID | (from Google Cloud Console) |
+| GOOGLE_CLIENT_SECRET | Google OAuth client secret | (from Google Cloud Console) |
+| GOOGLE_REDIRECT_URI | OAuth callback URL | https://your-app.railway.app/auth/google/callback |
+| PORT | Server port (Railway injects this) | 8080 |
+
+**Important Production Notes:**
+- `APP_DEBUG` must be set to `false` to prevent exposing sensitive information
+- The `GOOGLE_REDIRECT_URI` must be updated to match the production URL and registered in the Google Cloud Console
+- Laravel's `TrustProxies` middleware should be configured to handle Railway's reverse proxy headers for correct HTTPS detection
+- Database credentials are automatically provided by Railway when a MySQL add-on is attached
 
 ---
 

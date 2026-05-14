@@ -49,7 +49,67 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
-        @media print { .no-print { display: none !important; } body { background: white; } }
+        /* ── Print-only elements: hidden on screen ── */
+        .print-header, .print-stats-table, .print-position-block, .print-footer-section { display: none !important; }
+
+        @media print {
+            /* Show print elements */
+            .print-header, .print-stats-table, .print-position-block, .print-footer-section { display: block !important; }
+            .print-signatures { display: flex !important; }
+
+            /* Hide screen-only elements */
+            .no-print { display: none !important; }
+
+            /* Reset body */
+            body, body[x-data] {
+                background: white !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Hide background overlay */
+            body > div.fixed,
+            div.fixed.inset-0 {
+                display: none !important;
+            }
+
+            /* Hide sidebar (desktop + mobile) */
+            aside, aside.hidden, aside[x-show] {
+                display: none !important;
+            }
+
+            /* Hide mobile topbar */
+            div.lg\\:hidden.fixed {
+                display: none !important;
+            }
+
+            /* Hide footer */
+            footer {
+                display: none !important;
+            }
+
+            /* Reset main layout — remove sidebar margin */
+            div.flex-1.lg\\:ml-\\[260px\\] {
+                margin-left: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Reset content containers */
+            main {
+                padding: 0 !important;
+            }
+            .max-w-6xl {
+                max-width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Page settings */
+            @page {
+                size: A4 portrait;
+                margin: 10mm 12mm;
+            }
+        }
         ::selection { background: #D1FAE5; color: #064E3B; }
     </style>
 </head>

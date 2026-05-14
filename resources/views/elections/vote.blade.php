@@ -51,7 +51,7 @@
                 <div class="p-4 sm:p-5 space-y-3">
                     @foreach($position->candidates as $candidate)
                         <label class="block cursor-pointer group">
-                            <input type="radio" name="votes[{{ $position->id }}]" value="{{ $candidate->id }}" required class="hidden peer">
+                            <input type="radio" name="votes[{{ $position->id }}]" value="{{ $candidate->id }}" class="opacity-0 absolute w-4 h-4 peer">
                             <div class="border-2 border-dark-200 rounded-2xl p-4 sm:p-5 peer-checked:border-brand-500 peer-checked:bg-brand-50/50 peer-checked:shadow-glow transition-all duration-300 hover:border-dark-300 group-hover:shadow-md">
                                 <div class="flex items-start gap-3 sm:gap-4">
                                     {{-- Radio indicator --}}
@@ -75,22 +75,29 @@
                         </label>
                     @endforeach
                 </div>
+                @error('votes.' . $position->id)
+                    <div class="px-5 py-3 bg-red-50 border-t border-red-100 text-red-600 text-sm font-semibold flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                        Please select a candidate for {{ $position->title }}.
+                    </div>
+                @enderror
             </div>
         @endforeach
 
         <div class="bg-white rounded-2xl border border-dark-200/60 shadow-glass p-6 sm:p-8 text-center fade-up">
             <p class="text-dark-500 mb-6 text-sm">Review your selections carefully. <strong class="text-dark-700">This action cannot be undone.</strong></p>
             <button type="submit" id="submitBtn"
-                class="bg-gradient-to-r from-gold-500 to-gold-600 text-dark-900 px-12 py-4 rounded-2xl font-extrabold text-base hover:from-gold-600 hover:to-gold-700 transition-all shadow-xl shadow-gold-500/25 hover:shadow-gold-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0"
-                onclick="return confirm('Submit your vote? This cannot be undone.')">
+                class="bg-gradient-to-r from-gold-500 to-gold-600 text-dark-900 px-12 py-4 rounded-2xl font-extrabold text-base hover:from-gold-600 hover:to-gold-700 transition-all shadow-xl shadow-gold-500/25 hover:shadow-gold-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0">
                 Submit My Vote
             </button>
         </div>
     </form>
 @endif
+@endsection
 
 @section('scripts')
 <script>
+    // Handle custom radio button styling
     document.querySelectorAll('input[type="radio"]').forEach(radio => {
         radio.addEventListener('change', function() {
             document.querySelectorAll(`input[name="${this.name}"]`).forEach(r => {
@@ -107,6 +114,52 @@
             if(dot) { dot.classList.remove('hidden'); dot.classList.remove('scale-0'); }
         });
     });
+
+    // Handle form submission and validation
+    document.getElementById('voteForm').addEventListener('submit', function(e) {
+        let isValid = true;
+        let firstMissedPosition = null;
+
+        // Check each position block (which has an ID from the backend loop)
+        const positions = document.querySelectorAll('.bg-white.rounded-2xl.border.border-dark-200\\/60.shadow-glass.overflow-hidden.mb-5.fade-up');
+        
+        positions.forEach(positionBlock => {
+            const radios = positionBlock.querySelectorAll('input[type="radio"]');
+            if(radios.length > 0) {
+                const name = radios[0].name;
+                const isChecked = document.querySelector(`input[name="${name}"]:checked`);
+                
+                if (!isChecked) {
+                    isValid = false;
+                    if (!firstMissedPosition) {
+                        firstMissedPosition = positionBlock;
+                    }
+                    
+                    // Add a red highlight to the missed block
+                    positionBlock.style.borderColor = '#ef4444';
+                    positionBlock.style.boxShadow = '0 0 15px rgba(239, 68, 68, 0.2)';
+                } else {
+                    // Reset styling if valid
+                    positionBlock.style.borderColor = '';
+                    positionBlock.style.boxShadow = '';
+                }
+            }
+        });
+
+        if (!isValid) {
+            e.preventDefault(); // Stop submission
+            alert('Please select a candidate for every position before submitting.');
+            
+            // Scroll to the first missed position
+            if (firstMissedPosition) {
+                firstMissedPosition.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+        } else {
+            // Form is valid, ask for confirmation
+            if (!confirm('Submit your vote? This cannot be undone.')) {
+                e.preventDefault(); // Cancel submission if they click 'Cancel'
+            }
+        }
+    });
 </script>
-@endsection
 @endsection

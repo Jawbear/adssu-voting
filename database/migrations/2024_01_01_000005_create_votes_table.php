@@ -15,6 +15,9 @@ return new class extends Migration
             $table->foreignId('position_id')->constrained('positions')->onDelete('cascade');
             $table->foreignId('candidate_id')->constrained('candidates')->onDelete('cascade');
             $table->timestamp('voted_at')->useCurrent();
+
+            // Prevent double-voting: one vote per voter per position per election
+            $table->unique(['voter_id', 'election_id', 'position_id']);
         });
     }
 

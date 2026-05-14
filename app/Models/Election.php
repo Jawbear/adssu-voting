@@ -13,6 +13,31 @@ class Election extends Model
         'end_date' => 'date',
     ];
 
+    /**
+     * Auto-close expired elections and auto-activate pending ones on every access.
+     */
+    protected static function booted()
+    {
+        static::retrieved(function () {
+            // Only run once per request
+            if (app()->bound('elections_auto_status_checked')) return;
+            app()->instance('elections_auto_status_checked', true);
+
+            $today = now()->startOfDay();
+
+            // Auto-close: active elections past their end_date
+            static::where('status', 'active')
+                ->where('end_date', '<', $today)
+                ->update(['status' => 'closed']);
+
+            // Auto-activate: pending elections that have reached their start_date
+            static::where('status', 'pending')
+                ->where('start_date', '<=', $today)
+                ->where('end_date', '>=', $today)
+                ->update(['status' => 'active']);
+        });
+    }
+
     public function positions()
     {
         return $this->hasMany(Position::class)->orderBy('display_order');

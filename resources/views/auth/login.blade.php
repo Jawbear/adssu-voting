@@ -95,6 +95,18 @@
                 <p class="text-center text-brand-700 text-[10px] font-semibold mt-3 bg-brand-50/50 rounded-lg px-3 py-2 border border-brand-100">
                     <svg class="w-3 h-3 inline-block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg> Students: Use your <strong>@adssu.edu.ph</strong> Google account
                 </p>
+
+                {{-- Register Button --}}
+                <div class="mt-4 pt-4 border-t border-gray-100">
+                    <p class="text-center text-gray-500 text-[10px] font-medium mb-2">Don't have an account?</p>
+                    <a href="https://adssuvoting.me/register"
+                        class="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-brand-50 to-brand-100/80 border-2 border-brand-200 rounded-xl py-2.5 font-semibold text-sm text-brand-700 hover:from-brand-100 hover:to-brand-200/80 hover:border-brand-300 hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0">
+                        <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                        <span>Register Manually</span>
+                    </a>
+                </div>
             </div>
         </div>
 

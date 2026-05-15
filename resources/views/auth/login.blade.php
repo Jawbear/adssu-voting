@@ -73,6 +73,11 @@
                     </button>
                 </form>
 
+                {{-- Forgot Password --}}
+                <div class="text-right mt-2">
+                    <a href="{{ route('password.forgot') }}" class="text-brand-600 text-xs font-semibold hover:text-brand-700 transition">Forgot Password?</a>
+                </div>
+
                 {{-- Divider --}}
                 <div class="flex items-center gap-3 my-4">
                     <div class="flex-1 h-px bg-gray-200"></div>

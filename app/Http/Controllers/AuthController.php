@@ -248,6 +248,147 @@ class AuthController extends Controller
         }
     }
 
+    // ─── Forgot Password ────────────────────────────────────────────
+
+    /**
+     * Show the forgot password form.
+     */
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Send a password reset OTP to the user's email.
+     */
+    public function sendResetOtp(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email',
+        ]);
+
+        $user = User::where('email', $request->email)->first();
+        if (!$user) {
+            return back()->withErrors(['email' => 'No account found with that email address.'])->withInput();
+        }
+
+        // Generate 6-digit OTP
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        // Remove any previous OTP for this email
+        OtpVerification::where('email', $request->email)->delete();
+
+        // Store OTP with password_reset type
+        OtpVerification::create([
+            'email' => $request->email,
+            'otp' => $otp,
+            'form_data' => json_encode(['type' => 'password_reset', 'user_id' => $user->id]),
+            'expires_at' => $expiresAt,
+        ]);
+
+        // Send OTP email
+        $mailResult = $this->sendOtpEmail($request->email, $user->full_name, $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['email' => $mailResult])->withInput();
+        }
+
+        session([
+            'reset_email' => $request->email,
+            'reset_expires_at' => $expiresAt->timestamp,
+        ]);
+
+        return redirect()->route('password.showReset');
+    }
+
+    /**
+     * Show the reset password form (OTP + new password).
+     */
+    public function showResetPassword()
+    {
+        if (!session('reset_email')) {
+            return redirect()->route('password.forgot');
+        }
+        return view('auth.reset-password');
+    }
+
+    /**
+     * Verify OTP and reset the password.
+     */
+    public function resetPassword(Request $request)
+    {
+        $request->validate([
+            'otp' => 'required|string|size:6',
+            'password' => 'required|min:4|confirmed',
+        ]);
+
+        $email = session('reset_email');
+        if (!$email) {
+            return redirect()->route('password.forgot')->withErrors(['email' => 'Session expired. Please try again.']);
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+
+        if (!$record) {
+            return back()->withErrors(['otp' => 'No verification code found. Please try again.']);
+        }
+
+        if ($record->isExpired()) {
+            $record->delete();
+            return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
+        }
+
+        if ($record->otp !== $request->otp) {
+            return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
+        }
+
+        // OTP valid — update password
+        $formData = $record->getFormData();
+        $user = User::find($formData['user_id'] ?? 0);
+
+        if (!$user) {
+            return back()->withErrors(['otp' => 'User not found. Please try again.']);
+        }
+
+        $user->update(['password' => Hash::make($request->password)]);
+
+        // Cleanup
+        $record->delete();
+        session()->forget(['reset_email', 'reset_expires_at']);
+
+        return redirect()->route('login')->with('success', 'Password reset successfully! Please login with your new password.');
+    }
+
+    /**
+     * Resend password reset OTP.
+     */
+    public function resendResetOtp()
+    {
+        $email = session('reset_email');
+        if (!$email) {
+            return redirect()->route('password.forgot');
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+        if (!$record) {
+            return redirect()->route('password.forgot')->withErrors(['email' => 'Session expired. Please try again.']);
+        }
+
+        $user = User::where('email', $email)->first();
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        $record->update(['otp' => $otp, 'expires_at' => $expiresAt]);
+
+        $mailResult = $this->sendOtpEmail($email, $user->full_name ?? 'Student', $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['otp' => $mailResult]);
+        }
+
+        session(['reset_expires_at' => $expiresAt->timestamp]);
+        return back()->with('otp_resent', true);
+    }
+
     public function logout()
     {
         Auth::logout();

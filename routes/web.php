@@ -19,6 +19,13 @@ Route::middleware('guest')->group(function () {
     Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp'])->name('register.verifyOtp');
     Route::post('/register/resend-otp', [AuthController::class, 'resendOtp'])->name('register.resendOtp');
 
+    // Forgot Password
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.forgot');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->name('password.sendOtp');
+    Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.showReset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
+    Route::post('/reset-password/resend-otp', [AuthController::class, 'resendResetOtp'])->name('password.resendOtp');
+
     // Google OAuth (students auto-register via Google)
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
     Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');

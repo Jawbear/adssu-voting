@@ -430,40 +430,152 @@ class AuthController extends Controller
             return redirect()->route('google.denied')->with('denied_email', $email);
         }
 
-        // ── Find or create the user ──
+        // ── Check if user already exists ──
         $user = User::where('google_id', $googleUser->getId())->first();
 
-        if (!$user) {
-            // Check if the email already exists from manual registration
-            $user = User::where('email', $email)->first();
-
-            if ($user) {
-                // Link Google account to existing user
-                $user->update([
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $googleUser->getAvatar(),
-                ]);
-            } else {
-                // Create a brand new user as voter (program can be set later by admin)
-                $user = User::create([
-                    'username' => Str::before($email, '@'),
-                    'password' => Hash::make(Str::random(24)),
-                    'full_name' => $googleUser->getName(),
-                    'email' => $email,
-                    'google_id' => $googleUser->getId(),
-                    'avatar' => $googleUser->getAvatar(),
-                    'role' => 'voter',
-                    'status' => 'active',
-                ]);
-            }
-        } else {
-            // Update avatar on every login
+        if ($user) {
+            // Returning user — update avatar and log in
             $user->update(['avatar' => $googleUser->getAvatar()]);
+            Auth::login($user);
+            return redirect()->route('dashboard');
         }
 
-        Auth::login($user);
+        // Check if the email already exists from manual registration
+        $user = User::where('email', $email)->first();
 
+        if ($user) {
+            // Link Google account to existing user and log in
+            $user->update([
+                'google_id' => $googleUser->getId(),
+                'avatar' => $googleUser->getAvatar(),
+            ]);
+            Auth::login($user);
+            return redirect()->route('dashboard');
+        }
+
+        // ── NEW USER: Require OTP verification ──
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        // Remove any previous OTP for this email
+        OtpVerification::where('email', $email)->delete();
+
+        // Store Google user data + OTP
+        OtpVerification::create([
+            'email' => $email,
+            'otp' => $otp,
+            'form_data' => json_encode([
+                'type' => 'google_signup',
+                'google_id' => $googleUser->getId(),
+                'full_name' => $googleUser->getName(),
+                'avatar' => $googleUser->getAvatar(),
+                'email' => $email,
+            ]),
+            'expires_at' => $expiresAt,
+        ]);
+
+        // Send OTP email
+        $mailResult = $this->sendOtpEmail($email, $googleUser->getName(), $otp);
+        if ($mailResult !== true) {
+            return redirect()->route('login')->withErrors(['login' => $mailResult]);
+        }
+
+        session([
+            'google_otp_email' => $email,
+            'google_otp_expires_at' => $expiresAt->timestamp,
+        ]);
+
+        return redirect()->route('google.otp');
+    }
+
+    /**
+     * Show OTP verification form for Google sign-up.
+     */
+    public function showGoogleOtpForm()
+    {
+        if (!session('google_otp_email')) {
+            return redirect()->route('login');
+        }
+        return view('auth.verify-google-otp');
+    }
+
+    /**
+     * Verify Google sign-up OTP and create the user.
+     */
+    public function verifyGoogleOtp(Request $request)
+    {
+        $request->validate(['otp' => 'required|string|size:6']);
+
+        $email = session('google_otp_email');
+        if (!$email) {
+            return redirect()->route('login')->withErrors(['login' => 'Session expired. Please try Google sign-in again.']);
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+
+        if (!$record) {
+            return back()->withErrors(['otp' => 'No verification code found. Please try again.']);
+        }
+
+        if ($record->isExpired()) {
+            $record->delete();
+            return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
+        }
+
+        if ($record->otp !== $request->otp) {
+            return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
+        }
+
+        // OTP valid — create the user from Google data
+        $formData = $record->getFormData();
+
+        $user = User::create([
+            'username' => Str::before($formData['email'], '@'),
+            'password' => Hash::make(Str::random(24)),
+            'full_name' => $formData['full_name'],
+            'email' => $formData['email'],
+            'google_id' => $formData['google_id'],
+            'avatar' => $formData['avatar'],
+            'role' => 'voter',
+            'status' => 'active',
+        ]);
+
+        // Cleanup
+        $record->delete();
+        session()->forget(['google_otp_email', 'google_otp_expires_at']);
+
+        Auth::login($user);
         return redirect()->route('dashboard');
+    }
+
+    /**
+     * Resend Google sign-up OTP.
+     */
+    public function resendGoogleOtp()
+    {
+        $email = session('google_otp_email');
+        if (!$email) {
+            return redirect()->route('login');
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+        if (!$record) {
+            return redirect()->route('login')->withErrors(['login' => 'Session expired. Please try Google sign-in again.']);
+        }
+
+        $formData = $record->getFormData();
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        $record->update(['otp' => $otp, 'expires_at' => $expiresAt]);
+
+        $mailResult = $this->sendOtpEmail($email, $formData['full_name'] ?? 'Student', $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['otp' => $mailResult]);
+        }
+
+        session(['google_otp_expires_at' => $expiresAt->timestamp]);
+        return back()->with('otp_resent', true);
     }
 
     /**

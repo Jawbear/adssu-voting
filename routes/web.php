@@ -30,6 +30,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
     Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
     Route::get('/access-denied', [AuthController::class, 'accessDenied'])->name('google.denied');
+
+    // Google sign-up OTP verification
+    Route::get('/auth/google/verify-otp', [AuthController::class, 'showGoogleOtpForm'])->name('google.otp');
+    Route::post('/auth/google/verify-otp', [AuthController::class, 'verifyGoogleOtp'])->name('google.verifyOtp');
+    Route::post('/auth/google/resend-otp', [AuthController::class, 'resendGoogleOtp'])->name('google.resendOtp');
 });
 
 // Public verification route

@@ -26,7 +26,7 @@ class ProfileController extends Controller
 
         $request->validate([
             'full_name' => 'required|max:100',
-            'student_id' => 'nullable|max:50',
+            'student_id' => 'nullable|max:50|regex:/^M-/i|unique:users,student_id,' . $user->id,
             'program_id' => 'nullable|exists:programs,id',
             'current_password' => 'nullable',
             'new_password' => 'nullable|min:8|confirmed',

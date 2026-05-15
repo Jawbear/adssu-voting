@@ -57,7 +57,7 @@
                     {{-- Student ID --}}
                     <div>
                         <label class="block text-gray-700 font-semibold text-sm mb-2">Student ID</label>
-                        <input type="text" name="student_id" value="{{ old('student_id', $user->student_id) }}" placeholder="2024-00123"
+                        <input type="text" name="student_id" value="{{ old('student_id', $user->student_id) }}" placeholder="M-2024-00123"
                             class="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 transition-all font-medium">
                     </div>
 

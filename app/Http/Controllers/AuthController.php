@@ -99,7 +99,7 @@ class AuthController extends Controller
         } catch (\Exception $e) {
             Log::error('OTP Mail Error: ' . $e->getMessage());
             return back()->withErrors([
-                'email' => 'Failed to send verification email. Please try again later.'
+                'email' => 'Mail error: ' . $e->getMessage()
             ])->withInput();
         }
 

@@ -141,7 +141,7 @@
                             </div>
                             <div>
                                 <label class="block text-gray-700 font-semibold text-sm mb-1.5">Password</label>
-                                <input type="password" name="password" required placeholder="Min 4 characters"
+                                <input type="password" name="password" required placeholder="Min 8 characters"
                                     class="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 transition-all font-medium">
                             </div>
                         </div>

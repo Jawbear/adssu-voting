@@ -123,7 +123,7 @@
                         </div>
                         <div>
                             <label class="block text-gray-600 text-xs font-semibold mb-1.5">New Password</label>
-                            <input type="password" name="new_password" placeholder="Min 4 chars"
+                            <input type="password" name="new_password" placeholder="Min 8 chars"
                                 class="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl px-4 py-3 text-sm focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-4 focus:ring-brand-500/10 transition-all font-medium">
                         </div>
                         <div>

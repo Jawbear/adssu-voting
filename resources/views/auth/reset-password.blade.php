@@ -82,7 +82,7 @@
 
                     <div class="mb-3">
                         <label class="block text-gray-700 font-semibold text-xs mb-1">New Password</label>
-                        <input type="password" name="password" required placeholder="Min 4 characters"
+                        <input type="password" name="password" required placeholder="Min 8 characters"
                             class="w-full bg-gray-50 border-2 border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-900 focus:outline-none focus:border-brand-500 focus:bg-white focus:ring-3 focus:ring-brand-500/10 transition-all font-medium">
                     </div>
                     <div class="mb-4">

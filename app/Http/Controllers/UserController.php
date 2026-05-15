@@ -36,7 +36,7 @@ class UserController extends Controller
     {
         $request->validate([
             'username' => 'required|unique:users|max:50',
-            'password' => 'required|min:4',
+            'password' => 'required|min:8',
             'full_name' => 'required|max:100',
             'email' => 'required|email|unique:users|max:100',
             'student_id' => 'nullable|max:50',

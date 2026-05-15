@@ -29,7 +29,7 @@ class ProfileController extends Controller
             'student_id' => 'nullable|max:50',
             'program_id' => 'nullable|exists:programs,id',
             'current_password' => 'nullable',
-            'new_password' => 'nullable|min:4|confirmed',
+            'new_password' => 'nullable|min:8|confirmed',
         ]);
 
         $user->full_name = $request->full_name;

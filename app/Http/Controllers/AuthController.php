@@ -5,12 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Program;
 use App\Models\OtpVerification;
-use App\Mail\OtpMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Str;
 
@@ -93,14 +92,10 @@ class AuthController extends Controller
             'expires_at' => $expiresAt,
         ]);
 
-        // Send OTP email
-        try {
-            Mail::to($request->email)->send(new OtpMail($otp, $request->full_name));
-        } catch (\Exception $e) {
-            Log::error('OTP Mail Error: ' . $e->getMessage());
-            return back()->withErrors([
-                'email' => 'Mail error: ' . $e->getMessage()
-            ])->withInput();
+        // Send OTP email via Brevo HTTP API
+        $mailResult = $this->sendOtpEmail($request->email, $request->full_name, $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['email' => $mailResult])->withInput();
         }
 
         // Store email in session for the OTP page
@@ -199,16 +194,58 @@ class AuthController extends Controller
 
         $formData = $record->getFormData();
 
-        try {
-            Mail::to($email)->send(new OtpMail($otp, $formData['full_name'] ?? 'Student'));
-        } catch (\Exception $e) {
-            Log::error('OTP Resend Error: ' . $e->getMessage());
-            return back()->withErrors(['otp' => 'Failed to resend verification email.']);
+        $mailResult = $this->sendOtpEmail($email, $formData['full_name'] ?? 'Student', $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['otp' => $mailResult]);
         }
 
         session(['otp_expires_at' => $expiresAt->timestamp]);
 
         return back()->with('otp_resent', true);
+    }
+
+    /**
+     * Send OTP email via Brevo HTTP API (bypasses Railway SMTP port blocks).
+     */
+    private function sendOtpEmail(string $toEmail, string $fullName, string $otp)
+    {
+        $apiKey = env('BREVO_API_KEY');
+        if (!$apiKey) {
+            Log::error('BREVO_API_KEY not set');
+            return 'Mail service not configured. Please contact admin.';
+        }
+
+        try {
+            $htmlContent = view('emails.otp', [
+                'otp' => $otp,
+                'fullName' => $fullName,
+            ])->render();
+
+            $response = Http::withHeaders([
+                'api-key' => $apiKey,
+                'Content-Type' => 'application/json',
+            ])->post('https://api.brevo.com/v3/smtp/email', [
+                'sender' => [
+                    'name' => env('MAIL_FROM_NAME', 'ADSSU Voting System'),
+                    'email' => env('MAIL_FROM_ADDRESS', 'joverarocha@gmail.com'),
+                ],
+                'to' => [
+                    ['email' => $toEmail, 'name' => $fullName],
+                ],
+                'subject' => 'Your ADSSU Voting System Verification Code',
+                'htmlContent' => $htmlContent,
+            ]);
+
+            if ($response->successful()) {
+                return true;
+            }
+
+            Log::error('Brevo API Error: ' . $response->body());
+            return 'Mail error: ' . ($response->json('message') ?? 'Unknown error from mail service');
+        } catch (\Exception $e) {
+            Log::error('OTP Mail Error: ' . $e->getMessage());
+            return 'Mail error: ' . $e->getMessage();
+        }
     }
 
     public function logout()

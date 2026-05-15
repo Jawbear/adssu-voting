@@ -4,10 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Program;
+use App\Models\OtpVerification;
+use App\Mail\OtpMail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Socialite\Facades\Socialite;
 use Illuminate\Support\Str;
 
@@ -75,18 +78,137 @@ class AuthController extends Controller
             ])->withInput();
         }
 
-        User::create([
-            'username' => $request->username,
-            'password' => Hash::make($request->password),
-            'full_name' => $request->full_name,
+        // Generate 6-digit OTP
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        // Remove any previous OTP for this email
+        OtpVerification::where('email', $request->email)->delete();
+
+        // Store OTP + form data
+        OtpVerification::create([
             'email' => $request->email,
-            'student_id' => $request->student_id,
-            'program_id' => $request->program_id,
+            'otp' => $otp,
+            'form_data' => json_encode($request->only(['username', 'password', 'full_name', 'email', 'student_id', 'program_id'])),
+            'expires_at' => $expiresAt,
+        ]);
+
+        // Send OTP email
+        try {
+            Mail::to($request->email)->send(new OtpMail($otp, $request->full_name));
+        } catch (\Exception $e) {
+            Log::error('OTP Mail Error: ' . $e->getMessage());
+            return back()->withErrors([
+                'email' => 'Failed to send verification email. Please try again later.'
+            ])->withInput();
+        }
+
+        // Store email in session for the OTP page
+        session([
+            'otp_email' => $request->email,
+            'otp_expires_at' => $expiresAt->timestamp,
+        ]);
+
+        return redirect()->route('register.otp');
+    }
+
+    /**
+     * Show the OTP verification form.
+     */
+    public function showOtpForm()
+    {
+        if (!session('otp_email')) {
+            return redirect()->route('register');
+        }
+        return view('auth.verify-otp');
+    }
+
+    /**
+     * Verify the submitted OTP and complete registration.
+     */
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'otp' => 'required|string|size:6',
+        ]);
+
+        $email = session('otp_email');
+        if (!$email) {
+            return redirect()->route('register')->withErrors(['otp' => 'Session expired. Please register again.']);
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+
+        if (!$record) {
+            return back()->withErrors(['otp' => 'No verification code found. Please register again.']);
+        }
+
+        if ($record->isExpired()) {
+            $record->delete();
+            return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
+        }
+
+        if ($record->otp !== $request->otp) {
+            return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
+        }
+
+        // OTP is valid — create the user
+        $formData = $record->getFormData();
+
+        User::create([
+            'username' => $formData['username'],
+            'password' => Hash::make($formData['password']),
+            'full_name' => $formData['full_name'],
+            'email' => $formData['email'],
+            'student_id' => $formData['student_id'] ?? null,
+            'program_id' => $formData['program_id'],
             'role' => 'voter',
             'status' => 'active',
         ]);
 
-        return redirect()->route('login')->with('success', 'Registration successful! Please login.');
+        // Cleanup
+        $record->delete();
+        session()->forget(['otp_email', 'otp_expires_at']);
+
+        return redirect()->route('login')->with('success', 'Registration successful! Your email has been verified. Please login.');
+    }
+
+    /**
+     * Resend a new OTP code.
+     */
+    public function resendOtp(Request $request)
+    {
+        $email = session('otp_email');
+        if (!$email) {
+            return redirect()->route('register');
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+        if (!$record) {
+            return redirect()->route('register')->withErrors(['otp' => 'Session expired. Please register again.']);
+        }
+
+        // Generate new OTP
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        $record->update([
+            'otp' => $otp,
+            'expires_at' => $expiresAt,
+        ]);
+
+        $formData = $record->getFormData();
+
+        try {
+            Mail::to($email)->send(new OtpMail($otp, $formData['full_name'] ?? 'Student'));
+        } catch (\Exception $e) {
+            Log::error('OTP Resend Error: ' . $e->getMessage());
+            return back()->withErrors(['otp' => 'Failed to resend verification email.']);
+        }
+
+        session(['otp_expires_at' => $expiresAt->timestamp]);
+
+        return back()->with('otp_resent', true);
     }
 
     public function logout()

@@ -323,6 +323,25 @@
                     </div>
                 </div>
             @endif
+            {{-- Incomplete Profile Warning --}}
+            @if(auth()->user()->isVoter() && (!auth()->user()->student_id || !auth()->user()->program_id))
+                <div class="px-4 sm:px-6 lg:px-8 {{ session('success') || session('error') ? 'pt-2' : 'pt-[70px] lg:pt-6' }} no-print">
+                    <div class="max-w-6xl mx-auto">
+                        <div class="bg-amber-50 border border-amber-200 text-amber-800 px-5 py-4 rounded-2xl font-medium text-sm flex items-center gap-3 slide-down shadow-sm">
+                            <span class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 flex-shrink-0">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                            </span>
+                            <div class="flex-1">
+                                <span class="font-bold">Complete your profile to vote!</span>
+                                <span class="text-amber-700">Please add your <strong>Student ID</strong> and <strong>Program/Course</strong> before casting your vote.</span>
+                            </div>
+                            <a href="{{ route('profile.show') }}" class="flex-shrink-0 bg-amber-600 text-white px-4 py-2 rounded-xl text-xs font-bold hover:bg-amber-700 transition">
+                                Complete Profile →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
 
             {{-- Page content --}}
             <main class="flex-1 px-4 sm:px-6 lg:px-8 {{ session('success') || session('error') ? 'py-4' : 'pt-[70px] lg:pt-6 pb-6' }} sm:pb-8">

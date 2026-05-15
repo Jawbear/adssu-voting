@@ -13,6 +13,11 @@ class VoteController extends Controller
     {
         $user = auth()->user();
 
+        // Block voters with incomplete profiles
+        if (!$user->student_id || !$user->program_id) {
+            return redirect()->route('profile.show')->with('error', 'Please complete your profile (Student ID and Program) before voting.');
+        }
+
         if ($election->status !== 'active') {
             return redirect()->route('elections.index')->with('error', 'This election is not currently active.');
         }
@@ -34,6 +39,11 @@ class VoteController extends Controller
     public function submitVote(Request $request, Election $election)
     {
         $user = auth()->user();
+
+        // Block voters with incomplete profiles
+        if (!$user->student_id || !$user->program_id) {
+            return redirect()->route('profile.show')->with('error', 'Please complete your profile (Student ID and Program) before voting.');
+        }
 
         // Check program restriction
         if (!$election->isAccessibleBy($user)) {

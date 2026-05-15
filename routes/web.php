@@ -48,6 +48,8 @@ Route::middleware('auth')->group(function () {
     // Profile (all authenticated users)
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile.show');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::post('/profile/password/send-otp', [ProfileController::class, 'sendPasswordOtp'])->name('profile.password.sendOtp');
+    Route::post('/profile/password/verify-otp', [ProfileController::class, 'verifyPasswordOtp'])->name('profile.password.verifyOtp');
 
     // Elections (all authenticated users)
     Route::get('/elections', [ElectionController::class, 'index'])->name('elections.index');

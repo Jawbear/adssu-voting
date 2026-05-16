@@ -73,10 +73,10 @@
                 <form action="{{ route('google.verifyOtp') }}" method="POST" id="otpForm">
                     @csrf
                     <p class="text-gray-700 font-semibold text-xs text-center mb-3">Enter the 6-digit code</p>
-                    <div class="flex justify-center gap-2 mb-5">
+                    <div class="flex justify-center gap-1.5 sm:gap-2 mb-5">
                         @for($i = 0; $i < 6; $i++)
                             <input type="text" maxlength="1" inputmode="numeric" pattern="[0-9]"
-                                class="otp-input w-11 h-13 text-center text-lg font-bold text-gray-900 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none transition-all duration-200"
+                                class="otp-input w-10 sm:w-11 h-12 sm:h-13 text-center text-lg font-bold text-gray-900 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none transition-all duration-200"
                                 data-index="{{ $i }}" autocomplete="off" required>
                         @endfor
                     </div>

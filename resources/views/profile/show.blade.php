@@ -188,11 +188,11 @@
                     </div>
 
                     <p class="text-gray-700 font-semibold text-xs text-center mb-3">Enter the 6-digit code</p>
-                    <div class="flex justify-center gap-2 mb-4">
+                    <div class="flex justify-center gap-1.5 sm:gap-2 mb-4">
                         <template x-for="(_, i) in 6" :key="i">
                             <input type="text" maxlength="1" inputmode="numeric"
                                 x-ref="otpInput"
-                                class="w-11 h-13 text-center text-lg font-bold text-gray-900 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
+                                class="w-10 sm:w-11 h-12 sm:h-13 text-center text-lg font-bold text-gray-900 bg-gray-50 border-2 border-gray-200 rounded-xl focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all"
                                 @input="handleOtpInput($event, i)"
                                 @keydown.backspace="handleOtpBackspace($event, i)"
                                 @paste.prevent="handleOtpPaste($event)"

@@ -37,6 +37,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/auth/google/resend-otp', [AuthController::class, 'resendGoogleOtp'])->name('google.resendOtp');
 });
 
+// Temporary: Seed elections (remove after use)
+Route::get('/seed-elections-x9k2m', function () {
+    (new \Database\Seeders\ElectionSeeder())->run();
+    return 'Seeded 10 elections with positions and candidates!';
+});
+
 // Public verification route
 Route::get('/verify-receipt', [VoteController::class, 'verifyReceipt'])->name('verify.receipt');
 

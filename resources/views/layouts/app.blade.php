@@ -304,7 +304,7 @@
         <div class="flex-1 lg:ml-[260px] flex flex-col min-h-screen relative">
             {{-- Flash Messages --}}
             @if(session('success'))
-                <div class="px-4 sm:px-6 lg:px-8 pt-[70px] lg:pt-6">
+                <div class="px-4 sm:px-6 lg:px-8 pt-[70px] lg:pt-6 no-print">
                     <div class="max-w-6xl mx-auto">
                         <div class="bg-brand-50 border border-brand-200 text-brand-800 px-5 py-4 rounded-2xl font-medium text-sm flex items-center gap-3 slide-down shadow-sm">
                             <span class="w-8 h-8 bg-brand-100 rounded-full flex items-center justify-center text-brand-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></span>
@@ -314,7 +314,7 @@
                 </div>
             @endif
             @if(session('error'))
-                <div class="px-4 sm:px-6 lg:px-8 pt-[70px] lg:pt-6">
+                <div class="px-4 sm:px-6 lg:px-8 pt-[70px] lg:pt-6 no-print">
                     <div class="max-w-6xl mx-auto">
                         <div class="bg-red-50 border border-red-200 text-red-800 px-5 py-4 rounded-2xl font-medium text-sm flex items-center gap-3 slide-down shadow-sm">
                             <span class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center text-red-600 flex-shrink-0"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg></span>

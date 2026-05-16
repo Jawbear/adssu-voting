@@ -82,16 +82,55 @@
                     </div>
                 @enderror
             </div>
-        @endforeach
-
-        <div class="bg-white rounded-2xl border border-dark-200/60 shadow-glass p-6 sm:p-8 text-center fade-up">
+        @endforeach        <div class="bg-white rounded-2xl border border-dark-200/60 shadow-glass p-6 sm:p-8 text-center fade-up">
             <p class="text-dark-500 mb-6 text-sm">Review your selections carefully. <strong class="text-dark-700">This action cannot be undone.</strong></p>
-            <button type="submit" id="submitBtn"
+            <button type="button" id="submitBtn"
                 class="bg-gradient-to-r from-gold-500 to-gold-600 text-dark-900 px-12 py-4 rounded-2xl font-extrabold text-base hover:from-gold-600 hover:to-gold-700 transition-all shadow-xl shadow-gold-500/25 hover:shadow-gold-500/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0">
                 Submit My Vote
             </button>
         </div>
     </form>
+
+    {{-- Validation Error Popup --}}
+    <div id="errorModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeErrorModal()"></div>
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100">
+            <div class="p-6 text-center">
+                <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                </div>
+                <h3 class="text-gray-900 font-bold text-lg mb-2">Incomplete Ballot</h3>
+                <p class="text-gray-500 text-sm mb-5">Please select a candidate for <strong>every position</strong> before submitting your vote.</p>
+                <button onclick="closeErrorModal()" class="bg-gradient-to-r from-brand-600 to-brand-700 text-white px-8 py-3 rounded-xl font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg">
+                    Got it
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {{-- Confirmation Popup --}}
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/60 backdrop-blur-sm" onclick="closeConfirmModal()"></div>
+        <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100">
+            <div class="bg-gradient-to-r from-brand-700 to-brand-600 px-6 py-4 text-center">
+                <div class="w-14 h-14 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-2">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <h3 class="text-white font-bold text-lg">Submit Your Vote?</h3>
+                <p class="text-brand-200 text-sm mt-1">This action cannot be undone.</p>
+            </div>
+            <div class="p-6 flex gap-3">
+                <button onclick="closeConfirmModal()"
+                    class="flex-1 bg-gray-100 text-gray-700 py-3 rounded-xl font-bold text-sm hover:bg-gray-200 transition-all">
+                    Cancel
+                </button>
+                <button onclick="confirmSubmit()"
+                    class="flex-1 bg-gradient-to-r from-gold-500 to-gold-600 text-dark-900 py-3 rounded-xl font-extrabold text-sm hover:from-gold-600 hover:to-gold-700 transition-all shadow-lg shadow-gold-500/25">
+                    Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
 @endif
 @endsection
 
@@ -115,31 +154,38 @@
         });
     });
 
-    // Handle form submission and validation
-    document.getElementById('voteForm').addEventListener('submit', function(e) {
+    function closeErrorModal() {
+        document.getElementById('errorModal').classList.add('hidden');
+        document.getElementById('errorModal').classList.remove('flex');
+    }
+    function closeConfirmModal() {
+        document.getElementById('confirmModal').classList.add('hidden');
+        document.getElementById('confirmModal').classList.remove('flex');
+    }
+    function confirmSubmit() {
+        closeConfirmModal();
+        document.getElementById('voteForm').submit();
+    }
+
+    // Submit button click
+    document.getElementById('submitBtn').addEventListener('click', function() {
         let isValid = true;
         let firstMissedPosition = null;
 
-        // Check each position block (which has an ID from the backend loop)
         const positions = document.querySelectorAll('.bg-white.rounded-2xl.border.border-dark-200\\/60.shadow-glass.overflow-hidden.mb-5.fade-up');
-        
+
         positions.forEach(positionBlock => {
             const radios = positionBlock.querySelectorAll('input[type="radio"]');
             if(radios.length > 0) {
                 const name = radios[0].name;
                 const isChecked = document.querySelector(`input[name="${name}"]:checked`);
-                
+
                 if (!isChecked) {
                     isValid = false;
-                    if (!firstMissedPosition) {
-                        firstMissedPosition = positionBlock;
-                    }
-                    
-                    // Add a red highlight to the missed block
+                    if (!firstMissedPosition) firstMissedPosition = positionBlock;
                     positionBlock.style.borderColor = '#ef4444';
                     positionBlock.style.boxShadow = '0 0 15px rgba(239, 68, 68, 0.2)';
                 } else {
-                    // Reset styling if valid
                     positionBlock.style.borderColor = '';
                     positionBlock.style.boxShadow = '';
                 }
@@ -147,18 +193,14 @@
         });
 
         if (!isValid) {
-            e.preventDefault(); // Stop submission
-            alert('Please select a candidate for every position before submitting.');
-            
-            // Scroll to the first missed position
+            document.getElementById('errorModal').classList.remove('hidden');
+            document.getElementById('errorModal').classList.add('flex');
             if (firstMissedPosition) {
                 firstMissedPosition.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
         } else {
-            // Form is valid, ask for confirmation
-            if (!confirm('Submit your vote? This cannot be undone.')) {
-                e.preventDefault(); // Cancel submission if they click 'Cancel'
-            }
+            document.getElementById('confirmModal').classList.remove('hidden');
+            document.getElementById('confirmModal').classList.add('flex');
         }
     });
 </script>

@@ -49,10 +49,112 @@
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #D1D5DB; border-radius: 10px; }
         ::-webkit-scrollbar-thumb:hover { background: #9CA3AF; }
+
+        /* ═══ PAGE LOADER STYLES ═══ */
+        @keyframes loaderPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.08); opacity: 0.85; }
+        }
+        @keyframes loaderSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes loaderProgress {
+            0% { width: 0%; }
+            20% { width: 25%; }
+            50% { width: 60%; }
+            80% { width: 85%; }
+            100% { width: 100%; }
+        }
+        @keyframes loaderFadeOut {
+            0% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        #page-loader {
+            position: fixed;
+            inset: 0;
+            z-index: 99999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #064E3B 0%, #047857 40%, #065F46 70%, #064E3B 100%);
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #page-loader.loader-hidden {
+            animation: loaderFadeOut 0.4s ease forwards;
+            pointer-events: none;
+        }
+        #page-loader .loader-logo {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            border: 3px solid rgba(251, 191, 36, 0.4);
+            box-shadow: 0 0 30px rgba(16, 185, 129, 0.3), 0 0 60px rgba(16, 185, 129, 0.1);
+            animation: loaderPulse 1.8s ease-in-out infinite;
+            object-fit: cover;
+            background: white;
+        }
+        #page-loader .loader-ring {
+            position: absolute;
+            width: 96px;
+            height: 96px;
+            border: 3px solid transparent;
+            border-top-color: #34D399;
+            border-right-color: #34D399;
+            border-radius: 50%;
+            animation: loaderSpin 1s linear infinite;
+        }
+        #page-loader .loader-text {
+            margin-top: 32px;
+            color: rgba(255,255,255,0.9);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        #page-loader .loader-bar-track {
+            margin-top: 16px;
+            width: 180px;
+            height: 3px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #page-loader .loader-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, #34D399, #FBBF24, #34D399);
+            background-size: 200% 100%;
+            animation: loaderProgress 1.8s ease-in-out, shimmer 1.5s linear infinite;
+        }
+        /* Slim top navigation progress bar */
+        #nav-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #34D399, #FBBF24, #34D399);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s linear infinite;
+            z-index: 99998;
+            transition: width 0.3s ease;
+            border-radius: 0 2px 2px 0;
+            box-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
+            display: none;
+        }
+
         /* ── Print-only elements: hidden on screen ── */
         .print-header, .print-stats-table, .print-position-block, .print-footer-section { display: none !important; }
 
         @media print {
+            /* Hide loader on print */
+            #page-loader, #nav-progress { display: none !important; }
+
             /* Show print elements */
             .print-header, .print-stats-table, .print-position-block, .print-footer-section { display: block !important; }
             .print-signatures { display: flex !important; }
@@ -114,6 +216,19 @@
     </style>
 </head>
 <body class="bg-dark-50 min-h-screen antialiased" x-data="{ sidebarOpen: false }">
+    {{-- ═══ PAGE LOADER OVERLAY ═══ --}}
+    <div id="page-loader" class="no-print">
+        <div style="position: relative; display: flex; align-items: center; justify-content: center;">
+            <div class="loader-ring"></div>
+            <img src="/images/logo.jpg" alt="ADSSU" class="loader-logo">
+        </div>
+        <p class="loader-text">Loading</p>
+        <div class="loader-bar-track">
+            <div class="loader-bar-fill"></div>
+        </div>
+    </div>
+    {{-- Slim nav progress bar for link navigations --}}
+    <div id="nav-progress" class="no-print"></div>
     {{-- Background Image (consistent with login) --}}
     @php
         $bgs = ['/images/bg2.webp', '/images/bg3.webp', '/images/bg4.webp', '/images/background.webp'];
@@ -359,5 +474,105 @@
     </div>
 
     @yield('scripts')
+
+    {{-- ═══ PAGE LOADER SCRIPT ═══ --}}
+    <script>
+    (function() {
+        var loader = document.getElementById('page-loader');
+        var navProgress = document.getElementById('nav-progress');
+
+        // ── Hide loader once page is fully loaded ──
+        function hideLoader() {
+            if (loader) {
+                loader.classList.add('loader-hidden');
+                setTimeout(function() {
+                    loader.style.display = 'none';
+                }, 450);
+            }
+        }
+
+        // Hide on window load
+        if (document.readyState === 'complete') {
+            hideLoader();
+        } else {
+            window.addEventListener('load', hideLoader);
+        }
+
+        // Fallback: hide after 4s max in case load event is slow
+        setTimeout(hideLoader, 4000);
+
+        // ── Show slim progress bar on internal link navigation ──
+        var progressWidth = 0;
+        var progressInterval = null;
+
+        function startNavProgress() {
+            if (!navProgress) return;
+            progressWidth = 0;
+            navProgress.style.display = 'block';
+            navProgress.style.width = '0%';
+            navProgress.style.opacity = '1';
+
+            progressInterval = setInterval(function() {
+                if (progressWidth < 30) {
+                    progressWidth += 3;
+                } else if (progressWidth < 60) {
+                    progressWidth += 2;
+                } else if (progressWidth < 85) {
+                    progressWidth += 0.5;
+                } else if (progressWidth < 95) {
+                    progressWidth += 0.1;
+                }
+                navProgress.style.width = progressWidth + '%';
+            }, 50);
+        }
+
+        function completeNavProgress() {
+            if (!navProgress) return;
+            clearInterval(progressInterval);
+            navProgress.style.width = '100%';
+            setTimeout(function() {
+                navProgress.style.opacity = '0';
+                setTimeout(function() {
+                    navProgress.style.display = 'none';
+                    navProgress.style.width = '0%';
+                }, 300);
+            }, 200);
+        }
+
+        // Intercept clicks on internal links (not forms, not new tabs)
+        document.addEventListener('click', function(e) {
+            var link = e.target.closest('a');
+            if (!link) return;
+
+            // Skip external links, anchor links, javascript:, mailto:, etc.
+            var href = link.getAttribute('href');
+            if (!href) return;
+            if (href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
+            if (link.target === '_blank' || link.hasAttribute('download')) return;
+            if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+
+            // It's an internal navigation — show progress
+            startNavProgress();
+        });
+
+        // Also show on form submissions
+        document.addEventListener('submit', function(e) {
+            startNavProgress();
+        });
+
+        // Complete progress when leaving or when page shows from cache
+        window.addEventListener('beforeunload', function() {
+            completeNavProgress();
+        });
+
+        // Handle back/forward cache (bfcache)
+        window.addEventListener('pageshow', function(e) {
+            if (e.persisted) {
+                hideLoader();
+                completeNavProgress();
+            }
+        });
+    })();
+    </script>
 </body>
 </html>

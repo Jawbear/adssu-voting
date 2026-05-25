@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Election;
 use App\Models\Vote;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -76,6 +77,8 @@ class VoteController extends Controller
                 ]);
             }
         });
+
+        AuditLog::log('vote.submitted', 'Submitted vote in: ' . $election->title, $election);
 
         return redirect()->route('elections.receipt', $election)->with('success', '🎉 Your vote has been submitted successfully!');
     }

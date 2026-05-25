@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Program;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -44,7 +45,7 @@ class UserController extends Controller
             'role' => 'required|in:super_admin,admin,voter',
         ]);
 
-        User::create([
+        $newUser = User::create([
             'username' => $request->username,
             'password' => Hash::make($request->password),
             'full_name' => $request->full_name,
@@ -54,6 +55,8 @@ class UserController extends Controller
             'role' => $request->role,
             'status' => 'active',
         ]);
+
+        AuditLog::log('user.created', 'Created user: ' . $newUser->full_name . ' (' . $newUser->role . ')', $newUser);
 
         return redirect()->route('users.index')->with('success', 'User created successfully!');
     }
@@ -68,12 +71,18 @@ class UserController extends Controller
             'program_id' => $request->program_id,
         ]);
 
+        AuditLog::log('user.updated', 'Updated user: ' . $user->full_name, $user);
+
         return redirect()->route('users.index')->with('success', 'User updated successfully!');
     }
 
     public function destroy(User $user)
     {
+        $name = $user->full_name;
         $user->delete();
+
+        AuditLog::log('user.deleted', 'Deleted user: ' . $name);
+
         return redirect()->route('users.index')->with('success', 'User deleted successfully!');
     }
 }

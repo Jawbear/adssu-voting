@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\Program;
+use App\Models\AuditLog;
 use App\Models\OtpVerification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -45,6 +46,7 @@ class AuthController extends Controller
 
             if (Hash::check($request->password, $user->password)) {
                 Auth::login($user);
+                AuditLog::log('auth.login', 'User logged in', $user);
                 return redirect()->route('dashboard');
             }
         }
@@ -391,6 +393,7 @@ class AuthController extends Controller
 
     public function logout()
     {
+        AuditLog::log('auth.logout', 'User logged out');
         Auth::logout();
         return redirect()->route('login');
     }

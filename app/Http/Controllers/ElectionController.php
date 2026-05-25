@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Election;
 use App\Models\Program;
+use App\Models\AuditLog;
 use Illuminate\Http\Request;
 
 class ElectionController extends Controller
@@ -53,6 +54,8 @@ class ElectionController extends Controller
             $election->programs()->attach($request->program_ids);
         }
 
+        AuditLog::log('election.created', 'Created election: ' . $election->title, $election);
+
         return redirect()->route('elections.index')->with('success', 'Election created successfully!');
     }
 
@@ -80,12 +83,18 @@ class ElectionController extends Controller
         // Sync programs (empty array = open to all)
         $election->programs()->sync($request->program_ids ?? []);
 
+        AuditLog::log('election.updated', 'Updated election: ' . $election->title, $election);
+
         return redirect()->route('elections.index')->with('success', 'Election updated successfully!');
     }
 
     public function destroy(Election $election)
     {
+        $title = $election->title;
         $election->delete();
+
+        AuditLog::log('election.deleted', 'Deleted election: ' . $title);
+
         return redirect()->route('elections.index')->with('success', 'Election deleted successfully!');
     }
 

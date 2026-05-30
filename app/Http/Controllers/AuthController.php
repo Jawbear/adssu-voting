@@ -45,7 +45,10 @@ class AuthController extends Controller
             }
 
             if (Hash::check($request->password, $user->password)) {
+                $token = \Illuminate\Support\Str::random(60);
+                $user->update(['session_token' => $token]);
                 Auth::login($user);
+                session(['session_token' => $token]);
                 AuditLog::log('auth.login', 'User logged in', $user);
                 return redirect()->route('dashboard');
             }
@@ -438,8 +441,10 @@ class AuthController extends Controller
 
         if ($user) {
             // Returning user — update avatar and log in
-            $user->update(['avatar' => $googleUser->getAvatar()]);
+            $token = \Illuminate\Support\Str::random(60);
+            $user->update(['avatar' => $googleUser->getAvatar(), 'session_token' => $token]);
             Auth::login($user);
+            session(['session_token' => $token]);
             return redirect()->route('dashboard');
         }
 
@@ -448,11 +453,14 @@ class AuthController extends Controller
 
         if ($user) {
             // Link Google account to existing user and log in
+            $token = \Illuminate\Support\Str::random(60);
             $user->update([
                 'google_id' => $googleUser->getId(),
                 'avatar' => $googleUser->getAvatar(),
+                'session_token' => $token,
             ]);
             Auth::login($user);
+            session(['session_token' => $token]);
             return redirect()->route('dashboard');
         }
 
@@ -547,7 +555,10 @@ class AuthController extends Controller
         $record->delete();
         session()->forget(['google_otp_email', 'google_otp_expires_at']);
 
+        $token = \Illuminate\Support\Str::random(60);
+        $user->update(['session_token' => $token]);
         Auth::login($user);
+        session(['session_token' => $token]);
         return redirect()->route('dashboard');
     }
 

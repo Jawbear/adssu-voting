@@ -6,6 +6,7 @@
     <title>Face Registration - ADSSU Online Voting System</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { brand: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }, gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' } } } }
@@ -13,80 +14,184 @@
     </script>
     <style>
         * { font-family: 'Inter', system-ui, sans-serif; }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.05); opacity: 0.3; } 100% { transform: scale(1); opacity: 0.6; } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes scan { 0%, 100% { top: 10%; } 50% { top: 60%; } }
+        @keyframes pulse-soft { 0%, 100% { opacity: 0.4; } 50% { opacity: 0.8; } }
+        @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        @keyframes check-in { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
         .fade-up { animation: fadeUp 0.6s ease-out both; }
-        .pulse-ring { animation: pulse-ring 2s ease-in-out infinite; }
-        #video { transform: scaleX(-1); }
+        .delay-1 { animation-delay: 0.15s; }
+        .delay-2 { animation-delay: 0.3s; }
+        .delay-3 { animation-delay: 0.45s; }
+        #video, #video-preview { transform: scaleX(-1); }
         #canvas { display: none; }
+        .face-guide { border: 2px dashed rgba(255,255,255,0.6); border-radius: 50%; aspect-ratio: 1; width: 65%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .face-guide-inner { border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 75%; height: 75%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .scan-line { position: absolute; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgba(16,185,129,0.8), transparent); animation: scan 2.5s ease-in-out infinite; box-shadow: 0 0 12px rgba(16,185,129,0.4); }
+        .face-guide-dot { position: absolute; width: 20px; height: 20px; border-color: rgba(255,255,255,0.8); }
+        .face-guide-dot.tl { top: -2px; left: -2px; border-top: 3px solid; border-left: 3px solid; border-radius: 4px 0 0 0; }
+        .face-guide-dot.tr { top: -2px; right: -2px; border-top: 3px solid; border-right: 3px solid; border-radius: 0 4px 0 0; }
+        .face-guide-dot.bl { bottom: -2px; left: -2px; border-bottom: 3px solid; border-left: 3px solid; border-radius: 0 0 0 4px; }
+        .face-guide-dot.br { bottom: -2px; right: -2px; border-bottom: 3px solid; border-right: 3px solid; border-radius: 0 0 4px 0; }
+        .checkmark { animation: check-in 0.4s ease-out forwards; }
     </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-brand-900 via-brand-800 to-brand-900 flex items-center justify-center p-4 relative overflow-hidden antialiased">
-    <div class="relative z-10 w-full max-w-md fade-up">
-        <div class="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl overflow-hidden border border-white/50">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12)_0%,transparent_60%),radial-gradient(ellipse_at_bottom_left,rgba(251,191,36,0.06)_0%,transparent_60%)]"></div>
+
+    <div x-data="faceCapture()" class="relative z-10 w-full max-w-lg fade-up">
+        <div class="bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl overflow-hidden border border-white/50">
+
+            {{-- Header --}}
             <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-6 py-5 text-center relative">
-                <img src="/images/logo.jpg" alt="ADSSU Logo" class="w-16 h-16 rounded-full border-3 border-gold-400/50 shadow-xl mx-auto mb-2 object-cover bg-white">
-                <h2 class="text-gold-400 font-extrabold text-sm tracking-[0.12em] uppercase">ADSSU</h2>
-                <h1 class="text-white font-bold text-sm mt-0.5">Face Registration</h1>
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIvPjwvc3ZnPg==')]"></div>
+                <div class="relative">
+                    <div class="w-16 h-16 mx-auto mb-2.5 bg-white/10 rounded-full backdrop-blur border-2 border-gold-400/40 flex items-center justify-center">
+                        <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    </div>
+                    <h2 class="text-gold-400 font-extrabold text-sm tracking-[0.15em] uppercase">ADSSU</h2>
+                    <h1 class="text-white font-bold text-lg mt-0.5">Face Registration</h1>
+                </div>
             </div>
 
-            <div class="px-6 py-5">
+            {{-- Body --}}
+            <div class="px-6 py-6">
+                {{-- Step indicator --}}
+                <div class="flex items-center justify-center gap-2 mb-6">
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-7 h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
+                        <span class="text-gray-600 text-xs font-semibold">Email Verified</span>
+                    </div>
+                    <div class="w-10 h-px bg-gradient-to-r from-brand-400 to-gray-300"></div>
+                    <div class="flex items-center gap-1.5">
+                        <span class="w-7 h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
+                        <span class="text-brand-700 text-xs font-bold">Face Capture</span>
+                    </div>
+                </div>
+
+                <p class="text-gray-600 text-sm text-center mb-5 font-medium leading-relaxed">
+                    Position your face within the frame and ensure good lighting for the best results.
+                </p>
+
                 @if(session('success'))
-                    <div class="bg-brand-50 text-brand-700 rounded-xl px-3 py-2.5 mb-4 text-xs font-semibold flex items-center gap-2 border border-brand-100">
+                    <div class="bg-brand-50 text-brand-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-brand-100">
+                        <div class="w-6 h-6 bg-brand-100 rounded-full flex items-center justify-center flex-shrink-0"><svg class="w-3.5 h-3.5 text-brand-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg></div>
                         {{ session('success') }}
                     </div>
                 @endif
 
                 @if(session('info'))
-                    <div class="bg-blue-50 text-blue-700 rounded-xl px-3 py-2.5 mb-4 text-xs font-semibold flex items-center gap-2 border border-blue-100">
+                    <div class="bg-blue-50 text-blue-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-blue-100">
+                        <div class="w-6 h-6 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0">i</div>
                         {{ session('info') }}
                     </div>
                 @endif
 
-                <div id="error-msg" class="bg-red-50 text-red-700 rounded-xl px-3 py-2.5 mb-4 text-xs font-semibold border border-red-100 hidden"></div>
+                <div id="error-msg" class="bg-red-50 text-red-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-red-100 hidden">
+                    <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-xs">!</div>
+                    <span id="error-text"></span>
+                </div>
 
-                <div x-data="faceCapture()">
-                    <div class="relative bg-gray-900 rounded-2xl overflow-hidden aspect-[4/3] mb-4 flex items-center justify-center" :class="{ 'ring-3 ring-brand-400': capturing }">
-                        <video id="video" autoplay playsinline muted
-                            class="w-full h-full object-cover"
-                            :class="{ 'hidden': !streamActive }"></video>
-                        <div x-show="!streamActive" class="text-center p-6">
-                            <div class="w-16 h-16 bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-3">
-                                <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
-                            </div>
-                            <p class="text-gray-400 text-sm font-medium">Click "Start Camera" to begin</p>
+                {{-- Camera / Preview area --}}
+                <div class="relative bg-gray-900 rounded-2xl overflow-hidden aspect-[4/3] mb-5 flex items-center justify-center shadow-xl" :class="{ 'ring-3 ring-brand-400/60': streamActive && !captured }">
+                    {{-- Camera allowed --}}
+                    <video id="video" autoplay playsinline muted
+                        class="w-full h-full object-cover"
+                        :class="{ 'hidden': !streamActive || captured }"></video>
+
+                    {{-- Face guide overlay (only when camera is live) --}}
+                    <div x-show="streamActive && !captured" class="absolute inset-0 pointer-events-none">
+                        <div class="face-guide">
+                            <div class="face-guide-inner"></div>
+                            <div class="face-guide-dot tl"></div>
+                            <div class="face-guide-dot tr"></div>
+                            <div class="face-guide-dot bl"></div>
+                            <div class="face-guide-dot br"></div>
                         </div>
+                        <div class="scan-line"></div>
                     </div>
 
-                    <canvas id="canvas"></canvas>
+                    {{-- Capture preview --}}
+                    <img id="preview" x-show="captured" x-cloak
+                        class="w-full h-full object-cover"
+                        :src="imageData">
 
-                    <div class="flex gap-3">
-                        <button x-show="!streamActive" @click="startCamera()"
-                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl py-3 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25">
-                            Start Camera
-                        </button>
-                        <button x-show="streamActive && !captured" @click="capture()" :disabled="processing"
-                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl py-3 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 disabled:opacity-50">
-                            <span x-show="!processing">Capture Face</span>
-                            <span x-show="processing" x-cloak>Processing...</span>
-                        </button>
-                        <button x-show="streamActive && captured" @click="retake()"
-                            class="px-5 bg-gray-200 text-gray-700 rounded-xl py-3 font-bold text-sm hover:bg-gray-300 transition">
+                    {{-- Initial state (no camera) --}}
+                    <div x-show="!streamActive && !loadingCamera" class="text-center p-8">
+                        <div class="w-24 h-24 mx-auto mb-4 bg-gray-800/60 rounded-full flex items-center justify-center border-2 border-dashed border-gray-600">
+                            <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
+                        </div>
+                        <p class="text-gray-400 font-semibold text-sm mb-2">Camera Required</p>
+                        <p class="text-gray-500 text-xs leading-relaxed max-w-xs mx-auto">We need access to your camera to capture your face for biometric verification.</p>
+                    </div>
+
+                    {{-- Loading state --}}
+                    <div x-show="loadingCamera" x-cloak class="text-center p-8">
+                        <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                        <p class="text-gray-400 text-sm font-medium">Accessing camera...</p>
+                    </div>
+
+                    {{-- Captured check overlay --}}
+                    <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg">
+                        <svg class="w-5 h-5 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+                </div>
+
+                <canvas id="canvas"></canvas>
+
+                {{-- Action buttons --}}
+                <div class="space-y-3">
+                    {{-- Start camera --}}
+                    <button x-show="!streamActive && !loadingCamera" @click="startCamera()"
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        Allow Camera & Start
+                    </button>
+
+                    {{-- Capture button --}}
+                    <button x-show="streamActive && !captured" @click="capture()" :disabled="processing"
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2.5">
+                        <svg x-show="!processing" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        <span x-show="!processing">Capture Photo</span>
+                        <span x-show="processing" x-cloak class="flex items-center gap-2">
+                            <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                            Processing...
+                        </span>
+                    </button>
+
+                    {{-- After capture --}}
+                    <div x-show="streamActive && captured" x-cloak class="flex gap-3">
+                        <button @click="retake()"
+                            class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-2xl py-3.5 font-bold text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             Retake
                         </button>
-                        <button x-show="streamActive && captured" @click="submitFace()" :disabled="submitting"
-                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl py-3 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 disabled:opacity-50">
-                            <span x-show="!submitting">Save & Continue →</span>
-                            <span x-show="submitting" x-cloak>Saving...</span>
+                        <button @click="submitFace()" :disabled="submitting"
+                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2">
+                            <svg x-show="!submitting" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span x-show="!submitting">Save & Continue</span>
+                            <span x-show="submitting" x-cloak class="flex items-center gap-2">
+                                <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                                Saving...
+                            </span>
                         </button>
                     </div>
                 </div>
 
-                <div class="mt-4 pt-3 border-t border-gray-100 text-center">
-                    <a href="{{ route('register.face.skip') }}" class="text-gray-500 text-xs font-medium hover:text-brand-600 transition">Skip for now →</a>
+                {{-- Skip & info --}}
+                <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
+                    <p class="text-gray-400 text-xs">Your face data is encrypted and stored securely.</p>
+                    <a href="{{ route('register.face.skip') }}" class="text-gray-500 text-sm font-semibold hover:text-brand-600 transition flex items-center gap-1">
+                        Skip
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                    </a>
                 </div>
             </div>
         </div>
+
+        <p class="text-center text-brand-400/50 text-xs mt-5 font-medium">
+            &copy; {{ date('Y') }} Agusan Del Sur State University
+        </p>
     </div>
 
     <script>
@@ -94,38 +199,62 @@
             return {
                 stream: null,
                 streamActive: false,
+                loadingCamera: false,
                 captured: false,
                 processing: false,
                 submitting: false,
                 imageData: null,
 
                 async startCamera() {
+                    this.loadingCamera = true;
+                    this.hideError();
                     try {
-                        this.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+                        const constraints = {
+                            video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+                            audio: false
+                        };
+                        this.stream = await navigator.mediaDevices.getUserMedia(constraints);
                         const video = document.getElementById('video');
                         video.srcObject = this.stream;
                         this.streamActive = true;
+                        this.loadingCamera = false;
                     } catch (e) {
-                        this.showError('Camera access denied. Please allow camera permission.');
+                        this.loadingCamera = false;
+                        if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
+                            this.showError('Camera access was denied. Please allow camera permission in your browser settings, then refresh the page.');
+                        } else if (e.name === 'NotFoundError') {
+                            this.showError('No camera found on this device.');
+                        } else {
+                            this.showError('Unable to access camera: ' + e.message);
+                        }
                     }
                 },
 
                 capture() {
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 480;
                     const ctx = canvas.getContext('2d');
                     ctx.scale(-1, 1);
                     ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
-                    this.imageData = canvas.toDataURL('image/jpeg', 0.8);
+                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
                     this.captured = true;
+                    this.stopStream();
+                },
+
+                stopStream() {
+                    if (this.stream) {
+                        this.stream.getTracks().forEach(t => t.stop());
+                        this.stream = null;
+                    }
                 },
 
                 retake() {
                     this.captured = false;
                     this.imageData = null;
                     this.hideError();
+                    this.startCamera();
                 },
 
                 async submitFace() {
@@ -144,18 +273,19 @@
                         if (data.success) {
                             window.location.href = data.redirect;
                         } else {
-                            this.showError(data.message || 'Face registration failed.');
+                            this.showError(data.message || 'Face registration failed. Please try again.');
                             this.submitting = false;
                         }
                     } catch (e) {
-                        this.showError('Network error. Please try again.');
+                        this.showError('Network error. Please check your connection and try again.');
                         this.submitting = false;
                     }
                 },
 
                 showError(msg) {
                     const el = document.getElementById('error-msg');
-                    el.textContent = msg;
+                    const text = document.getElementById('error-text');
+                    text.textContent = msg;
                     el.classList.remove('hidden');
                 },
 

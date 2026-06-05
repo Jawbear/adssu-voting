@@ -219,10 +219,17 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
+                    const timeout = new Promise((_, reject) =>
+                        setTimeout(() => reject(new Error('Face detection timed out. Please try again.')), 10000)
+                    );
+
                     try {
-                        const result = await faceapi.detectSingleFace(canvas)
-                            .withFaceLandmarks()
-                            .withFaceDescriptor();
+                        const result = await Promise.race([
+                            faceapi.detectSingleFace(canvas)
+                                .withFaceLandmarks()
+                                .withFaceDescriptor(),
+                            timeout
+                        ]);
 
                         if (!result) {
                             this.showError('No face detected. Please ensure your face is visible and try again.');

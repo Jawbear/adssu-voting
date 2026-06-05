@@ -28,7 +28,7 @@ class FaceAuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'landmarks' => 'required|json',
+            'embedding' => 'required|json',
         ]);
 
         $regData = session('reg_data');
@@ -36,7 +36,7 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
-        $embedding = json_decode($request->landmarks, true);
+        $embedding = json_decode($request->embedding, true);
         if (!is_array($embedding) || empty($embedding)) {
             return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
         }
@@ -102,7 +102,7 @@ class FaceAuthController extends Controller
     public function verify(Request $request)
     {
         $request->validate([
-            'landmarks' => 'required|json',
+            'embedding' => 'required|json',
         ]);
 
         $userId = session('login_user_id');
@@ -119,7 +119,7 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
-        $currentEmbedding = json_decode($request->landmarks, true);
+        $currentEmbedding = json_decode($request->embedding, true);
         if (!is_array($currentEmbedding) || empty($currentEmbedding)) {
             return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
         }

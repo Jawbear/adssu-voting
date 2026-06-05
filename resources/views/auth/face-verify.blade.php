@@ -206,11 +206,15 @@
                                 .then(() => { if (this.loadProgress < 4) this.loadProgress = 4; }),
                         ]);
 
-                        const warmup = document.createElement('canvas');
-                        warmup.width = 64; warmup.height = 64;
-                        faceapi.detectSingleFace(warmup).withFaceLandmarks().withFaceDescriptor().catch(() => {});
-
                         this.modelsLoaded = true;
+
+                        setTimeout(() => {
+                            try {
+                                const w = document.createElement('canvas');
+                                w.width = 64; w.height = 64;
+                                faceapi.detectSingleFace(w);
+                            } catch (_) {}
+                        }, 100);
                     } catch (e) {
                         this.showError('Failed to load face models: ' + e.message + '. Please refresh.');
                     }

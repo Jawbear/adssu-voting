@@ -291,16 +291,38 @@
                 async extractDescriptor(sourceCanvas) {
                     this.descriptorLoading = true;
                     try {
-                        // Use tiny input (160x120) for the ML pipeline — dramatically faster
+                        // Motion check: compare 2 frames to prevent printed photo attacks
+                        const video = document.getElementById('video');
+                        const testCanvas = document.createElement('canvas');
+                        testCanvas.width = 80; testCanvas.height = 60;
+                        const tCtx = testCanvas.getContext('2d');
+                        tCtx.drawImage(video, 0, 0, 80, 60);
+                        const frame1 = tCtx.getImageData(0, 0, 80, 60).data;
+                        await new Promise(r => setTimeout(r, 150));
+                        tCtx.drawImage(video, 0, 0, 80, 60);
+                        const frame2 = tCtx.getImageData(0, 0, 80, 60).data;
+                        let diff = 0;
+                        for (let i = 0; i < frame1.length; i += 4) {
+                            diff += Math.abs(frame1[i] - frame2[i]);
+                        }
+                        if (diff < 5000) {
+                            this.showError('Move your face slightly — detected a static image.');
+                            this.descriptorLoading = false;
+                            return;
+                        }
+
+                        // Use 320x240 for better descriptor quality
                         const small = document.createElement('canvas');
-                        small.width = 160; small.height = 120;
-                        small.getContext('2d').drawImage(sourceCanvas, 0, 0, 160, 120);
-                        const result = await faceapi.detectSingleFace(small, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }))
+                        small.width = 320; small.height = 240;
+                        small.getContext('2d').drawImage(sourceCanvas, 0, 0, 320, 240);
+                        const result = await faceapi.detectSingleFace(small, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
                             .withFaceLandmarks()
                             .withFaceDescriptor();
                         if (result && this.streamActive && !this.captured) {
                             this.faceDescriptor = Array.from(result.descriptor);
                             this.descriptorReady = true;
+                        } else {
+                            this.showError('Face not detected clearly. Please adjust lighting.');
                         }
                     } catch (_) {}
                     this.descriptorLoading = false;

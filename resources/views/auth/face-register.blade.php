@@ -124,10 +124,16 @@
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured" @click="capturePhoto()" :disabled="processing"
+                    <button x-show="streamActive && !captured && faceDetected" @click="capturePhoto()" :disabled="processing"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Capture Photo
+                    </button>
+
+                    <button x-show="streamActive && !captured && !faceDetected" disabled
+                        class="w-full bg-gray-400 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-2 sm:gap-2.5">
+                        <span class="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                        Scanning for face...
                     </button>
 
                     <div x-show="streamActive && captured" x-cloak class="flex gap-2 sm:gap-3">
@@ -169,6 +175,8 @@
                 captured: false,
                 processing: false,
                 submitting: false,
+                detecting: false,
+                faceDetected: false,
                 imageData: null,
                 faceDescriptor: null,
 
@@ -204,6 +212,8 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
+                        // Start background detection loop — no freeze on capture
+                        this.startBackgroundDetection();
                     } catch (e) {
                         this.loadingCamera = false;
                         if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
@@ -216,7 +226,42 @@
                     }
                 },
 
-                async capturePhoto() {
+                async startBackgroundDetection() {
+                    while (this.streamActive && !this.captured) {
+                        if (this.detecting) {
+                            await new Promise(r => setTimeout(r, 100));
+                            continue;
+                        }
+                        this.detecting = true;
+
+                        const video = document.getElementById('video');
+                        const canvas = document.getElementById('canvas');
+                        canvas.width = video.videoWidth || 640;
+                        canvas.height = video.videoHeight || 480;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                        try {
+                            const result = await faceapi.detectSingleFace(canvas)
+                                .withFaceLandmarks()
+                                .withFaceDescriptor();
+                            if (result && this.streamActive && !this.captured) {
+                                this.faceDescriptor = Array.from(result.descriptor);
+                                this.faceDetected = true;
+                            }
+                        } catch (_) {}
+
+                        this.detecting = false;
+                        await new Promise(r => setTimeout(r, 300));
+                    }
+                },
+
+                capturePhoto() {
+                    if (!this.faceDetected || !this.faceDescriptor) {
+                        this.showError('No face detected. Please ensure your face is visible and try again.');
+                        return;
+                    }
+
                     this.processing = true;
                     this.hideError();
 
@@ -227,33 +272,10 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    const timeout = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error('Face detection timed out. Please try again.')), 30000)
-                    );
-
-                    try {
-                        const result = await Promise.race([
-                            faceapi.detectSingleFace(canvas)
-                                .withFaceLandmarks()
-                                .withFaceDescriptor(),
-                            timeout
-                        ]);
-
-                        if (!result) {
-                            this.showError('No face detected. Please ensure your face is visible and try again.');
-                            this.processing = false;
-                            return;
-                        }
-
-                        this.faceDescriptor = Array.from(result.descriptor);
-                        this.imageData = canvas.toDataURL('image/jpeg', 0.85);
-                        this.captured = true;
-                        this.stopStream();
-                    } catch (e) {
-                        this.showError('Face detection error: ' + e.message);
-                    }
-
+                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
+                    this.captured = true;
                     this.processing = false;
+                    this.stopStream();
                 },
 
                 stopStream() {
@@ -264,11 +286,14 @@
                 },
 
                 retake() {
+                    this.stopStream();
                     this.captured = false;
                     this.imageData = null;
                     this.faceDescriptor = null;
+                    this.faceDetected = false;
+                    this.streamActive = false;
                     this.hideError();
-                    this.startCamera();
+                    setTimeout(() => this.startCamera(), 200);
                 },
 
                 async submitFace() {

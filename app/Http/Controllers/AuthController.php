@@ -45,7 +45,17 @@ class AuthController extends Controller
             }
 
             if (Hash::check($request->password, $user->password)) {
-                // Step 1: Password verified → send OTP
+                // Super admin and admin skip OTP — log in directly
+                if ($user->isAdminOrAbove()) {
+                    $token = \Illuminate\Support\Str::random(60);
+                    $user->update(['session_token' => $token]);
+                    Auth::login($user);
+                    session(['session_token' => $token]);
+                    AuditLog::log('auth.login', 'Admin logged in', $user);
+                    return redirect()->route('dashboard');
+                }
+
+                // Step 1 (voters): Password verified → send OTP
                 $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 $expiresAt = now()->addMinutes(10);
 

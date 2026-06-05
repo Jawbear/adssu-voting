@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="/js/face-api.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/dist/face-api.js"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { brand: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }, gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' } } } }
@@ -197,13 +197,14 @@
                 async _loadModels() {
                     try {
                         this.loadProgress = 1;
-                        // Load all 3 models in parallel — cuts total time significantly
+                        // Load all 3 models in parallel from CDN (much faster than Railway static serving)
+                        const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
                         await Promise.all([
-                            faceapi.nets.tinyFaceDetector.loadFromUri('/models')
+                            faceapi.nets.tinyFaceDetector.loadFromUri(modelPath)
                                 .then(() => { if (this.loadProgress < 2) this.loadProgress = 2; }),
-                            faceapi.nets.faceLandmark68Net.loadFromUri('/models')
+                            faceapi.nets.faceLandmark68Net.loadFromUri(modelPath)
                                 .then(() => { if (this.loadProgress < 3) this.loadProgress = 3; }),
-                            faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+                            faceapi.nets.faceRecognitionNet.loadFromUri(modelPath)
                                 .then(() => { if (this.loadProgress < 4) this.loadProgress = 4; }),
                         ]);
 
@@ -214,7 +215,7 @@
 
                         this.modelsLoaded = true;
                     } catch (e) {
-                        this.showError('Failed to load face recognition models. Please refresh the page.');
+                        this.showError('Failed to load face models: ' + e.message + '. Please refresh.');
                     }
                 },
 

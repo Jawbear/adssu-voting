@@ -253,6 +253,7 @@
                 },
 
                 startFastScan() {
+                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
@@ -263,7 +264,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        faceapi.detectSingleFace(canvas).then(result => {
+                        faceapi.detectSingleFace(canvas, options).then(result => {
                             if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
                             if (!result) {
@@ -273,8 +274,6 @@
                             }
 
                             this.noFaceDetected = false;
-
-                            // Face found — now extract descriptor and verify server-side
                             this.verifyFace(canvas);
                         }).catch(() => {
                             if (!this.matched && !this.scanningTimeout && this.streamActive) {

@@ -250,6 +250,7 @@
                 },
 
                 startBackgroundDetection() {
+                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
                         const video = document.getElementById('video');
@@ -259,8 +260,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        // Only detect face (fast) — no landmarks/descriptor until capture
-                        faceapi.detectSingleFace(canvas).then(result => {
+                        faceapi.detectSingleFace(canvas, options).then(result => {
                             if (result && this.streamActive && !this.captured) {
                                 this.faceDetected = true;
                             }

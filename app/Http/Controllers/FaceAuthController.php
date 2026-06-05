@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\AuditLog;
 use App\Services\FaceRecognitionService;
+use App\Services\HuggingFaceService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -13,7 +14,8 @@ use Illuminate\Support\Str;
 class FaceAuthController extends Controller
 {
     public function __construct(
-        protected FaceRecognitionService $faceService
+        protected FaceRecognitionService $faceService,
+        protected HuggingFaceService $hfService
     ) {}
 
     public function showRegisterForm()
@@ -28,7 +30,7 @@ class FaceAuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'embedding' => 'required|json',
+            'image' => 'required|string',
         ]);
 
         $regData = session('reg_data');
@@ -36,9 +38,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
-        $embedding = json_decode($request->embedding, true);
-        if (!is_array($embedding) || empty($embedding)) {
-            return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
+        $embedding = $this->hfService->getEmbedding($request->image);
+        if (!$embedding) {
+            return response()->json(['success' => false, 'message' => 'Face recognition service unavailable. Please try again later.']);
         }
 
         if (isset($regData['type']) && $regData['type'] === 'google_signup') {
@@ -96,13 +98,13 @@ class FaceAuthController extends Controller
             return redirect()->route('login')->withErrors(['login' => 'No face registered. Please contact support.']);
         }
 
-        return view('auth.face-verify', ['storedEmbedding' => $user->face_embedding]);
+        return view('auth.face-verify');
     }
 
     public function verify(Request $request)
     {
         $request->validate([
-            'embedding' => 'required|json',
+            'image' => 'required|string',
         ]);
 
         $userId = session('login_user_id');
@@ -119,9 +121,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
-        $currentEmbedding = json_decode($request->embedding, true);
-        if (!is_array($currentEmbedding) || empty($currentEmbedding)) {
-            return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
+        $currentEmbedding = $this->hfService->getEmbedding($request->image);
+        if (!$currentEmbedding) {
+            return response()->json(['success' => false, 'message' => 'Face recognition service unavailable. Please try again.']);
         }
 
         $isMatch = $this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding);

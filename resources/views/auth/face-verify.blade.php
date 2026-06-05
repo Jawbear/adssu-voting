@@ -28,8 +28,6 @@
         .checkmark { animation: check-in 0.4s ease-out forwards; }
         .fade-in { animation: fadeIn 0.3s ease-out both; }
         .matched-glow { animation: matched-pulse 0.8s ease-out; }
-        .scan-attempt { transition: all 0.2s ease; }
-        .score-bar { transition: width 0.15s ease; }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-3 relative overflow-hidden antialiased">
@@ -95,16 +93,10 @@
                     </div>
 
                     <div x-show="scanning && !scanningTimeout && !matched" x-cloak
-                        class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 fade-in w-[90%] sm:w-auto">
-                        <div class="bg-brand-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-brand-400/30">
-                            <div class="flex items-center gap-2 sm:gap-2.5">
-                                <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-brand-400 rounded-full animate-pulse flex-shrink-0"></span>
-                                <span class="text-brand-200 text-[10px] sm:text-xs font-semibold whitespace-nowrap">Scanning face...</span>
-                            </div>
-                            <div class="mt-1.5 w-full bg-brand-800/60 rounded-full h-1 overflow-hidden">
-                                <div class="h-full bg-gradient-to-r from-brand-400 to-brand-300 rounded-full score-bar"
-                                    :style="'width: ' + (matchScore * 100) + '%'"></div>
-                            </div>
+                        class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-brand-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-2.5 border border-brand-400/30">
+                            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-brand-400 rounded-full animate-pulse"></span>
+                            <span class="text-brand-200 text-[10px] sm:text-xs font-semibold">Scanning face... <span x-text="'(' + scanAttempt + '/' + maxAttempts + ')'" class="text-white"></span></span>
                         </div>
                     </div>
 
@@ -163,20 +155,6 @@
 
     <script>
         function faceVerify() {
-            const storedEmbedding = @json(json_decode($storedEmbedding));
-            const threshold = 0.92;
-            let animFrameId = null;
-
-            function cosineSimilarity(a, b) {
-                let dot = 0, normA = 0, normB = 0;
-                for (let i = 0; i < a.length; i++) {
-                    dot += a[i] * b[i];
-                    normA += a[i] * a[i];
-                    normB += b[i] * b[i];
-                }
-                return dot / (Math.sqrt(normA) * Math.sqrt(normB));
-            }
-
             return {
                 stream: null,
                 streamActive: false,
@@ -184,17 +162,15 @@
                 scanning: false,
                 scanningTimeout: false,
                 matched: false,
-                matchScore: 0,
-                frameCount: 0,
-                hasPendingFrame: false,
+                scanAttempt: 0,
+                maxAttempts: 5,
+                scanTimer: null,
 
                 async startCamera() {
                     this.loadingCamera = true;
                     this.hideError();
                     this.scanningTimeout = false;
                     this.matched = false;
-                    this.matchScore = 0;
-                    this.frameCount = 0;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -220,80 +196,48 @@
 
                 startScanning() {
                     this.scanning = true;
-                    this.matchScore = 0;
-                    this.scanLoop();
+                    this.scanAttempt = 0;
+                    this.scanNext();
                 },
 
-                scanLoop() {
-                    if (!this.streamActive || this.matched || this.scanningTimeout) return;
-                    if (!this.hasPendingFrame) {
-                        this.hasPendingFrame = true;
-                        this.frameCount++;
-                        const video = document.getElementById('video');
-                        const canvas = document.getElementById('canvas');
-                        canvas.width = video.videoWidth || 640;
-                        canvas.height = video.videoHeight || 480;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                async scanNext() {
+                    if (this.matched || this.scanningTimeout) return;
+                    if (!this.streamActive) return;
 
-                        const thumb = document.createElement('canvas');
-                        thumb.width = 16;
-                        thumb.height = 16;
-                        const thumbCtx = thumb.getContext('2d');
-                        thumbCtx.drawImage(canvas, 0, 0, 16, 16);
-                        const data = thumbCtx.getImageData(0, 0, 16, 16).data;
-                        const embedding = [];
-                        for (let i = 0; i < data.length; i += 4) {
-                            embedding.push(data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
-                        }
-
-                        const score = cosineSimilarity(embedding, storedEmbedding);
-                        this.matchScore = Math.max(0, Math.min(1, score));
-                        this.hasPendingFrame = false;
-
-                        if (!this.matched && score >= threshold) {
-                            this.matched = true;
-                            this.scanning = false;
-                            this.stopStream();
-                            this.finalizeLogin(embedding);
-                            return;
-                        }
-
-                        if (this.frameCount >= 30) {
-                            this.scanningTimeout = true;
-                            this.scanning = false;
-                            this.matchScore = 0;
-                            if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
-                            return;
-                        }
+                    this.scanAttempt++;
+                    if (this.scanAttempt > this.maxAttempts) {
+                        this.scanningTimeout = true;
+                        this.scanning = false;
+                        return;
                     }
 
-                    animFrameId = requestAnimationFrame(() => this.scanLoop());
-                },
+                    const video = document.getElementById('video');
+                    const canvas = document.getElementById('canvas');
+                    canvas.width = 320;
+                    canvas.height = 240;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(video, 0, 0, 320, 240);
+                    const imageBase64 = canvas.toDataURL('image/jpeg', 0.7);
 
-                async finalizeLogin(embedding) {
                     try {
                         const response = await fetch('{{ route('login.face.verify') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ embedding: JSON.stringify(embedding) })
+                            body: JSON.stringify({ image: imageBase64 })
                         });
+
                         const data = await response.json();
                         if (data.success) {
-                            setTimeout(() => { window.location.href = data.redirect; }, 800);
-                        } else {
-                            this.matched = false;
-                            this.frameCount = 0;
-                            this.matchScore = 0;
+                            this.matched = true;
+                            this.scanning = false;
                             this.streamActive = false;
-                            this.showError(data.message || 'Verification failed. Please try again.');
+                            this.stopStream();
+                            setTimeout(() => { window.location.href = data.redirect; }, 1000);
+                        } else {
+                            setTimeout(() => this.scanNext(), 500);
                         }
                     } catch (e) {
-                        this.matched = false;
-                        this.frameCount = 0;
-                        this.matchScore = 0;
-                        this.streamActive = false;
-                        this.showError('Network error. Please try again.');
+                        setTimeout(() => this.scanNext(), 500);
                     }
                 },
 
@@ -302,22 +246,16 @@
                         this.stream.getTracks().forEach(t => t.stop());
                         this.stream = null;
                     }
-                    if (animFrameId) {
-                        cancelAnimationFrame(animFrameId);
-                        animFrameId = null;
-                    }
                 },
 
                 retry() {
-                    if (animFrameId) { cancelAnimationFrame(animFrameId); animFrameId = null; }
                     this.stopStream();
                     this.scanningTimeout = false;
                     this.streamActive = false;
                     this.matched = false;
-                    this.matchScore = 0;
-                    this.frameCount = 0;
-                    this.hasPendingFrame = false;
+                    this.scanAttempt = 0;
                     this.scanning = false;
+                    if (this.scanTimer) { clearTimeout(this.scanTimer); this.scanTimer = null; }
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);
                 },

@@ -23,7 +23,7 @@ Route::middleware('guest')->group(function () {
     // Face registration (after OTP verified)
     Route::get('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'showRegisterForm'])->name('register.face');
     Route::post('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'register'])->name('register.face.store');
-    Route::get('/register/face/skip', [\App\Http\Controllers\FaceAuthController::class, 'skipRegister'])->name('register.face.skip');
+
 
     // Forgot Password
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.forgot');

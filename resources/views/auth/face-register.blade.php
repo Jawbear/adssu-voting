@@ -220,12 +220,8 @@
                     </div>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-gray-100 flex items-center justify-between">
-                    <p class="text-gray-400 text-xs">Your face data is encrypted and stored securely.</p>
-                    <a href="{{ route('register.face.skip') }}" class="text-gray-500 text-sm font-semibold hover:text-brand-600 transition flex items-center gap-1">
-                        Skip
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
-                    </a>
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <p class="text-gray-400 text-xs text-center">Your face data is encrypted and stored securely.</p>
                 </div>
             </div>
         </div>

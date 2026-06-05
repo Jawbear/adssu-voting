@@ -63,30 +63,6 @@ class FaceAuthController extends Controller
         return response()->json(['success' => true, 'redirect' => route('dashboard')]);
     }
 
-    public function skipRegister()
-    {
-        $userId = session('face_user_id');
-        if (!$userId) {
-            return redirect()->route('login');
-        }
-
-        $user = User::find($userId);
-        if (!$user) {
-            return redirect()->route('login');
-        }
-
-        session()->forget('face_user_id');
-
-        AuditLog::log('auth.face_skipped', 'User skipped face registration');
-
-        Auth::login($user);
-        $token = \Illuminate\Support\Str::random(60);
-        $user->update(['session_token' => $token]);
-        session(['session_token' => $token]);
-
-        return redirect()->route('dashboard');
-    }
-
     public function showVerifyForm()
     {
         $userId = session('login_user_id');

@@ -28,7 +28,7 @@ class FaceAuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'embedding' => 'required|array',
         ]);
 
         $regData = session('reg_data');
@@ -36,9 +36,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
-        $embedding = $this->faceService->generateEmbedding($request->image, 32);
-        if (empty($embedding)) {
-            return response()->json(['success' => false, 'message' => 'Image processing error. Please try again.']);
+        $embedding = $request->embedding;
+        if (count($embedding) < 128) {
+            return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
         }
 
         if (isset($regData['type']) && $regData['type'] === 'google_signup') {
@@ -96,13 +96,19 @@ class FaceAuthController extends Controller
             return redirect()->route('login')->withErrors(['login' => 'No face registered. Please contact support.']);
         }
 
+        $stored = json_decode($user->face_embedding, true);
+        if (is_array($stored) && count($stored) <= 256) {
+            session()->forget(['login_user_id', 'login_step', 'login_email']);
+            return redirect()->route('login')->withErrors(['login' => 'Please re-register your face for the new improved face recognition system. Contact support if you need assistance.']);
+        }
+
         return view('auth.face-verify');
     }
 
     public function verify(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'embedding' => 'required|array',
         ]);
 
         $userId = session('login_user_id');
@@ -124,12 +130,7 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Corrupted face data.'], 422);
         }
 
-        $storedSize = (int) round(sqrt(count($stored)));
-        $currentEmbedding = $this->faceService->generateEmbedding($request->image, $storedSize);
-
-        if (empty($currentEmbedding)) {
-            return response()->json(['success' => false, 'message' => 'Image processing error. Please try again.']);
-        }
+        $currentEmbedding = $request->embedding;
 
         if (!$this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding)) {
             return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);

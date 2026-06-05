@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="/js/face-api.js"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { brand: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }, gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' } } } }
@@ -74,7 +75,12 @@
                         class="w-full h-full object-cover"
                         :class="{ 'opacity-30': !streamActive || scanningTimeout }"></video>
 
-                    <div x-show="!streamActive && !loadingCamera && !matched" class="text-center p-8">
+                    <div x-show="!streamActive && !loadingCamera && !matched && !modelsLoaded" class="text-center p-8">
+                        <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                        <p class="text-gray-400 text-sm font-medium">Loading face recognition models...</p>
+                    </div>
+
+                    <div x-show="!streamActive && !loadingCamera && !matched && modelsLoaded" class="text-center p-8">
                         <div class="w-24 h-24 mx-auto mb-4 bg-gray-800/60 rounded-full flex items-center justify-center border-2 border-dashed border-gray-600">
                             <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                         </div>
@@ -96,7 +102,7 @@
                         class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 fade-in">
                         <div class="bg-brand-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-2.5 border border-brand-400/30">
                             <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-brand-400 rounded-full animate-pulse"></span>
-                            <span class="text-brand-200 text-[10px] sm:text-xs font-semibold">Scanning face... <span x-text="'(' + scanAttempt + '/' + maxAttempts + ')'" class="text-white"></span></span>
+                            <span class="text-brand-200 text-[10px] sm:text-xs font-semibold">Scanning face...</span>
                         </div>
                     </div>
 
@@ -121,12 +127,19 @@
                             <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto">Could not match your face. Try again with better lighting.</p>
                         </div>
                     </div>
+
+                    <div x-show="noFaceDetected" x-cloak
+                        class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-amber-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-amber-400/30">
+                            <span class="text-amber-200 text-[10px] sm:text-xs font-semibold">No face detected — position your face in the frame</span>
+                        </div>
+                    </div>
                 </div>
 
                 <canvas id="canvas"></canvas>
 
                 <div class="space-y-2.5 sm:space-y-3">
-                    <button x-show="!streamActive && !loadingCamera && !matched" @click="startCamera()"
+                    <button x-show="!streamActive && !loadingCamera && !matched && modelsLoaded" @click="startCamera()"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Allow Camera & Start
@@ -159,18 +172,31 @@
                 stream: null,
                 streamActive: false,
                 loadingCamera: false,
+                modelsLoaded: false,
                 scanning: false,
                 scanningTimeout: false,
                 matched: false,
-                scanAttempt: 0,
-                maxAttempts: 5,
+                noFaceDetected: false,
                 scanningInProgress: false,
+                consecutiveFails: 0,
+
+                async init() {
+                    try {
+                        await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+                        await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+                        await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+                        this.modelsLoaded = true;
+                    } catch (e) {
+                        this.showError('Failed to load face recognition models. Please refresh the page.');
+                    }
+                },
 
                 async startCamera() {
                     this.loadingCamera = true;
                     this.hideError();
                     this.scanningTimeout = false;
                     this.matched = false;
+                    this.consecutiveFails = 0;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -196,57 +222,41 @@
 
                 startScanning() {
                     this.scanning = true;
-                    this.scanAttempt = 0;
-                    this.scanNext();
+                    this.scanLoop();
                 },
 
-                async scanNext() {
+                async scanLoop() {
                     if (this.matched || this.scanningTimeout || this.scanningInProgress) return;
                     if (!this.streamActive) return;
 
                     this.scanningInProgress = true;
-                    this.scanAttempt++;
-
-                    if (this.scanAttempt > this.maxAttempts) {
-                        this.scanningTimeout = true;
-                        this.scanning = false;
-                        this.scanningInProgress = false;
-                        return;
-                    }
 
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
-                    canvas.width = 320;
-                    canvas.height = 240;
+                    canvas.width = video.videoWidth || 640;
+                    canvas.height = video.videoHeight || 480;
                     const ctx = canvas.getContext('2d');
-
-                    ctx.drawImage(video, 0, 0, 320, 240);
-                    const frame1 = ctx.getImageData(0, 0, 320, 240);
-
-                    await new Promise(r => setTimeout(r, 100));
-
-                    ctx.drawImage(video, 0, 0, 320, 240);
-                    const frame2 = ctx.getImageData(0, 0, 320, 240);
-
-                    let diff = 0;
-                    for (let i = 0; i < frame1.data.length; i += 4) {
-                        diff += Math.abs(frame1.data[i] - frame2.data[i]);
-                    }
-                    diff /= (320 * 240);
-
-                    if (diff < 2) {
-                        this.scanningInProgress = false;
-                        setTimeout(() => this.scanNext(), 1500);
-                        return;
-                    }
-
-                    const imageBase64 = canvas.toDataURL('image/jpeg', 0.7);
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
                     try {
+                        const result = await faceapi.detectSingleFace(canvas)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+
+                        if (!result) {
+                            this.noFaceDetected = true;
+                            this.scanningInProgress = false;
+                            setTimeout(() => this.scanLoop(), 800);
+                            return;
+                        }
+
+                        this.noFaceDetected = false;
+
+                        const descriptor = Array.from(result.descriptor);
                         const response = await fetch('{{ route('login.face.verify') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ image: imageBase64 })
+                            body: JSON.stringify({ embedding: descriptor })
                         });
 
                         const data = await response.json();
@@ -256,14 +266,29 @@
                             this.streamActive = false;
                             this.stopStream();
                             setTimeout(() => { window.location.href = data.redirect; }, 1000);
+                            this.scanningInProgress = false;
+                            return;
+                        }
+
+                        this.consecutiveFails++;
+                        if (this.consecutiveFails >= 5) {
+                            this.scanningTimeout = true;
+                            this.scanning = false;
+                            this.scanningInProgress = false;
                             return;
                         }
                     } catch (e) {
-                        // Network error — will retry
+                        this.consecutiveFails++;
+                        if (this.consecutiveFails >= 5) {
+                            this.scanningTimeout = true;
+                            this.scanning = false;
+                            this.scanningInProgress = false;
+                            return;
+                        }
                     }
 
                     this.scanningInProgress = false;
-                    setTimeout(() => this.scanNext(), 1500);
+                    setTimeout(() => this.scanLoop(), 1200);
                 },
 
                 stopStream() {
@@ -278,9 +303,10 @@
                     this.scanningTimeout = false;
                     this.streamActive = false;
                     this.matched = false;
-                    this.scanAttempt = 0;
+                    this.consecutiveFails = 0;
                     this.scanning = false;
-
+                    this.scanningInProgress = false;
+                    this.noFaceDetected = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);
                 },
@@ -297,6 +323,10 @@
                 }
             }
         }
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('faceVerify', faceVerify);
+        });
     </script>
 </body>
 </html>

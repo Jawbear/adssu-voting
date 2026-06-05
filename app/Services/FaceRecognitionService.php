@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Log;
 
 class FaceRecognitionService
 {
-    public function compareEmbeddings(?string $storedJson, array $currentEmbedding, float $threshold = 0.92): bool
+    public function compareEmbeddings(?string $storedJson, array $currentEmbedding, float $threshold = 0.8): bool
     {
         if (!$storedJson || empty($currentEmbedding)) {
             return false;

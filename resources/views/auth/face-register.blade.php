@@ -174,9 +174,17 @@
 
                 async init() {
                     try {
+                        const start = performance.now();
                         await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
                         await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
                         await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+                        // Warmup: run a tiny detection on a blank canvas to compile WebGL shaders
+                        const warmup = document.createElement('canvas');
+                        warmup.width = 64; warmup.height = 64;
+                        try {
+                            await faceapi.detectSingleFace(warmup).withFaceLandmarks().withFaceDescriptor();
+                        } catch (_) {}
+                        console.log('Face models loaded in', Math.round(performance.now() - start), 'ms');
                         this.modelsLoaded = true;
                     } catch (e) {
                         this.showError('Failed to load face recognition models. Please refresh the page.');
@@ -220,7 +228,7 @@
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
                     const timeout = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error('Face detection timed out. Please try again.')), 10000)
+                        setTimeout(() => reject(new Error('Face detection timed out. Please try again.')), 30000)
                     );
 
                     try {

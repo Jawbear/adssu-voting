@@ -18,7 +18,7 @@
         @keyframes scan { 0%, 100% { top: 10%; } 50% { top: 60%; } }
         @keyframes check-in { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
         .fade-up { animation: fadeUp 0.6s ease-out both; }
-        #video { transform: scaleX(-1); }
+        #video, #preview { transform: scaleX(-1); }
         #canvas { display: none; }
         .face-guide { border-radius: 50%; aspect-ratio: 1; width: 65%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
         .face-guide-inner { border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; width: 72%; height: 72%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }

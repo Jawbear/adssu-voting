@@ -19,8 +19,8 @@ class HuggingFaceService
 
     public function getEmbedding(string $imageBase64): ?array
     {
-        $imageData = base64_decode($imageBase64);
-        if ($imageData === false) return null;
+        $decoded = base64_decode(substr($imageBase64, strpos($imageBase64, ',') + 1));
+        if ($decoded === false) return null;
 
         $headers = ['Content-Type' => 'application/octet-stream'];
         if ($this->apiKey) {
@@ -30,7 +30,7 @@ class HuggingFaceService
         try {
             $response = $this->client->post(
                 "https://api-inference.huggingface.co/models/{$this->model}",
-                ['headers' => $headers, 'body' => $imageData]
+                ['headers' => $headers, 'body' => $decoded]
             );
 
             $result = json_decode($response->getBody(), true);

@@ -130,6 +130,9 @@ class FaceAuthController extends Controller
 
         if ($isLegacy) {
             $currentEmbedding = $this->generatePixelEmbedding($request->image);
+            if (empty($currentEmbedding)) {
+                return response()->json(['success' => false, 'message' => 'Image processing error. Please try again.']);
+            }
         } else {
             $currentEmbedding = $this->hfService->getEmbedding($request->image);
             if (!$currentEmbedding) {
@@ -155,8 +158,9 @@ class FaceAuthController extends Controller
 
     protected function generatePixelEmbedding(string $imageBase64): array
     {
+        if (!extension_loaded('gd')) return [];
         $imageData = base64_decode(substr($imageBase64, strpos($imageBase64, ',') + 1));
-        $src = imagecreatefromstring($imageData);
+        $src = @imagecreatefromstring($imageData);
         if (!$src) return [];
 
         $thumb = imagecreatetruecolor(16, 16);

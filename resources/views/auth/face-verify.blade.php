@@ -164,7 +164,7 @@
                 matched: false,
                 scanAttempt: 0,
                 maxAttempts: 5,
-                scanTimer: null,
+                scanningInProgress: false,
 
                 async startCamera() {
                     this.loadingCamera = true;
@@ -201,9 +201,10 @@
                 },
 
                 async scanNext() {
-                    if (this.matched || this.scanningTimeout) return;
+                    if (this.matched || this.scanningTimeout || this.scanningInProgress) return;
                     if (!this.streamActive) return;
 
+                    this.scanningInProgress = true;
                     this.scanAttempt++;
                     if (this.scanAttempt > this.maxAttempts) {
                         this.scanningTimeout = true;
@@ -233,12 +234,14 @@
                             this.streamActive = false;
                             this.stopStream();
                             setTimeout(() => { window.location.href = data.redirect; }, 1000);
-                        } else {
-                            setTimeout(() => this.scanNext(), 500);
+                            return;
                         }
                     } catch (e) {
-                        setTimeout(() => this.scanNext(), 500);
+                        // Network error — will retry
                     }
+
+                    this.scanningInProgress = false;
+                    setTimeout(() => this.scanNext(), 1500);
                 },
 
                 stopStream() {
@@ -255,7 +258,7 @@
                     this.matched = false;
                     this.scanAttempt = 0;
                     this.scanning = false;
-                    if (this.scanTimer) { clearTimeout(this.scanTimer); this.scanTimer = null; }
+
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);
                 },

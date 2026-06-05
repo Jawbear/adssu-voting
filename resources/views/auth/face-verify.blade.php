@@ -191,7 +191,19 @@
                         </span>
                     </button>
 
-                    <div x-show="streamActive && captured" x-cloak class="flex gap-2 sm:gap-3">
+                    <div x-show="streamActive && captured && !descriptorReady" x-cloak class="flex gap-2 sm:gap-3">
+                        <button @click="retake()"
+                            class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1.5 sm:gap-2">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            Retake
+                        </button>
+                        <div x-show="processing"
+                            class="flex-1 bg-white border-2 border-brand-200 text-brand-700 rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 sm:gap-2">
+                            <span class="w-3.5 h-3.5 border-2 border-brand-400 border-t-transparent rounded-full animate-spin"></span>
+                            Analyzing face...
+                        </div>
+                    </div>
+                    <div x-show="streamActive && captured && descriptorReady" x-cloak class="flex gap-2 sm:gap-3">
                         <button @click="retake()"
                             class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1.5 sm:gap-2">
                             <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -296,7 +308,7 @@
                         if (!this.streamActive || this.captured) return;
 
                         try {
-                            const result = await faceapi.detectSingleFace(video);
+                            const result = await faceapi.detectSingleFace(video, { scoreThreshold: 0.3 });
 
                             if (result) {
                                 const box = result.detection.box;
@@ -385,7 +397,7 @@
                     this.processing = true;
                     try {
                         const canvas = document.getElementById('canvas');
-                        const result = await faceapi.detectSingleFace(canvas)
+                        const result = await faceapi.detectSingleFace(canvas, { scoreThreshold: 0.3 })
                             .withFaceLandmarks()
                             .withFaceDescriptor();
 

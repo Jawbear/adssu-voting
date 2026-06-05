@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Log;
 
 class FaceRecognitionService
 {
-    protected string $apiKey;
+    protected ?string $apiKey;
     protected string $model;
 
     public function __construct()

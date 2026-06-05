@@ -7,6 +7,8 @@ use App\Models\AuditLog;
 use App\Services\FaceRecognitionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class FaceAuthController extends Controller
 {
@@ -16,8 +18,8 @@ class FaceAuthController extends Controller
 
     public function showRegisterForm()
     {
-        $userId = session('face_user_id');
-        if (!$userId) {
+        $regData = session('reg_data');
+        if (!$regData || session('reg_step') !== 'face') {
             return redirect()->route('login');
         }
         return view('auth.face-register');
@@ -29,9 +31,9 @@ class FaceAuthController extends Controller
             'image' => 'required|string',
         ]);
 
-        $userId = session('face_user_id');
-        if (!$userId) {
-            return response()->json(['success' => false, 'message' => 'Session expired.'], 422);
+        $regData = session('reg_data');
+        if (!$regData || session('reg_step') !== 'face') {
+            return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
         $image = $request->image;
@@ -44,19 +46,38 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Face processing failed. Please try again.']);
         }
 
-        $user = User::find($userId);
-        if (!$user) {
-            return response()->json(['success' => false, 'message' => 'User not found.'], 422);
+        if (isset($regData['type']) && $regData['type'] === 'google_signup') {
+            $user = User::create([
+                'username' => Str::before($regData['email'], '@'),
+                'password' => Hash::make(Str::random(24)),
+                'full_name' => $regData['full_name'],
+                'email' => $regData['email'],
+                'google_id' => $regData['google_id'],
+                'avatar' => $regData['avatar'] ?? null,
+                'role' => 'voter',
+                'status' => 'active',
+                'face_embedding' => json_encode($embedding),
+            ]);
+        } else {
+            $user = User::create([
+                'username' => $regData['username'],
+                'password' => Hash::make($regData['password']),
+                'full_name' => $regData['full_name'],
+                'email' => $regData['email'],
+                'student_id' => $regData['student_id'] ?? null,
+                'program_id' => $regData['program_id'],
+                'role' => 'voter',
+                'status' => 'active',
+                'face_embedding' => json_encode($embedding),
+            ]);
         }
 
-        $user->update(['face_embedding' => json_encode($embedding)]);
+        session()->forget(['reg_data', 'reg_step', 'face_user_id']);
 
-        session()->forget('face_user_id');
-
-        AuditLog::log('auth.face_registered', 'Face registered for user', $user);
+        AuditLog::log('auth.face_registered', 'User registered with face', $user);
 
         Auth::login($user);
-        $token = \Illuminate\Support\Str::random(60);
+        $token = Str::random(60);
         $user->update(['session_token' => $token]);
         session(['session_token' => $token]);
 
@@ -75,11 +96,9 @@ class FaceAuthController extends Controller
             return redirect()->route('login');
         }
 
-        // Existing user without face registered — redirect to register face
         if (!$user->face_embedding) {
-            session(['face_user_id' => $userId]);
             session()->forget(['login_user_id', 'login_step', 'login_email']);
-            return redirect()->route('register.face')->with('info', 'Please register your face to continue.');
+            return redirect()->route('login')->withErrors(['login' => 'No face registered. Please contact support.']);
         }
 
         return view('auth.face-verify');
@@ -107,7 +126,7 @@ class FaceAuthController extends Controller
         }
 
         if (!$user->face_embedding) {
-            return response()->json(['success' => false, 'message' => 'No face registered. Please register face first.', 'redirect' => route('register.face')]);
+            return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
         $currentEmbedding = $this->faceService->getEmbedding($image);
@@ -126,7 +145,7 @@ class FaceAuthController extends Controller
         session()->forget(['login_user_id', 'login_step', 'login_email']);
 
         Auth::login($user);
-        $token = \Illuminate\Support\Str::random(60);
+        $token = Str::random(60);
         $user->update(['session_token' => $token]);
         session(['session_token' => $token]);
 

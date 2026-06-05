@@ -172,27 +172,17 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
         }
 
-        // OTP is valid — create the user
+        // OTP is valid — don't create user yet, store data for face registration step
         $formData = $record->getFormData();
 
-        $user = User::create([
-            'username' => $formData['username'],
-            'password' => Hash::make($formData['password']),
-            'full_name' => $formData['full_name'],
-            'email' => $formData['email'],
-            'student_id' => $formData['student_id'] ?? null,
-            'program_id' => $formData['program_id'],
-            'role' => 'voter',
-            'status' => 'active',
-        ]);
-
-        // Cleanup
         $record->delete();
         session()->forget(['otp_email', 'otp_expires_at']);
 
-        // Step 2: Redirect to face registration
-        session(['face_user_id' => $user->id]);
-        return redirect()->route('register.face')->with('success', 'Email verified! Now register your face.');
+        session([
+            'reg_data' => $formData,
+            'reg_step' => 'face',
+        ]);
+        return redirect()->route('register.face')->with('success', 'Email verified! Now complete face registration.');
     }
 
     /**
@@ -559,26 +549,17 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
         }
 
-        // OTP valid — create the user from Google data
+        // OTP valid — don't create user yet, store data for face registration
         $formData = $record->getFormData();
 
-        $user = User::create([
-            'username' => Str::before($formData['email'], '@'),
-            'password' => Hash::make(Str::random(24)),
-            'full_name' => $formData['full_name'],
-            'email' => $formData['email'],
-            'google_id' => $formData['google_id'],
-            'avatar' => $formData['avatar'],
-            'role' => 'voter',
-            'status' => 'active',
-        ]);
-
-        // Cleanup
         $record->delete();
         session()->forget(['google_otp_email', 'google_otp_expires_at']);
 
-        session(['face_user_id' => $user->id]);
-        return redirect()->route('register.face')->with('success', 'Google account verified! Now register your face.');
+        session([
+            'reg_data' => $formData,
+            'reg_step' => 'face',
+        ]);
+        return redirect()->route('register.face')->with('success', 'Google verified! Now complete face registration.');
     }
 
     /**

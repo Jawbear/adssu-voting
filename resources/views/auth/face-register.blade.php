@@ -20,7 +20,6 @@
         @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.015); } }
         @keyframes shrink { from { width: 100%; } to { width: 0%; } }
         .fade-up { animation: fadeUp 0.6s ease-out both; }
-        #video, #preview { transform: scaleX(-1); }
         #canvas { display: none; }
         .face-guide { border-radius: 50%; aspect-ratio: 1; width: 65%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
         .face-guide-inner { border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; width: 72%; height: 72%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
@@ -38,10 +37,10 @@
 <body class="min-h-screen bg-gradient-to-br from-brand-900 via-brand-800 to-brand-900 flex items-center justify-center p-4 relative overflow-hidden antialiased">
     <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12)_0%,transparent_60%),radial-gradient(ellipse_at_bottom_left,rgba(251,191,36,0.06)_0%,transparent_60%)]"></div>
 
-    <div x-data="faceCapture()" class="relative z-10 w-full max-w-lg fade-up">
-        <div class="bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl overflow-hidden border border-white/50">
+    <div x-data="faceCapture()" class="relative z-10 w-full max-w-lg md:max-w-xl lg:max-w-2xl fade-up px-2 sm:px-0">
+        <div class="bg-white/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-white/50">
 
-            <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-6 py-5 text-center relative">
+            <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-4 sm:px-6 py-4 sm:py-5 text-center relative">
                 <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIvPjwvc3ZnPg==')]"></div>
                 <div class="relative">
                     <div class="w-16 h-16 mx-auto mb-2.5 bg-white/10 rounded-full backdrop-blur border-2 border-gold-400/40 flex items-center justify-center">
@@ -52,31 +51,31 @@
                 </div>
             </div>
 
-            <div class="px-6 py-6">
-                <div class="flex items-center justify-center gap-2 mb-6">
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-7 h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-xs font-bold">1</span>
-                        <span class="text-gray-600 text-xs font-semibold">Email Verified</span>
+            <div class="px-4 sm:px-6 py-4 sm:py-6">
+                <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
+                    <div class="flex items-center gap-1 sm:gap-1.5">
+                        <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold">1</span>
+                        <span class="text-gray-600 text-[10px] sm:text-xs font-semibold sm:inline">Email Verified</span>
                     </div>
-                    <div class="w-10 h-px bg-gradient-to-r from-brand-400 to-gray-300"></div>
-                    <div class="flex items-center gap-1.5">
-                        <span class="w-7 h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-xs font-bold">2</span>
-                        <span class="text-brand-700 text-xs font-bold">Face Capture</span>
+                    <div class="w-6 sm:w-10 h-px bg-gradient-to-r from-brand-400 to-gray-300"></div>
+                    <div class="flex items-center gap-1 sm:gap-1.5">
+                        <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold">2</span>
+                        <span class="text-brand-700 text-[10px] sm:text-xs font-bold">Face Capture</span>
                     </div>
                 </div>
 
-                <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5">
-                    <div class="flex items-start gap-3">
-                        <div class="w-6 h-6 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 mb-4 sm:mb-5">
+                    <div class="flex items-start gap-2 sm:gap-3">
+                        <div class="w-5 h-5 sm:w-6 sm:h-6 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         </div>
-                        <div>
-                            <p class="text-amber-800 text-xs font-bold mb-1">How to position your face:</p>
-                            <ol class="text-amber-700 text-xs space-y-1 list-decimal list-inside">
-                                <li>Face the camera directly</li>
-                                <li>Keep your face inside the oval guide</li>
-                                <li>Ensure <strong>good lighting</strong> (no backlight)</li>
-                                <li>Remove glasses or mask if possible</li>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-amber-800 text-[10px] sm:text-xs font-bold mb-1">How to position your face:</p>
+                            <ol class="text-amber-700 text-[10px] sm:text-xs space-y-0.5 sm:space-y-1 list-decimal list-inside">
+                                <li class="truncate sm:truncate-none">Face the camera directly</li>
+                                <li class="truncate sm:truncate-none">Keep your face inside the oval guide</li>
+                                <li class="truncate sm:truncate-none">Ensure <strong>good lighting</strong> (no backlight)</li>
+                                <li class="hidden sm:list-item">Remove glasses or mask if possible</li>
                                 <li>Stay still — it will capture <strong>automatically</strong></li>
                             </ol>
                         </div>
@@ -102,11 +101,11 @@
                     <span id="error-text"></span>
                 </div>
 
-                <div class="relative bg-gray-900 rounded-2xl overflow-hidden aspect-[4/3] mb-5 flex items-center justify-center shadow-xl"
+                <div class="relative bg-gray-900 rounded-xl sm:rounded-2xl overflow-hidden aspect-[3/4] sm:aspect-[4/3] lg:aspect-[4/3] mb-4 sm:mb-5 flex items-center justify-center shadow-xl max-h-[70vh] sm:max-h-none"
                     :class="{
-                        'ring-3 ring-yellow-400/60': detectState === 'face_detected',
-                        'ring-3 ring-brand-400/70': detectState === 'face_ready',
-                        'ring-3 ring-brand-400/70': detectState === 'capturing'
+                        'ring-2 sm:ring-3 ring-yellow-400/60': detectState === 'face_detected',
+                        'ring-2 sm:ring-3 ring-brand-400/70': detectState === 'face_ready',
+                        'ring-2 sm:ring-3 ring-brand-400/70': detectState === 'capturing'
                     }">
 
                     <video id="video" autoplay playsinline muted
@@ -185,43 +184,43 @@
 
                 <canvas id="canvas"></canvas>
 
-                <div class="space-y-3">
+                <div class="space-y-2.5 sm:space-y-3">
                     <button x-show="!streamActive && !loadingCamera" @click="startCamera()"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Allow Camera & Start
                     </button>
 
                     <button x-show="streamActive && !captured && !hasFaceDetector" @click="manualCapture()" :disabled="processing"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2.5">
-                        <svg x-show="!processing" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
+                        <svg x-show="!processing" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span x-show="!processing">Manual Capture</span>
-                        <span x-show="processing" x-cloak class="flex items-center gap-2">
-                            <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                        <span x-show="processing" x-cloak class="flex items-center gap-1.5 sm:gap-2">
+                            <span class="w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                             Processing...
                         </span>
                     </button>
 
-                    <div x-show="streamActive && captured" x-cloak class="flex gap-3">
+                    <div x-show="streamActive && captured" x-cloak class="flex gap-2 sm:gap-3">
                         <button @click="retake()"
-                            class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-2xl py-3.5 font-bold text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1.5 sm:gap-2">
+                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                             Retake
                         </button>
                         <button @click="submitFace()" :disabled="submitting"
-                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2">
-                            <svg x-show="!submitting" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-1.5 sm:gap-2">
+                            <svg x-show="!submitting" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                             <span x-show="!submitting">Save & Continue</span>
-                            <span x-show="submitting" x-cloak class="flex items-center gap-2">
-                                <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                            <span x-show="submitting" x-cloak class="flex items-center gap-1.5 sm:gap-2">
+                                <span class="w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                                 Saving...
                             </span>
                         </button>
                     </div>
                 </div>
 
-                <div class="mt-6 pt-4 border-t border-gray-100">
-                    <p class="text-gray-400 text-xs text-center">Your face data is encrypted and stored securely.</p>
+                <div class="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-100">
+                    <p class="text-gray-400 text-[10px] sm:text-xs text-center">Your face data is encrypted and stored securely.</p>
                 </div>
             </div>
         </div>
@@ -363,8 +362,7 @@
                     canvas.width = video.videoWidth || 640;
                     canvas.height = video.videoHeight || 480;
                     const ctx = canvas.getContext('2d');
-                    ctx.scale(-1, 1);
-                    ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                     this.imageData = canvas.toDataURL('image/jpeg', 0.85);
                     this.captured = true;
 

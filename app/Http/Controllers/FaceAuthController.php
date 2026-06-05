@@ -28,7 +28,7 @@ class FaceAuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'descriptor' => 'required|json',
         ]);
 
         $regData = session('reg_data');
@@ -36,14 +36,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
-        $image = $request->image;
-        if (str_starts_with($image, 'data:image')) {
-            $image = substr($image, strpos($image, ',') + 1);
-        }
-
-        $embedding = $this->faceService->getEmbedding($image);
-        if (!$embedding) {
-            return response()->json(['success' => false, 'message' => 'Face processing failed. Please try again.']);
+        $embedding = json_decode($request->descriptor, true);
+        if (!is_array($embedding) || empty($embedding)) {
+            return response()->json(['success' => false, 'message' => 'Invalid face descriptor. Please try again.']);
         }
 
         if (isset($regData['type']) && $regData['type'] === 'google_signup') {
@@ -107,17 +102,12 @@ class FaceAuthController extends Controller
     public function verify(Request $request)
     {
         $request->validate([
-            'image' => 'required|string',
+            'descriptor' => 'required|json',
         ]);
 
         $userId = session('login_user_id');
         if (!$userId || session('login_step') !== 'face') {
             return response()->json(['success' => false, 'message' => 'Session expired. Please login again.'], 422);
-        }
-
-        $image = $request->image;
-        if (str_starts_with($image, 'data:image')) {
-            $image = substr($image, strpos($image, ',') + 1);
         }
 
         $user = User::find($userId);
@@ -129,9 +119,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
-        $currentEmbedding = $this->faceService->getEmbedding($image);
-        if (!$currentEmbedding) {
-            return response()->json(['success' => false, 'message' => 'Face processing failed. Please try again.']);
+        $currentEmbedding = json_decode($request->descriptor, true);
+        if (!is_array($currentEmbedding) || empty($currentEmbedding)) {
+            return response()->json(['success' => false, 'message' => 'Invalid face descriptor. Please try again.']);
         }
 
         $isMatch = $this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding);

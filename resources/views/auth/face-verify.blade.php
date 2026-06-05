@@ -7,6 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { brand: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }, gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' } } } }
@@ -120,12 +121,17 @@
                         class="w-full h-full object-cover"
                         :src="imageData">
 
-                    <div x-show="!streamActive && !loadingCamera" class="text-center p-8">
+                    <div x-show="!streamActive && !loadingCamera && !modelsLoading" class="text-center p-8">
                         <div class="w-24 h-24 mx-auto mb-4 bg-gray-800/60 rounded-full flex items-center justify-center border-2 border-dashed border-gray-600">
                             <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                         </div>
                         <p class="text-gray-400 font-semibold text-sm mb-2">Camera Required</p>
                         <p class="text-gray-500 text-xs leading-relaxed max-w-xs mx-auto">Camera access is needed to verify your identity.</p>
+                    </div>
+
+                    <div x-show="modelsLoading" x-cloak class="text-center p-8">
+                        <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                        <p class="text-gray-400 text-sm font-medium">Loading face recognition model...</p>
                     </div>
 
                     <div x-show="loadingCamera" x-cloak class="text-center p-8">
@@ -169,8 +175,8 @@
                 <canvas id="canvas"></canvas>
 
                 <div class="space-y-2.5 sm:space-y-3">
-                    <button x-show="!streamActive && !loadingCamera" @click="startCamera()"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
+                    <button x-show="!streamActive && !loadingCamera && !modelsLoading" @click="startCamera()" :disabled="!faceApiReady"
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Allow Camera & Start
                     </button>
@@ -232,6 +238,25 @@
                 detector: null,
                 detectLoop: null,
                 stableFrames: 0,
+                faceApiReady: false,
+                modelsLoading: true,
+                faceDescriptor: null,
+                descriptorReady: false,
+
+                async init() {
+                    this.modelsLoading = true;
+                    try {
+                        const MODEL_PATH = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/model';
+                        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_PATH);
+                        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_PATH);
+                        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_PATH);
+                        this.faceApiReady = true;
+                    } catch (e) {
+                        console.error('Face-API model loading failed:', e);
+                        this.showError('Face recognition model failed to load. Please refresh the page.');
+                    }
+                    this.modelsLoading = false;
+                },
 
                 async startCamera() {
                     this.loadingCamera = true;
@@ -341,7 +366,7 @@
                     this.capture();
                 },
 
-                capture() {
+                async capture() {
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
                     canvas.width = video.videoWidth || 640;
@@ -349,6 +374,7 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                     this.imageData = canvas.toDataURL('image/jpeg', 0.85);
+
                     this.captured = true;
 
                     if (this.detectLoop) {
@@ -357,13 +383,40 @@
                     }
 
                     this.stopStream();
+
+                    if (this.faceApiReady) {
+                        await this.extractDescriptor();
+                    }
+                },
+
+                async extractDescriptor() {
+                    this.processing = true;
+                    try {
+                        const canvas = document.getElementById('canvas');
+                        const result = await faceapi.detectSingleFace(canvas)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+
+                        if (result && result.descriptor && result.descriptor.length > 0) {
+                            this.faceDescriptor = Array.from(result.descriptor);
+                            this.descriptorReady = true;
+                        } else {
+                            this.showError('No face detected in the captured image. Please retake with better lighting.');
+                            this.descriptorReady = false;
+                        }
+                    } catch (e) {
+                        console.error('Descriptor extraction failed:', e);
+                        this.showError('Face analysis failed. Please retake with better lighting.');
+                        this.descriptorReady = false;
+                    }
+                    this.processing = false;
                 },
 
                 manualCapture() {
                     if (this.processing) return;
                     this.processing = true;
-                    setTimeout(() => {
-                        this.capture();
+                    setTimeout(async () => {
+                        await this.capture();
                         this.processing = false;
                     }, 300);
                 },
@@ -380,12 +433,20 @@
                     this.imageData = null;
                     this.detectState = 'no_face';
                     this.stableFrames = 0;
+                    this.faceDescriptor = null;
+                    this.descriptorReady = false;
                     this.hideError();
                     this.startCamera();
                 },
 
                 async submitVerify() {
-                    if (!this.imageData || this.submitting) return;
+                    if (!this.faceDescriptor || !this.descriptorReady || this.submitting) {
+                        if (!this.faceDescriptor) {
+                            this.showError('No face data captured. Please retake.');
+                        }
+                        return;
+                    }
+
                     this.submitting = true;
                     this.hideError();
 
@@ -393,7 +454,7 @@
                         const response = await fetch('{{ route('login.face.verify') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ image: this.imageData })
+                            body: JSON.stringify({ descriptor: JSON.stringify(this.faceDescriptor) })
                         });
 
                         const data = await response.json();
@@ -403,6 +464,8 @@
                             this.showError(data.message || 'Face verification failed. Please try again.');
                             this.captured = false;
                             this.imageData = null;
+                            this.faceDescriptor = null;
+                            this.descriptorReady = false;
                             this.submitting = false;
                         }
                     } catch (e) {

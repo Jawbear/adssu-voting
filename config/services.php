@@ -35,9 +35,4 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URL'),
     ],
 
-    'huggingface' => [
-        'api_key' => env('HF_API_KEY'),
-        'model' => env('HF_MODEL', 'sentence-transformers/clip-ViT-B-32-multilingual-v1'),
-    ],
-
 ];

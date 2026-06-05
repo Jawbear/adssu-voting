@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>User Manual - ADSSU Online Voting System</title>
+<style>
+  @page {
+    size: A4 landscape;
+    margin: 12mm 10mm;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'Calibri', Arial, sans-serif;
+    font-size: 9.5pt;
+    line-height: 1.35;
+    color: #1a1a1a;
+    background: #fff;
+  }
+  .page {
+    width: 100%;
+    min-height: 210mm;
+    padding: 8mm 10mm;
+    page-break-after: always;
+    position: relative;
+  }
+  h1 { font-size: 20pt; margin-bottom: 4pt; }
+  h2 { font-size: 14pt; margin: 10pt 0 5pt; border-bottom: 1.5px solid #1a3a5c; padding-bottom: 2pt; }
+  h3 { font-size: 11pt; margin: 8pt 0 4pt; }
+  h4 { font-size: 9.5pt; margin: 6pt 0 3pt; }
+  p { margin: 2pt 0; text-align: justify; }
+  ul, ol { margin: 3pt 0 3pt 18pt; }
+  li { margin: 1pt 0; }
+  table { width: 100%; border-collapse: collapse; margin: 5pt 0; font-size: 8.5pt; }
+  th, td { border: 1px solid #666; padding: 3pt 5pt; text-align: left; }
+  th { background: #1a3a5c; color: #fff; font-weight: 600; }
+  code { font-family: 'Consolas', 'Courier New', monospace; font-size: 8.5pt; background: #f0f0f0; padding: 1pt 3pt; border-radius: 2px; }
+  .screenshot {
+    background: #f0f2f5;
+    border: 1px dashed #999;
+    border-radius: 3px;
+    padding: 8pt;
+    margin: 4pt 0;
+    text-align: center;
+    color: #666;
+    font-style: italic;
+    font-size: 8.5pt;
+  }
+  .cover {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 186mm;
+  }
+  .cover h1 { font-size: 24pt; color: #1a3a5c; margin-bottom: 6pt; }
+  .cover h2 { font-size: 16pt; border: none; margin: 6pt 0; }
+  .cover .subtitle { font-size: 12pt; margin: 10pt 0; }
+  .cover .details { margin-top: 20pt; font-size: 11pt; line-height: 1.8; }
+  .cover .date { margin-top: 15pt; font-size: 11pt; }
+  .toc-item { display: flex; justify-content: space-between; padding: 2pt 0; border-bottom: 1px dotted #aaa; font-size: 9pt; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="cover">
+    <p style="font-size:13pt; letter-spacing:2pt;">AGUSAN DEL SUR STATE UNIVERSITY</p>
+    <p style="font-size:9pt; margin-bottom:15pt;">San Miguel, Prosperidad, Agusan del Sur</p>
+    <hr style="width:60%; margin:0 auto 15pt; border:1px solid #1a3a5c;">
+    <h1>ADSSU ONLINE VOTING SYSTEM</h1>
+    <h2>User Manual</h2>
+    <p class="subtitle">ITCC 104 – Relational Database Management System</p>
+    <hr style="width:60%; margin:15pt auto;">
+    <div class="details">
+      <p><strong>Prepared by:</strong><br>Juan Dela Cruz — BSIT 3A<br>Maria Santos — BSIT 3A<br>Pedro Reyes — BSIT 3A</p>
+      <p><strong>Instructor:</strong> BERNIE S. BALIGHOT<br><em>Associate Professor I</em></p>
+    </div>
+    <p class="date"><strong>Date of Submission:</strong> June 2026</p>
+  </div>
+</div>
+
+<div class="page">
+  <h2>Table of Contents</h2>
+  <div class="toc-item"><span>I. Cover Page</span><span>1</span></div>
+  <div class="toc-item"><span>II. Table of Contents</span><span>2</span></div>
+  <div class="toc-item"><span>III. System Introduction</span><span>3</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>A. System Name</span><span>3</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>B. System Description</span><span>3</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>C. Intended Users</span><span>3</span></div>
+  <div class="toc-item"><span>IV. System Requirements</span><span>4</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>A. Hardware Requirements</span><span>4</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>B. Software Requirements</span><span>4</span></div>
+  <div class="toc-item"><span>V. System Installation Guide</span><span>5</span></div>
+  <div class="toc-item"><span>VI. Login and User Access</span><span>7</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>A. Login Page</span><span>7</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>B. User Roles</span><span>8</span></div>
+  <div class="toc-item"><span>VII. System Features and Operations</span><span>9</span></div>
+  <div class="toc-item"><span>VIII. CRUD Operations Guide</span><span>12</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>A. Creating Records (CREATE)</span><span>12</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>B. Viewing Records (READ)</span><span>14</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>C. Updating Records (UPDATE)</span><span>15</span></div>
+  <div class="toc-item" style="padding-left:12pt;"><span>D. Deleting Records (DELETE)</span><span>16</span></div>
+  <div class="toc-item"><span>IX. Searching and Filtering Records</span><span>17</span></div>
+  <div class="toc-item"><span>X. Report Generation</span><span>18</span></div>
+  <div class="toc-item"><span>XI. Error Handling and Troubleshooting</span><span>19</span></div>
+  <div class="toc-item"><span>XII. Frequently Asked Questions (FAQ)</span><span>20</span></div>
+  <div class="toc-item"><span>XIII. System Maintenance and Backup</span><span>21</span></div>
+  <div class="toc-item"><span>XIV. Appendices</span><span>22</span></div>
+</div>
+
+<div class="page">
+  <h2>III. System Introduction</h2>
+  <h3>A. System Name</h3>
+  <p><strong>ADSSU Online Voting System</strong></p>
+  <h3>B. System Description</h3>
+  <p>The ADSSU Online Voting System is a web-based application designed to facilitate secure, efficient, and transparent electronic elections within Agusan del Sur State University. The system allows administrators to manage elections, positions, candidates, and voter rosters. Registered voters can cast their ballots online, view election results in real-time, and verify their votes through an encrypted receipt system. The platform ensures data integrity, prevents duplicate voting, and maintains an audit trail of all system activities.</p>
+  <h3>C. Intended Users</h3>
+  <table>
+    <tr><th>User Role</th><th>Description</th><th>Permissions</th></tr>
+    <tr><td>Super Admin</td><td>System administrator with full access</td><td>Manage all users (create/edit/delete), manage all elections, view audit logs, assign admin roles, system configuration</td></tr>
+    <tr><td>Admin (Election Officer)</td><td>Election management officer</td><td>Create/manage elections, positions, and candidates; view results; access audit logs; manage voter data</td></tr>
+    <tr><td>Voter</td><td>Registered student voter</td><td>View active elections, cast votes, view personal voting receipt, view public results</td></tr>
+  </table>
+</div>
+
+<div class="page">
+  <h2>IV. System Requirements</h2>
+  <h3>A. Hardware Requirements</h3>
+  <table>
+    <tr><th>Component</th><th>Minimum Specification</th></tr>
+    <tr><td>Processor</td><td>Intel Core i3 or equivalent (or any modern smartphone chipset)</td></tr>
+    <tr><td>Memory (RAM)</td><td>4 GB</td></tr>
+    <tr><td>Storage</td><td>500 MB free space</td></tr>
+    <tr><td>Internet Connection</td><td>Stable broadband or mobile data connection (at least 1 Mbps)</td></tr>
+    <tr><td>Display</td><td>1024 x 768 resolution or higher</td></tr>
+  </table>
+  <h3>B. Software Requirements</h3>
+  <table>
+    <tr><th>Software</th><th>Specification</th></tr>
+    <tr><td>Web Browser</td><td>Google Chrome 90+, Mozilla Firefox 88+, Edge 90+, Safari 14+</td></tr>
+    <tr><td>Operating System</td><td>Windows 8/10/11, macOS 10.13+, Linux (Ubuntu 20.04+), Android 8+, iOS 13+</td></tr>
+    <tr><td>Web Server</td><td>Apache 2.4+ or Nginx 1.18+ (hosting environment)</td></tr>
+    <tr><td>Database Server</td><td>MySQL 8.0+</td></tr>
+    <tr><td>PHP</td><td>PHP 8.1+</td></tr>
+    <tr><td>Composer</td><td>Composer 2.x (PHP dependency manager)</td></tr>
+    <tr><td>Node.js (optional)</td><td>Node 18+ for asset compilation</td></tr>
+  </table>
+</div>
+
+<div class="page">
+  <h2>V. System Installation Guide</h2>
+  <p>The ADSSU Online Voting System is deployed on a live web host. Below is the step-by-step guide for setting up the environment and deploying the application.</p>
+  <h3>Step 1: Download the Project Files</h3>
+  <p>Obtain the project source code from the official repository. Extract the ZIP archive to your local development directory.</p>
+  <div class="screenshot">[SCREENSHOT: Downloading project files from repository]</div>
+  <h3>Step 2: Install Required Software</h3>
+  <p>Ensure PHP 8.1+, Composer, MySQL 8.0+, and Apache/Nginx are installed on your server or local machine.</p>
+  <div class="screenshot">[SCREENSHOT: Terminal showing PHP, Composer, and MySQL versions]</div>
+  <h3>Step 3: Install PHP Dependencies</h3>
+  <p>Open a terminal in the project directory and run: <code>composer install</code></p>
+  <div class="screenshot">[SCREENSHOT: Composer install command running successfully]</div>
+  <h3>Step 4: Configure Environment</h3>
+  <p>Copy <code>.env.example</code> to <code>.env</code> and update database credentials (DB_HOST, DB_DATABASE, DB_USERNAME, DB_PASSWORD). Run: <code>php artisan key:generate</code></p>
+  <div class="screenshot">[SCREENSHOT: .env file configuration and key generation]</div>
+  <h3>Step 5: Import the Database</h3>
+  <p>Run <code>php artisan migrate</code> to create all database tables and <code>php artisan db:seed</code> to insert default data.</p>
+  <div class="screenshot">[SCREENSHOT: Migration and seeding command output]</div>
+</div>
+
+<div class="page">
+  <h3>Step 6: Configure Web Server</h3>
+  <p>Point your web server document root to the <code>public/</code> directory. Enable mod_rewrite (Apache) or configure the try_files directive (Nginx).</p>
+  <div class="screenshot">[SCREENSHOT: Nginx or Apache virtual host configuration]</div>
+  <h3>Step 7: Run the Application</h3>
+  <p>Start the development server with <code>php artisan serve</code> (for local testing) or deploy to your production host. The app is accessible at <code>http://localhost:8000</code> or your domain URL.</p>
+  <div class="screenshot">[SCREENSHOT: Artisan serve running with localhost URL in browser]</div>
+
+  <h2>VI. Login and User Access</h2>
+  <h3>A. Login Page</h3>
+  <p>The login page is the entry point. Users must enter their registered username and password. A "Sign in with Google" option is available for @adssu.edu.ph accounts.</p>
+  <div class="screenshot">[SCREENSHOT: Login page with username and password fields]</div>
+  <p><strong>Login Procedure:</strong></p>
+  <ol>
+    <li>Navigate to the system URL in a web browser.</li>
+    <li>Enter your Username and Password.</li>
+    <li>Click "Login". Upon success, you will be redirected to the Dashboard.</li>
+    <li>Alternatively, click "Sign in with Google" for single sign-on.</li>
+  </ol>
+</div>
+
+<div class="page">
+  <h3>B. User Roles</h3>
+  <table>
+    <tr><th>Role</th><th>Dashboard</th><th>Elections</th><th>Users</th><th>Audit Logs</th><th>Voting</th><th>Results</th></tr>
+    <tr><td>Super Admin</td><td>View</td><td>Full CRUD</td><td>Full CRUD</td><td>View</td><td>N/A</td><td>View</td></tr>
+    <tr><td>Admin</td><td>View</td><td>Full CRUD</td><td>View only</td><td>View</td><td>N/A</td><td>View</td></tr>
+    <tr><td>Voter</td><td>View</td><td>View only</td><td>N/A</td><td>N/A</td><td>Cast vote</td><td>View</td></tr>
+  </table>
+
+  <h2>VII. System Features and Operations</h2>
+  <h3>7.1 Dashboard</h3>
+  <p><strong>Purpose:</strong> Overview of system status — active elections, total voters, recent activity.</p>
+  <p><strong>Procedure:</strong> Log in → Dashboard appears automatically → View summary statistics cards.</p>
+  <div class="screenshot">[SCREENSHOT: Dashboard page with statistics cards]</div>
+  <p><strong>Expected Output:</strong> Dashboard showing active elections, registered voters count, and recent system announcements.</p>
+
+  <h3>7.2 Election Management</h3>
+  <p><strong>Purpose:</strong> Administrators create, edit, and manage elections (dates, status, assigned programs).</p>
+  <p><strong>Procedure:</strong> Elections sidebar → "Create Election" → Fill form (title, dates, programs) → "Save".</p>
+  <div class="screenshot">[SCREENSHOT: Election creation form with fields]</div>
+  <p><strong>Expected Output:</strong> New election appears in the list with "pending" status.</p>
+
+  <h3>7.3 Position Management</h3>
+  <p><strong>Purpose:</strong> Define positions per election (e.g., President, Vice President, Secretary).</p>
+  <p><strong>Procedure:</strong> Open election details → "Add Position" → Enter title, description, max votes, display order → "Save".</p>
+  <div class="screenshot">[SCREENSHOT: Position creation form]</div>
+  <p><strong>Expected Output:</strong> Position added under the election.</p>
+</div>
+
+<div class="page">
+  <h3>7.4 Candidate Management</h3>
+  <p><strong>Purpose:</strong> Register candidates under specific positions.</p>
+  <p><strong>Procedure:</strong> Election details → select position → "Add Candidate" → Enter name, party, platform, photo → "Save".</p>
+  <div class="screenshot">[SCREENSHOT: Candidate registration form]</div>
+  <p><strong>Expected Output:</strong> Candidate listed under the selected position.</p>
+
+  <h3>7.5 Voting (Ballot Casting)</h3>
+  <p><strong>Purpose:</strong> Voters cast their ballots for active elections.</p>
+  <p><strong>Procedure:</strong> Log in as voter → Dashboard → "Vote Now" → Select candidates per position → Review → "Submit Vote".</p>
+  <div class="screenshot">[SCREENSHOT: Ballot page showing positions and candidates with selection controls]</div>
+  <p><strong>Expected Output:</strong> Confirmation message with encrypted receipt number for verification.</p>
+
+  <h3>7.6 Voting Receipt</h3>
+  <p><strong>Purpose:</strong> A unique encrypted receipt is generated after voting for verification.</p>
+  <div class="screenshot">[SCREENSHOT: Voting receipt page showing encrypted code and vote summary]</div>
+  <p><strong>Expected Output:</strong> Printable receipt with voter name, election title, timestamp, and verification code.</p>
+
+  <h3>7.7 Results Viewing</h3>
+  <p><strong>Purpose:</strong> Real-time election results per candidate per position.</p>
+  <p><strong>Procedure:</strong> Results sidebar → Select election → View per-position tally with candidate vote counts and percentages.</p>
+  <div class="screenshot">[SCREENSHOT: Election results page with per-candidate tally and percentages]</div>
+  <p><strong>Expected Output:</strong> Visual representation of results with vote counts, percentages, and leading candidates.</p>
+</div>
+
+<div class="page">
+  <h2>VIII. CRUD Operations Guide</h2>
+  <h3>A. Creating Records (CREATE)</h3>
+  <h4>Add a New Election</h4>
+  <ol>
+    <li>Click Elections → "Create Election".</li>
+    <li>Fill in: Title (e.g. "SSG Elections 2026"), Description, Start/End Dates, Eligible Programs.</li>
+    <li>Click "Save".</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Create election form filled with sample data]</div>
+  <p><strong>Expected Output:</strong> "Election created successfully!" message. New election appears in the list.</p>
+  <h4>Add a New Candidate</h4>
+  <ol>
+    <li>Open election → select position → "Add Candidate".</li>
+    <li>Enter: full name, party list, platform, photo.</li>
+    <li>Click "Save".</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Add candidate form with sample data]</div>
+  <p><strong>Expected Output:</strong> Candidate added to the position's list.</p>
+  <h4>Register a New User (Super Admin only)</h4>
+  <ol>
+    <li>Users sidebar → "Add User" → Fill in username, password, full name, email, role, program, status → "Save".</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: User creation form]</div>
+  <p><strong>Expected Output:</strong> New user created with specified role and permissions.</p>
+
+  <h3>B. Viewing Records (READ)</h3>
+  <h4>Viewing Elections</h4>
+  <ol>
+    <li>Click Elections. A list shows title, dates, status, and actions.</li>
+    <li>Click an election to view details including positions and candidates.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Elections list with status badges (Pending/Active/Closed)]</div>
+  <p><strong>Expected Output:</strong> Sortable, searchable election list with status indicators.</p>
+  <h4>Viewing Audit Logs</h4>
+  <ol>
+    <li>Audit Logs sidebar → Chronological activity list. Search by keyword, filter by category or date range.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Audit logs page with search and filter controls]</div>
+  <p><strong>Expected Output:</strong> Paginated audit entries showing user, action, description, and timestamp.</p>
+</div>
+
+<div class="page">
+  <h3>C. Updating Records (UPDATE)</h3>
+  <h4>Edit an Election</h4>
+  <ol>
+    <li>Elections → "Edit" on target election → Modify fields → "Update".</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Before — election with old title/dates]</div>
+  <div class="screenshot">[SCREENSHOT: After — election with updated title and extended dates]</div>
+  <p><strong>Expected Output:</strong> "Election updated successfully!" confirmation.</p>
+  <h4>Edit User Profile</h4>
+  <ol>
+    <li>Profile icon → Profile → Update fields → "Save Changes".</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Profile edit page with user information fields]</div>
+  <p><strong>Expected Output:</strong> Updated profile information displayed.</p>
+
+  <h3>D. Deleting Records (DELETE)</h3>
+  <h4>Delete an Election</h4>
+  <ol>
+    <li>Elections → "Delete" (trash icon) → Confirm in dialog → Permanent removal.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Delete confirmation modal dialog]</div>
+  <p><strong>Expected Output:</strong> Election and all related data (positions, candidates, votes) permanently removed.</p>
+  <h4>Delete a Candidate</h4>
+  <ol>
+    <li>Election details → Candidate's position → "Delete" → Confirm.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Candidate delete confirmation prompt]</div>
+  <p><strong>Expected Output:</strong> Candidate removed; associated votes also removed.</p>
+  <h4>Delete a User (Super Admin only)</h4>
+  <ol>
+    <li>Users → "Delete" next to user → Confirm.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: User delete confirmation dialog]</div>
+  <p><strong>Expected Output:</strong> User account deactivated or permanently deleted.</p>
+
+  <h2>IX. Searching and Filtering Records</h2>
+  <h3>Searching Elections</h3>
+  <p>Type a keyword in the search bar (e.g., "SSG", "2026") to filter elections by title or description. Results update in real-time.</p>
+  <div class="screenshot">[SCREENSHOT: Search bar filtering elections list by keyword]</div>
+  <h3>Filtering Audit Logs</h3>
+  <p>Use the Category dropdown and Date Range pickers, then click "Filter".</p>
+  <div class="screenshot">[SCREENSHOT: Audit logs page with category and date filters applied]</div>
+  <h3>Sorting</h3>
+  <p>Click column headers to sort by title (A-Z), date (newest/oldest), status, or vote count (highest/lowest).</p>
+</div>
+
+<div class="page">
+  <h2>X. Report Generation</h2>
+  <h3>Viewing Election Results</h3>
+  <ol>
+    <li>Results sidebar → Summary of all elections with status → Click an election for per-position details.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Results summary page listing elections with status]</div>
+  <h3>Detailed Results per Position</h3>
+  <p>Each position shows: candidate name/photo, total votes, percentage, visual bar representation.</p>
+  <div class="screenshot">[SCREENSHOT: Detailed results per position with vote tally and percentages]</div>
+  <h3>Exporting Results</h3>
+  <ol>
+    <li>Navigate to detailed results → Press Ctrl+P (Windows) or Cmd+P (Mac).</li>
+    <li>Select "Save as PDF" → Click Save.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Print dialog with Save as PDF destination selected]</div>
+  <p><strong>Expected Output:</strong> Well-formatted PDF with complete election results, candidate tallies, and percentages.</p>
+
+  <h2>XI. Error Handling and Troubleshooting</h2>
+  <table>
+    <tr><th>Issue</th><th>Possible Cause</th><th>Solution</th></tr>
+    <tr><td>Unable to Login</td><td>Incorrect username/password</td><td>Reset via "Forgot Password". Ensure Caps Lock is off.</td></tr>
+    <tr><td>Session Expired / 419</td><td>Session timeout</td><td>Refresh page, re-login. Enable browser cookies.</td></tr>
+    <tr><td>Database Connection Error</td><td>DB service down; wrong .env credentials</td><td>Verify MySQL is running. Check DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD in .env.</td></tr>
+    <tr><td>404 Page Not Loading</td><td>Wrong URL; server misconfiguration</td><td>Check URL. Ensure document root points to <code>public/</code>. Run <code>php artisan cache:clear</code>.</td></tr>
+    <tr><td>500 Internal Server Error</td><td>PHP error; missing dependency; permissions</td><td>Check <code>storage/logs/laravel.log</code>. Run <code>composer install</code>. Set <code>chmod -R 775 storage bootstrap/cache</code>.</td></tr>
+    <tr><td>Google OAuth Fails</td><td>Non-institutional email; bad credentials</td><td>Only @adssu.edu.ph allowed. Verify Google client ID/secret in .env.</td></tr>
+    <tr><td>OTP Not Received</td><td>Email issue; spam folder</td><td>Check spam. Wait 2-3 min, click "Resend OTP". Verify email.</td></tr>
+    <tr><td>Vote Not Submitting</td><td>Network; session expired; already voted</td><td>Refresh page. Check if already voted. Stable connection required.</td></tr>
+  </table>
+  <h3>General Troubleshooting</h3>
+  <ol>
+    <li>Clear browser cache (Ctrl+Shift+Delete).</li>
+    <li>Try a different browser (Chrome, Firefox).</li>
+    <li>Check internet connection.</li>
+    <li>Contact system administrator if issues persist.</li>
+  </ol>
+</div>
+
+<div class="page">
+  <h2>XII. Frequently Asked Questions (FAQ)</h2>
+  <h4>1. How do I reset my password?</h4>
+  <p>Click "Forgot Password" on the login page. Enter your email to receive a 6-digit OTP. Enter the OTP and create a new password (min. 8 characters).</p>
+  <h4>2. How do I edit my profile?</h4>
+  <p>Click your profile icon → "Profile" → Update fields (name, email, student ID) → "Save Changes". Username and role changes require a Super Admin.</p>
+  <h4>3. How do I know if my vote was counted?</h4>
+  <p>After voting, you receive an encrypted receipt code. Use it on the "Verify Receipt" (accessible from login page) to confirm your vote was recorded.</p>
+  <h4>4. Why can't I log in with Google?</h4>
+  <p>Google Sign-In requires an @adssu.edu.ph email. Ensure you're using the correct Google account. Contact admin if the problem persists.</p>
+  <h4>5. Who can see my vote?</h4>
+  <p>Votes are anonymous and confidential. The system records that you voted (to prevent double voting) but does not link your identity to your choices. Only total tallies are displayed in results.</p>
+  <h4>6. What if I close the browser during voting?</h4>
+  <p>Before submitting: selections are not saved. Log in again and vote. After submitting: vote is counted. Verify using your receipt code.</p>
+  <h4>7. Can I change my vote after submitting?</h4>
+  <p>No. Once submitted, votes are final. Review selections carefully before clicking "Submit Vote".</p>
+</div>
+
+<div class="page">
+  <h2>XIII. System Maintenance and Backup</h2>
+  <h3>Database Backup Procedure</h3>
+  <ol>
+    <li>Access server via SSH or hosting control panel (cPanel, Railway dashboard).</li>
+    <li>Run: <code>mysqldump -u username -p online_voting_system > backup_YYYY-MM-DD.sql</code></li>
+    <li>Enter database password. Save the .sql file to a secure location.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Terminal running mysqldump command]</div>
+  <p><strong>Frequency:</strong> Daily during active elections, weekly during off-season.</p>
+  <h3>Database Restoration Procedure</h3>
+  <ol>
+    <li>Access server. Create fresh database: <code>mysql -u username -p -e "CREATE DATABASE online_voting_system"</code></li>
+    <li>Import: <code>mysql -u username -p online_voting_system < backup_YYYY-MM-DD.sql</code></li>
+    <li>Update .env if credentials changed. Run <code>php artisan cache:clear</code>.</li>
+  </ol>
+  <div class="screenshot">[SCREENSHOT: Terminal running MySQL import command]</div>
+  <h3>User Account Maintenance</h3>
+  <ul>
+    <li>Review and disable inactive accounts periodically.</li>
+    <li>Reset passwords for users reporting login issues.</li>
+    <li>Verify roles ensure appropriate permissions.</li>
+  </ul>
+  <h3>System Updates</h3>
+  <ul>
+    <li>Backup database before updating. Pull latest code: <code>git pull origin main</code></li>
+    <li>Run <code>composer install</code>, <code>php artisan migrate</code>, <code>php artisan optimize:clear</code>.</li>
+  </ul>
+
+  <div style="page-break-before: always;"></div>
+  <h2>XIV. Appendices</h2>
+  <h3>A. Sample User Accounts</h3>
+  <table>
+    <tr><th>Username</th><th>Password</th><th>Role</th><th>Description</th></tr>
+    <tr><td>superadmin</td><td>admin123</td><td>Super Admin</td><td>Full system administrator access</td></tr>
+    <tr><td>admin</td><td>admin123</td><td>Admin</td><td>Election officer access</td></tr>
+    <tr><td>voter1</td><td>voter123</td><td>Voter</td><td>Sample student voter account</td></tr>
+    <tr><td>voter2</td><td>voter123</td><td>Voter</td><td>Sample student voter account</td></tr>
+  </table>
+  <h3>B. Additional Screenshots</h3>
+  <div class="screenshot">[SCREENSHOT: Mobile responsive view of voting ballot]</div>
+  <div class="screenshot">[SCREENSHOT: OTP verification email sample]</div>
+  <div class="screenshot">[SCREENSHOT: Receipt verification page with sample receipt code]</div>
+  <h3>C. Forms Used by the System</h3>
+  <p>Login, Registration (with OTP), Election, Position, Candidate, Profile, and Ballot forms.</p>
+  <h3>D. References</h3>
+  <p>Laravel 9.x, MySQL 8.0, Bootstrap 5, Alpine.js, Tailwind CSS documentation; ADSSU website (adssu.edu.ph).</p>
+</div>
+
+</body>
+</html>

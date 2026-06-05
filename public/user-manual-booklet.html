@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Voting System User Manual - Booklet</title>
+<style>
+/* ===== PRINT SETUP ===== */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+@media print {
+  body { margin: 0; }
+  .manual-page { page-break-after: always; }
+}
+
+/* ===== GLOBAL RESET ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'Segoe UI', 'Calibri', 'Helvetica', Arial, sans-serif;
+  font-size: 10pt;
+  line-height: 1.45;
+  color: #1a1a1a;
+  background: #fff;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* ===== PAGE CONTAINER ===== */
+.manual-page {
+  width: 297mm;
+  height: 210mm;
+  padding: 15mm 18mm;
+  position: relative;
+  overflow: hidden;
+  background: #fff;
+}
+
+/* ===== CENTER FOLD GUIDE ===== */
+.manual-page::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 100%;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 4px,
+    #ccc 4px,
+    #ccc 5px
+  );
+  opacity: 0.4;
+  z-index: 0;
+}
+
+/* ===== HEADER & FOOTER ===== */
+.page-header {
+  position: absolute;
+  top: 6mm;
+  left: 15mm;
+  right: 15mm;
+  height: 10mm;
+  border-bottom: 1.5px solid #1a3a5c;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8pt;
+  color: #1a3a5c;
+  z-index: 1;
+}
+.page-header .left { font-weight: 600; }
+.page-header .right { font-style: italic; }
+
+.page-footer {
+  position: absolute;
+  bottom: 6mm;
+  left: 15mm;
+  right: 15mm;
+  height: 8mm;
+  border-top: 1px solid #ccc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 8pt;
+  color: #666;
+  z-index: 1;
+}
+.page-footer .center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-weight: 600;
+  color: #1a3a5c;
+}
+
+/* ===== PAGE CONTENT ===== */
+.page-content {
+  position: relative;
+  z-index: 1;
+  padding-top: 14mm;
+  padding-bottom: 12mm;
+  height: 100%;
+}
+
+/* ===== TYPOGRAPHY ===== */
+h1 { font-size: 22pt; color: #1a3a5c; margin-bottom: 8pt; letter-spacing: 0.5pt; }
+h2 { font-size: 14pt; color: #1a3a5c; margin: 12pt 0 6pt; padding-bottom: 3pt; border-bottom: 2px solid #1a3a5c; }
+h3 { font-size: 11pt; color: #1a3a5c; margin: 8pt 0 4pt; }
+h4 { font-size: 10pt; color: #1a3a5c; margin: 6pt 0 3pt; }
+p { margin: 3pt 0; text-align: justify; }
+ul, ol { margin: 4pt 0 4pt 20pt; }
+li { margin: 1.5pt 0; }
+
+/* ===== TABLES ===== */
+table { width: 100%; border-collapse: collapse; margin: 5pt 0; font-size: 8.5pt; }
+th, td { border: 1px solid #888; padding: 3pt 5pt; text-align: left; vertical-align: top; }
+th { background: #1a3a5c; color: #fff; font-weight: 600; }
+tr:nth-child(even) td { background: #f7f8fa; }
+
+/* ===== SCREENSHOT PLACEHOLDER ===== */
+.screenshot {
+  background: linear-gradient(135deg, #f0f2f5 0%, #e4e7ec 100%);
+  border: 1.5px dashed #1a3a5c;
+  border-radius: 4px;
+  padding: 10pt;
+  margin: 5pt 0;
+  text-align: center;
+  color: #1a3a5c;
+  font-style: italic;
+  font-size: 9pt;
+  box-shadow: inset 0 1px 3px rgba(0,0,0,0.05);
+}
+.screenshot::before {
+  content: '🖼 ';
+  font-size: 14pt;
+  display: block;
+  margin-bottom: 3pt;
+}
+
+/* ===== COVER PAGE ===== */
+.cover {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 20mm;
+}
+.cover .logo-placeholder {
+  width: 80px;
+  height: 80px;
+  border: 2px dashed #1a3a5c;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10mm;
+  font-size: 8pt;
+  color: #1a3a5c;
+  background: #f7f8fa;
+}
+.cover .logo-placeholder::after { content: 'LOGO'; }
+.cover .icon-vote {
+  font-size: 48pt;
+  margin-bottom: 6mm;
+  color: #1a3a5c;
+}
+.cover h1 {
+  font-size: 28pt;
+  color: #1a3a5c;
+  letter-spacing: 2pt;
+  margin-bottom: 4pt;
+}
+.cover .subtitle {
+  font-size: 14pt;
+  color: #555;
+  margin: 6pt 0;
+  font-style: italic;
+}
+.cover .divider {
+  width: 60%;
+  height: 2px;
+  background: linear-gradient(to right, transparent, #1a3a5c, transparent);
+  margin: 8mm auto;
+}
+.cover .subject {
+  font-size: 11pt;
+  color: #333;
+  margin: 4pt 0;
+}
+.cover .school {
+  font-size: 12pt;
+  color: #1a3a5c;
+  font-weight: 600;
+  margin: 10pt 0;
+}
+.cover .details {
+  margin-top: 10mm;
+  font-size: 10pt;
+  line-height: 2;
+  color: #333;
+}
+.cover .date {
+  margin-top: 8mm;
+  font-size: 10pt;
+  color: #666;
+}
+
+/* ===== TWO-COLUMN LAYOUT ===== */
+.two-col {
+  display: flex;
+  gap: 8mm;
+}
+.two-col > div { flex: 1; }
+
+/* ===== STEP NUMBER ===== */
+.step {
+  display: flex;
+  gap: 6pt;
+  margin: 4pt 0;
+}
+.step-num {
+  min-width: 20pt;
+  height: 20pt;
+  background: #1a3a5c;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8pt;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ===== TOC ===== */
+.toc-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 2.5pt 0;
+  border-bottom: 1px dotted #bbb;
+  font-size: 9.5pt;
+}
+.toc-section { font-weight: 600; color: #1a3a5c; margin-top: 4pt; }
+.toc-sub { padding-left: 16pt; font-size: 9pt; }
+
+/* ===== INFO BOX ===== */
+.info-box {
+  background: #eef3fa;
+  border-left: 3px solid #1a3a5c;
+  padding: 6pt 10pt;
+  margin: 5pt 0;
+  font-size: 9pt;
+  border-radius: 0 3px 3px 0;
+}
+
+/* ===== SECTION TWO-COLUMN FEATURE BLOCK ===== */
+.feature-block {
+  margin: 5pt 0;
+  padding: 5pt 8pt;
+  background: #fafbfc;
+  border: 1px solid #e0e0e0;
+  border-radius: 3px;
+}
+.feature-block h4 { margin-top: 0; }
+
+/* ===== SPECIAL PAGE STYLES ===== */
+.toc-page { padding-top: 18mm; }
+</style>
+</head>
+<body>
+
+<!-- ===== PAGE 1: COVER ===== -->
+<div class="manual-page">
+  <div class="cover">
+    <div class="icon-vote">🗳️</div>
+    <div class="logo-placeholder"></div>
+    <h1>VOTING SYSTEM</h1>
+    <h1 style="font-size:22pt; margin-top:-6pt;">USER MANUAL</h1>
+    <p class="subtitle">A Complete Guide for End-Users</p>
+    <div class="divider"></div>
+    <p class="subject"><strong>ITCC 104</strong> – Relational Database Management System</p>
+    <p class="school">Agusan del Sur State College of Agriculture and Technology</p>
+    <div class="divider" style="width:40%;"></div>
+    <div class="details">
+      <p><strong>Prepared by:</strong><br>Juan Dela Cruz — BSIT 3A<br>Maria Santos — BSIT 3A<br>Pedro Reyes — BSIT 3A</p>
+      <p><strong>Instructor:</strong> BERNIE S. BALIGHOT<br><em>Associate Professor I</em></p>
+    </div>
+    <p class="date">School Year 2025 – 2026</p>
+  </div>
+</div>
+
+<!-- ===== PAGE 2: INTRODUCTION ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Introduction</span>
+  </div>
+  <div class="page-content">
+    <h2>Introduction</h2>
+    <p>The <strong>Voting System</strong> is a web-based application developed for <strong>Agusan del Sur State College of Agriculture and Technology (ASSCAT)</strong> to facilitate secure, efficient, and transparent electronic elections. This manual provides a complete guide for end-users — from system installation to daily operation and troubleshooting.</p>
+
+    <h3>Purpose of This Manual</h3>
+    <p>This document is designed to help first-time users understand how to install, navigate, and utilize the Voting System effectively. Each section provides step-by-step instructions accompanied by screenshots and expected outputs.</p>
+
+    <h3>System Overview</h3>
+    <p>The Voting System allows administrators to manage elections, positions, candidates, and voter rosters. Registered voters can cast their ballots online, view real-time results, and verify their votes through an encrypted receipt system. Key features include:</p>
+    <ul>
+      <li><strong>Election Management</strong> — Create, edit, and manage elections with custom positions and candidates</li>
+      <li><strong>Voter Management</strong> — Register and manage voter accounts with role-based access</li>
+      <li><strong>Secure Voting</strong> — Encrypted ballots with duplicate vote prevention</li>
+      <li><strong>Real-Time Results</strong> — Live tally with per-candidate vote counts and percentages</li>
+      <li><strong>Audit Trail</strong> — Complete activity logs for accountability</li>
+      <li><strong>Receipt Verification</strong> — Voters can verify their cast vote using a unique encrypted code</li>
+    </ul>
+
+    <div class="info-box">
+      <strong>Note:</strong> Screenshots in this manual are for illustration purposes. Actual interface may vary slightly depending on the deployed version.
+    </div>
+
+    <h3>Intended Users</h3>
+    <table>
+      <tr><th>Role</th><th>Description</th><th>Access Level</th></tr>
+      <tr><td>Super Admin</td><td>System administrator with full control</td><td>All modules, user management, audit logs</td></tr>
+      <tr><td>Admin</td><td>Election officer</td><td>Elections, candidates, results, audit logs</td></tr>
+      <tr><td>Voter</td><td>Registered student voter</td><td>Vote, view results, personal receipt</td></tr>
+    </table>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">2</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 3: TABLE OF CONTENTS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Table of Contents</span>
+  </div>
+  <div class="page-content toc-page">
+    <h2>Table of Contents</h2>
+    <div class="toc-section">I. Introduction</div>
+    <div class="toc-item"><span>II. System Requirements</span><span>4</span></div>
+    <div class="toc-sub toc-item"><span>Hardware Requirements</span><span>4</span></div>
+    <div class="toc-sub toc-item"><span>Software Requirements</span><span>4</span></div>
+    <div class="toc-item"><span>III. Installation Guide</span><span>5</span></div>
+    <div class="toc-item"><span>IV. Accessing the System</span><span>6</span></div>
+    <div class="toc-item"><span>V. Login and Logout Procedures</span><span>7</span></div>
+    <div class="toc-item"><span>VI. Dashboard Overview</span><span>8</span></div>
+    <div class="toc-item"><span>VII. Managing Voters</span><span>9</span></div>
+    <div class="toc-item"><span>VIII. Managing Candidates</span><span>10</span></div>
+    <div class="toc-item"><span>IX. Creating an Election</span><span>11</span></div>
+    <div class="toc-item"><span>X. Voting Process</span><span>12</span></div>
+    <div class="toc-item"><span>XI. Viewing Results</span><span>13</span></div>
+    <div class="toc-item"><span>XII. Reports and Exporting</span><span>14</span></div>
+    <div class="toc-item"><span>XIII. Troubleshooting Guide</span><span>15</span></div>
+    <div class="toc-item"><span>XIV. Contact / Support Information</span><span>16</span></div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">3</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 4: SYSTEM REQUIREMENTS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">System Requirements</span>
+  </div>
+  <div class="page-content">
+    <h2>II. System Requirements</h2>
+
+    <h3>Hardware Requirements</h3>
+    <table>
+      <tr><th>Component</th><th>Minimum Specification</th></tr>
+      <tr><td>Processor</td><td>Intel Core i3 or equivalent / any modern smartphone chipset</td></tr>
+      <tr><td>Memory (RAM)</td><td>4 GB</td></tr>
+      <tr><td>Storage</td><td>500 MB free space</td></tr>
+      <tr><td>Internet Connection</td><td>Stable broadband or mobile data (at least 1 Mbps)</td></tr>
+      <tr><td>Display</td><td>1024 × 768 resolution or higher</td></tr>
+    </table>
+
+    <h3>Software Requirements</h3>
+    <table>
+      <tr><th>Software</th><th>Specification</th></tr>
+      <tr><td>Web Browser</td><td>Google Chrome 90+, Mozilla Firefox 88+, Edge 90+, Safari 14+</td></tr>
+      <tr><td>Operating System</td><td>Windows 8/10/11, macOS 10.13+, Linux (Ubuntu 20.04+), Android 8+, iOS 13+</td></tr>
+      <tr><td>Web Server</td><td>Apache 2.4+ or Nginx 1.18+</td></tr>
+      <tr><td>Database Server</td><td>MySQL 8.0+</td></tr>
+      <tr><td>PHP</td><td>PHP 8.1+</td></tr>
+      <tr><td>Composer</td><td>Composer 2.x (dependency manager)</td></tr>
+    </table>
+
+    <div class="screenshot">Screenshot: System requirements verification page</div>
+    <p>Verify that your system meets the above requirements before proceeding with installation. The screenshot above shows the requirements check page where you can confirm compatibility.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">4</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 5: INSTALLATION GUIDE ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Installation Guide</span>
+  </div>
+  <div class="page-content">
+    <h2>III. Installation Guide</h2>
+    <p>Follow these steps to install and deploy the Voting System on your server or local machine.</p>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div><strong>Download the Project Files</strong><br>Obtain the source code from the official repository and extract the ZIP archive to your development directory.</div>
+    </div>
+    <div class="screenshot">Screenshot: Downloading project files from repository</div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div><strong>Install Required Software</strong><br>Ensure PHP 8.1+, Composer, MySQL 8.0+, and a web server (Apache/Nginx) are installed.</div>
+    </div>
+    <div class="screenshot" style="margin-top:3pt;">Screenshot: Terminal showing PHP, Composer, and MySQL versions</div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div><strong>Install PHP Dependencies</strong><br>Open a terminal in the project directory and run:<br><code style="background:#eee; padding:1pt 4pt; border-radius:2px; font-size:9pt;">composer install</code></div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div><strong>Configure Environment</strong><br>Copy <code>.env.example</code> to <code>.env</code>, update database credentials, then run <code>php artisan key:generate</code>.</div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div><strong>Import the Database</strong><br>Run <code>php artisan migrate</code> to create tables, then <code>php artisan db:seed</code> for default data.</div>
+    </div>
+    <div class="screenshot" style="margin-top:3pt;">Screenshot: Migration and seeding commands running successfully</div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">5</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 6: INSTALLATION CONT'D + ACCESSING ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Installation Guide (cont'd) / Accessing the System</span>
+  </div>
+  <div class="page-content">
+    <div class="step">
+      <div class="step-num">6</div>
+      <div><strong>Configure Web Server</strong><br>Point document root to the <code>public/</code> directory. Enable <code>mod_rewrite</code> (Apache) or configure <code>try_files</code> (Nginx).</div>
+    </div>
+    <div class="screenshot">Screenshot: Web server virtual host configuration</div>
+
+    <div class="step">
+      <div class="step-num">7</div>
+      <div><strong>Run the Application</strong><br>Use <code>php artisan serve</code> for local testing or deploy to production. Access via <code>http://localhost:8000</code> or your domain.</div>
+    </div>
+    <div class="screenshot">Screenshot: Artisan serve running with application available in browser</div>
+
+    <h2>IV. Accessing the System</h2>
+    <p>Once installed and running, the Voting System can be accessed through any modern web browser.</p>
+
+    <h3>Access URL</h3>
+    <p>Open your web browser and navigate to the system URL:</p>
+    <p style="background:#f0f2f5; padding:4pt 8pt; font-family:monospace; font-size:10pt; border-radius:3px; text-align:center;">
+      https://your-domain.com &nbsp;or&nbsp; http://localhost:8000
+    </p>
+
+    <h3>Browser Compatibility</h3>
+    <p>The system is optimized for the latest versions of Google Chrome, Mozilla Firefox, Microsoft Edge, and Safari. For the best experience, ensure your browser is up to date and cookies are enabled.</p>
+
+    <div class="info-box">
+      <strong>Tip:</strong> Bookmark the URL for quick access. If accessing from a mobile device, the interface automatically adapts to smaller screens.
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">6</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 7: LOGIN & LOGOUT ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Login and Logout Procedures</span>
+  </div>
+  <div class="page-content">
+    <h2>V. Login and Logout Procedures</h2>
+
+    <h3>Login Procedure</h3>
+    <ol>
+      <li>Navigate to the system URL in your web browser.</li>
+      <li>The Login page will be displayed with a username field, password field, and "Login" button.</li>
+      <li>Enter your registered <strong>Username</strong> and <strong>Password</strong>.</li>
+      <li>Click the <strong>"Login"</strong> button.</li>
+      <li>Upon successful authentication, you will be redirected to the Dashboard.</li>
+    </ol>
+
+    <div class="screenshot">Screenshot: Login page with username and password fields</div>
+    <p>The login page serves as the gateway to the system. Users with @adssu.edu.ph emails can also use the "Sign in with Google" option for single sign-on.</p>
+
+    <h3>Alternative Login: Google Sign-In</h3>
+    <ul>
+      <li>Click <strong>"Sign in with Google"</strong> on the login page.</li>
+      <li>Select your institutional Google account (@adssu.edu.ph).</li>
+      <li>Upon successful Google authentication, you will be automatically logged in.</li>
+    </ul>
+    <div class="screenshot">Screenshot: Google Sign-In button on login page</div>
+    <p>Google Sign-In provides a faster alternative for students and staff with valid institutional email accounts.</p>
+
+    <h3>Logout Procedure</h3>
+    <ol>
+      <li>Click your profile icon or username in the top-right corner.</li>
+      <li>Select <strong>"Logout"</strong> from the dropdown menu.</li>
+      <li>You will be redirected back to the Login page.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Logout dropdown menu from profile icon</div>
+    <p>Always log out after each session, especially when using shared or public computers.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">7</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 8: DASHBOARD ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Dashboard Overview</span>
+  </div>
+  <div class="page-content">
+    <h2>VI. Dashboard Overview</h2>
+    <p>The Dashboard is the first page displayed after logging in. It provides a summary of key information and quick access to commonly used features.</p>
+
+    <div class="screenshot">Screenshot: Dashboard page with statistics cards and navigation sidebar</div>
+    <p>The dashboard displays summary cards showing active elections, total registered voters, and recent system activity. The sidebar on the left provides navigation to all modules.</p>
+
+    <h3>Dashboard Components</h3>
+    <table>
+      <tr><th>Component</th><th>Description</th></tr>
+      <tr><td>Navigation Sidebar</td><td>Links to all modules: Dashboard, Elections, Results, Users, Audit Logs</td></tr>
+      <tr><td>Statistics Cards</td><td>Quick overview: active elections, total voters, total votes cast, system status</td></tr>
+      <tr><td>Active Elections</td><td>List of currently ongoing elections with "Vote Now" or "View" buttons</td></tr>
+      <tr><td>Recent Activity</td><td>Latest system events and updates (visible to admins)</td></tr>
+      <tr><td>User Menu</td><td>Profile icon in top-right corner for profile editing and logout</td></tr>
+    </table>
+
+    <h3>Navigating the System</h3>
+    <ul>
+      <li>Click any menu item on the sidebar to navigate to that module.</li>
+      <li>Your current location is highlighted in the sidebar.</li>
+      <li>Use the breadcrumb navigation at the top to track your location.</li>
+      <li>The interface is responsive and adapts to different screen sizes.</li>
+    </ul>
+
+    <div class="screenshot">Screenshot: Sidebar navigation menu expanded showing all modules</div>
+    <p>The sidebar menu provides role-based access. Depending on your user role (Super Admin, Admin, or Voter), certain menu items may be hidden or disabled.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">8</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 9: MANAGING VOTERS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Managing Voters</span>
+  </div>
+  <div class="page-content">
+    <h2>VII. Managing Voters</h2>
+    <p>The Voter Management module allows Super Admins to register, edit, and manage voter accounts. This section covers adding, viewing, updating, and deleting voter records.</p>
+
+    <h3>Adding a New Voter</h3>
+    <ol>
+      <li>Navigate to <strong>Users</strong> from the sidebar menu.</li>
+      <li>Click the <strong>"Add User"</strong> button.</li>
+      <li>Fill in the following details:
+        <ul>
+          <li><strong>Username</strong> — Unique login identifier</li>
+          <li><strong>Password</strong> — Minimum 8 characters</li>
+          <li><strong>Full Name</strong> — Complete legal name</li>
+          <li><strong>Email</strong> — Valid email address</li>
+          <li><strong>Role</strong> — Select "Voter" (or Admin/Super Admin)</li>
+          <li><strong>Program</strong> — Select the student's academic program</li>
+          <li><strong>Status</strong> — Active or Inactive</li>
+        </ul>
+      </li>
+      <li>Click <strong>"Save"</strong> to create the account.</li>
+    </ol>
+    <div class="screenshot">Screenshot: User creation form with all fields filled</div>
+    <p>New users receive their login credentials via the email address provided. Ensure all information is accurate before saving.</p>
+
+    <h3>Viewing Voter Records</h3>
+    <ol>
+      <li>Click <strong>Users</strong> in the sidebar.</li>
+      <li>A table displays all registered users with columns: Username, Full Name, Email, Role, Status.</li>
+      <li>Use the search bar to find specific users by name, username, or email.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Users list table with search and filter options</div>
+    <p>The users list is paginated. Use the search bar to quickly find specific voter accounts.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">9</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 10: MANAGING CANDIDATES ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Managing Candidates</span>
+  </div>
+  <div class="page-content">
+    <h2>VIII. Managing Candidates</h2>
+    <p>This module allows administrators to register and manage candidates for each position within an election.</p>
+
+    <h3>Adding a Candidate</h3>
+    <ol>
+      <li>Navigate to <strong>Elections</strong> and select the target election.</li>
+      <li>Under the desired position, click <strong>"Add Candidate"</strong>.</li>
+      <li>Fill in the candidate details:
+        <ul>
+          <li><strong>Full Name</strong> — Candidate's complete name</li>
+          <li><strong>Party</strong> — Political party or affiliation (optional)</li>
+          <li><strong>Platform</strong> — Brief platform statement (optional)</li>
+          <li><strong>Photo</strong> — Upload a profile photo (optional)</li>
+        </ul>
+      </li>
+      <li>Click <strong>"Save"</strong> to register the candidate.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Candidate registration form with fields</div>
+    <p>Each candidate is linked to a specific position within an election. A candidate can only run for one position per election.</p>
+
+    <h3>Editing a Candidate</h3>
+    <ol>
+      <li>Open the election details page.</li>
+      <li>Under the candidate's position, click the <strong>"Edit"</strong> button on the candidate card.</li>
+      <li>Update the necessary fields and click <strong>"Update"</strong>.</li>
+    </ol>
+
+    <h3>Deleting a Candidate</h3>
+    <ol>
+      <li>Open the election details page.</li>
+      <li>Click the <strong>"Delete"</strong> button on the candidate card.</li>
+      <li>Confirm the deletion when prompted.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Candidate list under a position with edit and delete options</div>
+    <p>Deleting a candidate will remove them from the ballot. Any votes already cast for that candidate will be invalidated.</p>
+
+    <div class="info-box">
+      <strong>Note:</strong> Only administrators (Admin and Super Admin roles) can manage candidates. Voters can only view candidate information.
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">10</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 11: CREATING AN ELECTION ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Creating an Election</span>
+  </div>
+  <div class="page-content">
+    <h2>IX. Creating an Election</h2>
+    <p>The Election Management module allows administrators to create and manage elections from start to finish.</p>
+
+    <h3>Step 1: Create the Election</h3>
+    <ol>
+      <li>Navigate to <strong>Elections</strong> from the sidebar.</li>
+      <li>Click <strong>"Create Election"</strong>.</li>
+      <li>Fill in the election details:
+        <ul>
+          <li><strong>Title</strong> — e.g. "SSG Elections 2026"</li>
+          <li><strong>Description</strong> — Brief purpose or notes (optional)</li>
+          <li><strong>Start Date</strong> — When voting begins</li>
+          <li><strong>End Date</strong> — When voting ends</li>
+          <li><strong>Eligible Programs</strong> — Select which programs can vote (or "All")</li>
+        </ul>
+      </li>
+      <li>Click <strong>"Save"</strong>.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Create election form with all fields filled</div>
+    <p>The election will be created with "Pending" status. You can now add positions and candidates.</p>
+
+    <h3>Step 2: Add Positions</h3>
+    <ol>
+      <li>Open the newly created election.</li>
+      <li>Click <strong>"Add Position"</strong>.</li>
+      <li>Enter:
+        <ul>
+          <li><strong>Title</strong> — e.g. "President", "Vice President", "Secretary"</li>
+          <li><strong>Description</strong> — Role description (optional)</li>
+          <li><strong>Max Votes</strong> — How many candidates a voter can select (default: 1)</li>
+          <li><strong>Display Order</strong> — Position order on the ballot</li>
+        </ul>
+      </li>
+      <li>Click <strong>"Save"</strong>.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Position creation form</div>
+    <p>Repeat for each position needed in the election.</p>
+
+    <h3>Step 3: Add Candidates to Positions</h3>
+    <p>Follow the instructions in Section VIII (Managing Candidates) to add candidates for each position.</p>
+
+    <h3>Step 4: Activate the Election</h3>
+    <p>Once all positions and candidates are set, update the election status to "Active" to allow voting to begin.</p>
+    <div class="screenshot">Screenshot: Election status changed to Active</div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">11</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 12: VOTING PROCESS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Voting Process</span>
+  </div>
+  <div class="page-content">
+    <h2>X. Voting Process</h2>
+    <p>This section explains how registered voters cast their ballots in an active election.</p>
+
+    <h3>Casting a Vote</h3>
+    <ol>
+      <li>Log in using your voter account credentials.</li>
+      <li>On the Dashboard, locate the active election card and click <strong>"Vote Now"</strong>.</li>
+      <li>The ballot page will display all positions and their candidates for that election.</li>
+      <li>For each position, select your preferred candidate(s):
+        <ul>
+          <li><strong>Single selection:</strong> Click the radio button next to your choice.</li>
+          <li><strong>Multiple selection:</strong> Check the boxes (for positions allowing multiple votes).</li>
+        </ul>
+      </li>
+      <li>Review your selections on the ballot summary panel.</li>
+      <li>Click <strong>"Submit Vote"</strong> to cast your ballot.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Ballot page showing positions with candidate selection options</div>
+    <p>The ballot displays positions in order. You must make a selection for each position before submitting.</p>
+
+    <h3>Voting Receipt</h3>
+    <p>After successfully submitting your vote, you will receive a unique <strong>encrypted receipt code</strong>.</p>
+    <div class="screenshot">Screenshot: Voting receipt page with encrypted verification code</div>
+    <p>Save this receipt code. You can use it later to verify that your vote was properly recorded. Copy the code or take a screenshot for your records.</p>
+
+    <h3>Verifying a Vote</h3>
+    <ol>
+      <li>Go to the Login page and click <strong>"Verify Receipt"</strong>.</li>
+      <li>Enter your encrypted receipt code.</li>
+      <li>The system will confirm if your vote was recorded and display the election details.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Receipt verification page with receipt code entered</div>
+    <p>This verification process ensures transparency while maintaining ballot secrecy. No one can see how you voted — only that your vote was counted.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">12</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 13: VIEWING RESULTS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Viewing Results</span>
+  </div>
+  <div class="page-content">
+    <h2>XI. Viewing Results</h2>
+    <p>The Results module provides real-time election results accessible to all authenticated users.</p>
+
+    <h3>Viewing Election Results</h3>
+    <ol>
+      <li>Click <strong>Results</strong> from the sidebar menu.</li>
+      <li>A summary page displays all elections with their current status (Active, Closed, Pending).</li>
+      <li>Click on an election to view its detailed results.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Results summary page listing all elections with status</div>
+    <p>The summary page gives a quick overview of all elections. Closed elections show final tallies, while active ones update in real time.</p>
+
+    <h3>Detailed Results Per Position</h3>
+    <p>The detailed results page shows:</p>
+    <ul>
+      <li><strong>Position title</strong> and maximum votes allowed</li>
+      <li><strong>Candidate name</strong> and party affiliation</li>
+      <li><strong>Total votes</strong> received by each candidate</li>
+      <li><strong>Percentage</strong> of total votes per candidate</li>
+      <li><strong>Visual bar chart</strong> representing vote distribution</li>
+      <li><strong>Winner indicator</strong> for completed elections</li>
+    </ul>
+    <div class="screenshot">Screenshot: Detailed results page with per-candidate vote counts, percentages, and bar chart</div>
+    <p>Results are updated in real-time during active elections. The leading candidate is highlighted for each position.</p>
+
+    <h3>Printing Results</h3>
+    <ol>
+      <li>Navigate to the detailed results page.</li>
+      <li>Press <strong>Ctrl+P</strong> (Windows) or <strong>Cmd+P</strong> (Mac) to open the print dialog.</li>
+      <li>Select <strong>"Save as PDF"</strong> or your printer.</li>
+      <li>Click <strong>Save</strong> or <strong>Print</strong>.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Print dialog configured for PDF export</div>
+    <p>The print layout is optimized for clean, professional-looking result sheets suitable for official records.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">13</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 14: REPORTS ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Reports and Exporting</span>
+  </div>
+  <div class="page-content">
+    <h2>XII. Reports and Exporting</h2>
+    <p>The system provides several reporting capabilities for administrators to generate official documents and data exports.</p>
+
+    <h3>Available Reports</h3>
+    <table>
+      <tr><th>Report Type</th><th>Description</th><th>Available To</th></tr>
+      <tr><td>Election Results</td><td>Complete tally per position with percentages</td><td>All authenticated users</td></tr>
+      <tr><td>Voter Turnout</td><td>Number of voters who cast ballots vs. total registered</td><td>Admin, Super Admin</td></tr>
+      <tr><td>Audit Logs</td><td>Chronological activity log with search and filters</td><td>Admin, Super Admin</td></tr>
+      <tr><td>Election Summary</td><td>Overview of all elections with status and dates</td><td>All authenticated users</td></tr>
+    </table>
+
+    <h3>Generating a Report</h3>
+    <ol>
+      <li>Navigate to the relevant module (Results, Audit Logs, etc.).</li>
+      <li>Apply any desired filters (date range, category, search keyword).</li>
+      <li>Use your browser's <strong>Print</strong> function (Ctrl+P) to save as PDF.</li>
+      <li>Alternatively, copy data from tables for use in spreadsheet applications.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Audit logs page with filters applied and ready for export</div>
+    <p>The audit logs provide a complete trail of all system activities. Use the category dropdown and date range pickers to narrow down results.</p>
+
+    <h3>Exporting Audit Logs</h3>
+    <ol>
+      <li>Navigate to <strong>Audit Logs</strong>.</li>
+      <li>Use the <strong>Search</strong> field to find specific entries.</li>
+      <li>Filter by <strong>Category</strong> (e.g., auth, election, user) and <strong>Date Range</strong>.</li>
+      <li>Click <strong>"Filter"</strong> to apply.</li>
+      <li>Print the filtered results for official records.</li>
+    </ol>
+    <div class="screenshot">Screenshot: Filtered audit log table ready for export or printing</div>
+    <p>Audit logs are paginated. For a complete export, ensure all pages are loaded before printing.</p>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">14</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 15: TROUBLESHOOTING ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Troubleshooting Guide</span>
+  </div>
+  <div class="page-content">
+    <h2>XIII. Troubleshooting Guide</h2>
+    <p>This section covers common issues encountered while using the Voting System and their solutions.</p>
+
+    <table>
+      <tr><th style="width:22%;">Issue</th><th style="width:28%;">Possible Cause</th><th>Solution</th></tr>
+      <tr>
+        <td>Unable to Login</td>
+        <td>Incorrect username or password</td>
+        <td>Click "Forgot Password" to reset via email OTP. Ensure Caps Lock is off. Check that your account is active.</td>
+      </tr>
+      <tr>
+        <td>Session Expired / 419 Error</td>
+        <td>Session timeout or expired page</td>
+        <td>Refresh the page and log in again. Enable browser cookies. Session lasts 8 hours by default.</td>
+      </tr>
+      <tr>
+        <td>Database Connection Error</td>
+        <td>Database service not running; incorrect .env credentials</td>
+        <td>Verify MySQL is running. Check DB_HOST, DB_PORT, DB_DATABASE, DB_USERNAME, DB_PASSWORD in .env file.</td>
+      </tr>
+      <tr>
+        <td>404 Page Not Found</td>
+        <td>Incorrect URL; server configuration issue</td>
+        <td>Verify the URL. Ensure web server document root points to the <code>public/</code> directory. Run <code>php artisan cache:clear</code>.</td>
+      </tr>
+      <tr>
+        <td>500 Internal Server Error</td>
+        <td>PHP error; missing dependency; file permissions</td>
+        <td>Check <code>storage/logs/laravel.log</code>. Run <code>composer install</code>. Set permissions: <code>chmod -R 775 storage bootstrap/cache</code>.</td>
+      </tr>
+      <tr>
+        <td>Google OAuth Login Fails</td>
+        <td>Non-institutional email; misconfigured credentials</td>
+        <td>Only @adssu.edu.ph emails allowed. Verify Google client ID and secret in .env file.</td>
+      </tr>
+      <tr>
+        <td>OTP Not Received</td>
+        <td>Email delivery delay; spam folder; wrong email</td>
+        <td>Check spam/junk folder. Wait 2-3 minutes then click "Resend OTP". Verify your email address is correct.</td>
+      </tr>
+      <tr>
+        <td>Cannot Submit Vote</td>
+        <td>Session expired; network issue; already voted</td>
+        <td>Refresh page and retry. Check if you already voted for this election. Ensure stable internet connection.</td>
+      </tr>
+    </table>
+
+    <h3>General Troubleshooting Steps</h3>
+    <ol>
+      <li><strong>Clear Browser Cache:</strong> Press Ctrl+Shift+Delete, clear cached images and files.</li>
+      <li><strong>Try a Different Browser:</strong> Switch to Chrome or Firefox if experiencing display issues.</li>
+      <li><strong>Check Internet Connection:</strong> Ensure stable connectivity (at least 1 Mbps).</li>
+      <li><strong>Contact Administrator:</strong> If issues persist, contact the system administrator for further assistance.</li>
+    </ol>
+
+    <div class="info-box">
+      <strong>Support Email:</strong> admin@adssu.edu.ph<br>
+      <strong>Support Hours:</strong> Monday – Friday, 8:00 AM – 5:00 PM (PHT)
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">15</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+<!-- ===== PAGE 16: CONTACT / SUPPORT ===== -->
+<div class="manual-page">
+  <div class="page-header">
+    <span class="left">Voting System User Manual</span>
+    <span class="right">Contact / Support Information</span>
+  </div>
+  <div class="page-content">
+    <h2>XIV. Contact / Support Information</h2>
+    <p>For technical assistance, inquiries, or feedback regarding the Voting System, please contact the system administrators or the development team.</p>
+
+    <div class="two-col" style="margin-top:8pt;">
+      <div>
+        <h3>System Administration</h3>
+        <table>
+          <tr><td><strong>Office:</strong></td><td>ASSCAT MIS Office</td></tr>
+          <tr><td><strong>Email:</strong></td><td>admin@adssu.edu.ph</td></tr>
+          <tr><td><strong>Phone:</strong></td><td>(085) 343-1234 local 101</td></tr>
+          <tr><td><strong>Hours:</strong></td><td>Mon – Fri, 8:00 AM – 5:00 PM</td></tr>
+        </table>
+
+        <h3>Development Team</h3>
+        <table>
+          <tr><td><strong>Lead Developer:</strong></td><td>Juan Dela Cruz</td></tr>
+          <tr><td><strong>Email:</strong></td><td>juan.delacruz@adssu.edu.ph</td></tr>
+          <tr><td><strong>Course:</strong></td><td>BSIT 3A — ITCC 104</td></tr>
+        </table>
+      </div>
+      <div>
+        <h3>Report a Problem</h3>
+        <p>If you encounter any issues while using the Voting System, please provide the following information when reporting:</p>
+        <ul>
+          <li>Your username and role</li>
+          <li>Description of the issue</li>
+          <li>Steps to reproduce the problem</li>
+          <li>Screenshot of the error (if applicable)</li>
+          <li>Browser and device used</li>
+          <li>Date and time of occurrence</li>
+        </ul>
+
+        <h3>Feedback</h3>
+        <p>We welcome your suggestions to improve the system. Send your feedback to the development team or submit through the ASSCAT MIS Office.</p>
+
+        <h3>Emergency Contact</h3>
+        <p>For urgent issues during active elections, contact:</p>
+        <p style="background:#1a3a5c; color:#fff; padding:6pt 10pt; border-radius:3px; text-align:center; font-size:11pt;">
+          📞 (085) 343-1234 local 101
+        </p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:12pt;">Sample User Accounts (For Testing)</h3>
+    <table style="font-size:8pt;">
+      <tr><th>Username</th><th>Password</th><th>Role</th><th>Description</th></tr>
+      <tr><td>superadmin</td><td>admin123</td><td>Super Admin</td><td>Full system access</td></tr>
+      <tr><td>admin</td><td>admin123</td><td>Admin</td><td>Election management</td></tr>
+      <tr><td>voter1</td><td>voter123</td><td>Voter</td><td>Sample voter account</td></tr>
+    </table>
+
+    <div style="text-align:center; margin-top:12pt; padding-top:8pt; border-top:1px solid #ccc;">
+      <p style="font-size:9pt; color:#666;">
+        <strong>Agusan del Sur State College of Agriculture and Technology</strong><br>
+        San Miguel, Prosperidad, Agusan del Sur<br>
+        &copy; 2026 — All Rights Reserved
+      </p>
+    </div>
+  </div>
+  <div class="page-footer">
+    <span>ADSSU Voting System</span>
+    <span class="center">16</span>
+    <span>ITCC 104</span>
+  </div>
+</div>
+
+</body>
+</html>

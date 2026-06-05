@@ -32,12 +32,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
     Route::post('/reset-password/resend-otp', [AuthController::class, 'resendResetOtp'])->name('password.resendOtp');
 
-    // Login OTP step (Step 2)
-    Route::get('/login/otp', [AuthController::class, 'showLoginOtp'])->name('login.otp');
-    Route::post('/login/otp', [AuthController::class, 'verifyLoginOtp'])->name('login.verifyOtp');
-    Route::post('/login/otp/resend', [AuthController::class, 'resendLoginOtp'])->name('login.resendOtp');
-
-    // Login face step (Step 3)
+    // Login face step (Step 2 for voters with face registered)
     Route::get('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'showVerifyForm'])->name('login.face');
     Route::post('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'verify'])->name('login.face.verify');
 

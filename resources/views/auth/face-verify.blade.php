@@ -18,16 +18,16 @@
         @keyframes scan { 0%, 100% { top: 10%; } 50% { top: 60%; } }
         @keyframes check-in { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
         .fade-up { animation: fadeUp 0.6s ease-out both; }
-        #video, #video-preview { transform: scaleX(-1); }
+        #video, #preview { transform: scaleX(-1); }
         #canvas { display: none; }
-        .face-guide { border: 2px dashed rgba(255,255,255,0.6); border-radius: 50%; aspect-ratio: 1; width: 65%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-        .face-guide-inner { border: 1px solid rgba(255,255,255,0.2); border-radius: 50%; width: 75%; height: 75%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-        .scan-line { position: absolute; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgba(16,185,129,0.8), transparent); animation: scan 2.5s ease-in-out infinite; box-shadow: 0 0 12px rgba(16,185,129,0.4); }
-        .face-guide-dot { position: absolute; width: 20px; height: 20px; border-color: rgba(255,255,255,0.8); }
-        .face-guide-dot.tl { top: -2px; left: -2px; border-top: 3px solid; border-left: 3px solid; border-radius: 4px 0 0 0; }
-        .face-guide-dot.tr { top: -2px; right: -2px; border-top: 3px solid; border-right: 3px solid; border-radius: 0 4px 0 0; }
-        .face-guide-dot.bl { bottom: -2px; left: -2px; border-bottom: 3px solid; border-left: 3px solid; border-radius: 0 0 0 4px; }
-        .face-guide-dot.br { bottom: -2px; right: -2px; border-bottom: 3px solid; border-right: 3px solid; border-radius: 0 0 4px 0; }
+        .face-guide { border-radius: 50%; aspect-ratio: 1; width: 65%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .face-guide-inner { border: 1px solid rgba(255,255,255,0.15); border-radius: 50%; width: 72%; height: 72%; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        .scan-line { position: absolute; left: 10%; right: 10%; height: 2px; background: linear-gradient(90deg, transparent, rgba(16,185,129,0.7), transparent); animation: scan 2.5s ease-in-out infinite; box-shadow: 0 0 12px rgba(16,185,129,0.3); }
+        .face-guide-dot { position: absolute; width: 18px; height: 18px; }
+        .face-guide-dot.tl { top: -1px; left: -1px; border-top: 3px solid; border-left: 3px solid; border-radius: 4px 0 0 0; }
+        .face-guide-dot.tr { top: -1px; right: -1px; border-top: 3px solid; border-right: 3px solid; border-radius: 0 4px 0 0; }
+        .face-guide-dot.bl { bottom: -1px; left: -1px; border-bottom: 3px solid; border-left: 3px solid; border-radius: 0 0 0 4px; }
+        .face-guide-dot.br { bottom: -1px; right: -1px; border-bottom: 3px solid; border-right: 3px solid; border-radius: 0 0 4px 0; }
         .checkmark { animation: check-in 0.4s ease-out forwards; }
     </style>
 </head>
@@ -40,7 +40,6 @@
     <div x-data="faceVerify()" class="relative z-10 w-full max-w-md fade-up">
         <div class="bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl overflow-hidden border border-white/50">
 
-            {{-- Header --}}
             <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-6 py-5 text-center relative">
                 <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIvPjwvc3ZnPg==')]"></div>
                 <div class="relative">
@@ -52,9 +51,7 @@
                 </div>
             </div>
 
-            {{-- Body --}}
             <div class="px-6 py-6">
-                {{-- Step indicator --}}
                 <div class="flex items-center justify-center gap-2 mb-6">
                     <div class="flex items-center gap-1.5">
                         <span class="w-7 h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-xs font-bold">✓</span>
@@ -67,39 +64,62 @@
                     </div>
                 </div>
 
-                <p class="text-gray-600 text-sm text-center mb-5 font-medium leading-relaxed">
-                    Verify your identity by capturing your face. Ensure good lighting for a quick match.
-                </p>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 mb-5">
+                    <div class="flex items-start gap-3">
+                        <div class="w-6 h-6 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                            <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div>
+                            <p class="text-amber-800 text-xs font-bold mb-1">Position your face:</p>
+                            <ol class="text-amber-700 text-xs space-y-1 list-decimal list-inside">
+                                <li>Face the camera directly</li>
+                                <li>Keep your face inside the oval guide</li>
+                                <li>Ensure good lighting (avoid backlight)</li>
+                                <li>Stay still — it will verify <strong>automatically</strong></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
 
                 <div id="error-msg" class="bg-red-50 text-red-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-red-100 hidden">
                     <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-xs">!</div>
                     <span id="error-text"></span>
                 </div>
 
-                {{-- Camera / Preview area --}}
-                <div class="relative bg-gray-900 rounded-2xl overflow-hidden aspect-[4/3] mb-5 flex items-center justify-center shadow-xl" :class="{ 'ring-3 ring-brand-400/60': streamActive && !captured }">
+                <div class="relative bg-gray-900 rounded-2xl overflow-hidden aspect-[4/3] mb-5 flex items-center justify-center shadow-xl"
+                    :class="{
+                        'ring-3 ring-yellow-400/60': detectState === 'face_detected',
+                        'ring-3 ring-brand-400/70': detectState === 'face_ready',
+                        'ring-3 ring-brand-400/70': detectState === 'capturing'
+                    }">
+
                     <video id="video" autoplay playsinline muted
                         class="w-full h-full object-cover"
                         :class="{ 'hidden': !streamActive || captured }"></video>
 
-                    {{-- Face guide overlay --}}
                     <div x-show="streamActive && !captured" class="absolute inset-0 pointer-events-none">
-                        <div class="face-guide">
+                        <div class="face-guide"
+                            :style="detectState === 'face_detected' ? 'border-color: rgba(251,191,36,0.7); border-style: solid;' : (detectState === 'face_ready' || detectState === 'capturing' ? 'border-color: rgba(16,185,129,0.8); border-style: solid;' : 'border-color: rgba(255,255,255,0.5); border-style: dashed;')"
+                            :class="{ 'animate-breathe': detectState === 'face_ready' || detectState === 'capturing' }"
+                            style="transition: all 0.3s ease; border-width: 2px;">
                             <div class="face-guide-inner"></div>
-                            <div class="face-guide-dot tl"></div>
-                            <div class="face-guide-dot tr"></div>
-                            <div class="face-guide-dot bl"></div>
-                            <div class="face-guide-dot br"></div>
+                            <div class="face-guide-dot tl"
+                                :style="(detectState === 'face_detected') ? 'border-color: rgba(251,191,36,0.9)' : (detectState === 'face_ready' || detectState === 'capturing') ? 'border-color: rgba(16,185,129,0.9)' : 'border-color: rgba(255,255,255,0.7)'"></div>
+                            <div class="face-guide-dot tr"
+                                :style="(detectState === 'face_detected') ? 'border-color: rgba(251,191,36,0.9)' : (detectState === 'face_ready' || detectState === 'capturing') ? 'border-color: rgba(16,185,129,0.9)' : 'border-color: rgba(255,255,255,0.7)'"></div>
+                            <div class="face-guide-dot bl"
+                                :style="(detectState === 'face_detected') ? 'border-color: rgba(251,191,36,0.9)' : (detectState === 'face_ready' || detectState === 'capturing') ? 'border-color: rgba(16,185,129,0.9)' : 'border-color: rgba(255,255,255,0.7)'"></div>
+                            <div class="face-guide-dot br"
+                                :style="(detectState === 'face_detected') ? 'border-color: rgba(251,191,36,0.9)' : (detectState === 'face_ready' || detectState === 'capturing') ? 'border-color: rgba(16,185,129,0.9)' : 'border-color: rgba(255,255,255,0.7)'"></div>
                         </div>
-                        <div class="scan-line"></div>
+
+                        <div class="scan-line" x-show="detectState === 'no_face' || detectState === 'face_detected'"></div>
                     </div>
 
-                    {{-- Preview --}}
                     <img id="preview" x-show="captured" x-cloak
                         class="w-full h-full object-cover"
                         :src="imageData">
 
-                    {{-- Initial state --}}
                     <div x-show="!streamActive && !loadingCamera" class="text-center p-8">
                         <div class="w-24 h-24 mx-auto mb-4 bg-gray-800/60 rounded-full flex items-center justify-center border-2 border-dashed border-gray-600">
                             <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
@@ -108,21 +128,46 @@
                         <p class="text-gray-500 text-xs leading-relaxed max-w-xs mx-auto">Camera access is needed to verify your identity.</p>
                     </div>
 
-                    {{-- Loading --}}
                     <div x-show="loadingCamera" x-cloak class="text-center p-8">
                         <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
                         <p class="text-gray-400 text-sm font-medium">Accessing camera...</p>
                     </div>
 
-                    {{-- Captured check --}}
-                    <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg">
+                    <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg z-10">
                         <svg class="w-5 h-5 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    </div>
+
+                    <div x-show="streamActive && !captured && detectState === 'no_face'" class="absolute bottom-3 left-3 right-3 flex justify-center z-10">
+                        <div class="px-4 py-2 bg-black/60 text-white rounded-full text-xs font-bold backdrop-blur-md">
+                            Position your face in the oval guide
+                            <span x-show="!hasFaceDetector" class="ml-1 opacity-70">(tap button to capture)</span>
+                        </div>
+                    </div>
+                    <div x-show="streamActive && !captured && detectState === 'face_detected'" class="absolute bottom-3 left-3 right-3 flex justify-center z-10">
+                        <div class="px-4 py-2 bg-yellow-500/80 text-white rounded-full text-xs font-bold backdrop-blur-md">
+                            Move face to center of guide
+                        </div>
+                    </div>
+                    <div x-show="streamActive && !captured && detectState === 'face_ready'" class="absolute bottom-3 left-3 right-3 flex justify-center z-10">
+                        <div class="px-4 py-2 bg-brand-500/80 text-white rounded-full text-xs font-bold backdrop-blur-md flex items-center gap-1.5">
+                            <span>Hold still</span>
+                            <span class="flex gap-0.5">
+                                <span class="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style="animation-delay:0s"></span>
+                                <span class="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style="animation-delay:0.15s"></span>
+                                <span class="w-1.5 h-1.5 bg-white rounded-full animate-bounce" style="animation-delay:0.3s"></span>
+                            </span>
+                        </div>
+                    </div>
+                    <div x-show="streamActive && !captured && detectState === 'capturing'" class="absolute bottom-3 left-3 right-3 flex justify-center z-10">
+                        <div class="px-4 py-2 bg-brand-500 text-white rounded-full text-xs font-bold backdrop-blur-md flex items-center gap-1.5">
+                            <span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                            Verifying...
+                        </div>
                     </div>
                 </div>
 
                 <canvas id="canvas"></canvas>
 
-                {{-- Buttons --}}
                 <div class="space-y-3">
                     <button x-show="!streamActive && !loadingCamera" @click="startCamera()"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2.5">
@@ -130,10 +175,10 @@
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured" @click="capture()" :disabled="processing"
+                    <button x-show="streamActive && !captured && !hasFaceDetector" @click="manualCapture()" :disabled="processing"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-2xl py-3.5 font-bold text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2.5">
                         <svg x-show="!processing" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        <span x-show="!processing">Capture & Verify</span>
+                        <span x-show="!processing">Manual Capture</span>
                         <span x-show="processing" x-cloak class="flex items-center gap-2">
                             <span class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                             Processing...
@@ -182,6 +227,11 @@
                 processing: false,
                 submitting: false,
                 imageData: null,
+                detectState: 'no_face',
+                hasFaceDetector: false,
+                detector: null,
+                detectLoop: null,
+                stableFrames: 0,
 
                 async startCamera() {
                     this.loadingCamera = true;
@@ -193,8 +243,12 @@
                         });
                         const video = document.getElementById('video');
                         video.srcObject = this.stream;
+                        await video.play();
+
                         this.streamActive = true;
                         this.loadingCamera = false;
+
+                        this.initFaceDetection();
                     } catch (e) {
                         this.loadingCamera = false;
                         if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
@@ -207,6 +261,86 @@
                     }
                 },
 
+                initFaceDetection() {
+                    if ('FaceDetector' in window) {
+                        this.hasFaceDetector = true;
+                        this.detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+                        this.startDetectionLoop();
+                    } else {
+                        this.hasFaceDetector = false;
+                        this.detectState = 'no_face';
+                    }
+                },
+
+                startDetectionLoop() {
+                    const video = document.getElementById('video');
+                    const detect = async () => {
+                        if (!this.streamActive || this.captured) return;
+
+                        try {
+                            const faces = await this.detector.detect(video);
+
+                            if (faces.length > 0) {
+                                const face = faces[0];
+                                const box = face.boundingBox;
+                                const vw = video.videoWidth || 640;
+                                const vh = video.videoHeight || 480;
+
+                                const faceCx = box.x + box.width / 2;
+                                const faceCy = box.y + box.height / 2;
+                                const centerX = vw / 2;
+                                const centerY = vh / 2;
+
+                                const guideRadiusX = vw * 0.325;
+                                const guideRadiusY = vh * 0.325;
+                                const faceRadius = Math.max(box.width, box.height) / 2;
+
+                                const isCentered =
+                                    Math.abs(faceCx - centerX) + faceRadius < guideRadiusX &&
+                                    Math.abs(faceCy - centerY) + faceRadius < guideRadiusY;
+
+                                const isSizedRight = faceRadius > guideRadiusY * 0.35 && faceRadius < guideRadiusY * 0.8;
+
+                                if (isCentered && isSizedRight) {
+                                    if (this.detectState !== 'face_ready' && this.detectState !== 'capturing') {
+                                        this.detectState = 'face_ready';
+                                        this.stableFrames = 0;
+                                    }
+
+                                    this.stableFrames++;
+
+                                    if (this.stableFrames >= 8 && this.detectState === 'face_ready') {
+                                        this.detectState = 'capturing';
+                                        setTimeout(() => this.autoCapture(), 300);
+                                    }
+                                } else {
+                                    this.detectState = 'face_detected';
+                                    this.stableFrames = 0;
+                                }
+                            } else {
+                                this.detectState = 'no_face';
+                                this.stableFrames = 0;
+                            }
+                        } catch (e) {
+                            if (this.detectState !== 'no_face') {
+                                this.detectState = 'no_face';
+                                this.stableFrames = 0;
+                            }
+                        }
+
+                        if (this.streamActive && !this.captured) {
+                            this.detectLoop = requestAnimationFrame(detect);
+                        }
+                    };
+
+                    this.detectLoop = requestAnimationFrame(detect);
+                },
+
+                autoCapture() {
+                    if (this.captured) return;
+                    this.capture();
+                },
+
                 capture() {
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
@@ -217,7 +351,22 @@
                     ctx.drawImage(video, -canvas.width, 0, canvas.width, canvas.height);
                     this.imageData = canvas.toDataURL('image/jpeg', 0.85);
                     this.captured = true;
+
+                    if (this.detectLoop) {
+                        cancelAnimationFrame(this.detectLoop);
+                        this.detectLoop = null;
+                    }
+
                     this.stopStream();
+                },
+
+                manualCapture() {
+                    if (this.processing) return;
+                    this.processing = true;
+                    setTimeout(() => {
+                        this.capture();
+                        this.processing = false;
+                    }, 300);
                 },
 
                 stopStream() {
@@ -230,6 +379,8 @@
                 retake() {
                     this.captured = false;
                     this.imageData = null;
+                    this.detectState = 'no_face';
+                    this.stableFrames = 0;
                     this.hideError();
                     this.startCamera();
                 },

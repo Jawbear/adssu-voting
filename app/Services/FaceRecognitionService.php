@@ -8,62 +8,64 @@ use Illuminate\Support\Facades\Log;
 class FaceRecognitionService
 {
     protected ?string $apiKey;
-    protected string $model;
 
     public function __construct()
     {
         $this->apiKey = config('services.huggingface.api_key');
-        $this->model = config('services.huggingface.model', 'openai/clip-vit-base-patch32');
     }
 
     public function getEmbedding(string $base64Image): ?array
     {
         if (!$this->apiKey) {
-            Log::error('HF_API_KEY not set in environment');
+            Log::error('HF_API_KEY not set');
             return null;
         }
 
-        try {
-            $url = "https://api-inference.huggingface.co/models/{$this->model}";
-            $payload = ['inputs' => $base64Image];
+        $imageBinary = base64_decode($base64Image);
+        $url = 'https://api-inference.huggingface.co/models/openai/clip-vit-base-patch32';
 
-            $response = Http::timeout(30)->withHeaders([
+        try {
+            $response = Http::timeout(60)->withHeaders([
                 'Authorization' => 'Bearer ' . $this->apiKey,
-                'Content-Type' => 'application/json',
-            ])->post($url, $payload);
+            ])->withBody($imageBinary, 'application/octet-stream')
+              ->post($url . '?wait_for_model=true');
 
             if ($response->status() === 503) {
-                Log::info('HF model loading, retrying...');
-                sleep(3);
-                $response = Http::timeout(30)->withHeaders([
+                Log::info('HF model loading, retrying with wait...');
+                $response = Http::timeout(60)->withHeaders([
                     'Authorization' => 'Bearer ' . $this->apiKey,
-                    'Content-Type' => 'application/json',
-                ])->post($url, $payload);
+                ])->withBody($imageBinary, 'application/octet-stream')
+                  ->post($url . '?wait_for_model=true');
             }
 
             if (!$response->successful()) {
-                Log::error('HF API Error: status=' . $response->status() . ' body=' . $response->body());
+                Log::error('HF API failed', ['status' => $response->status(), 'body' => substr($response->body(), 0, 500)]);
                 return null;
             }
 
             $data = $response->json();
+            Log::info('HF response type: ' . gettype($data) . ' ' . (is_array($data) ? 'count=' . count($data) : ''));
 
             if (!is_array($data) || empty($data)) {
-                Log::error('HF API returned empty response');
                 return null;
             }
 
-            $embeddings = $data;
-            if (isset($data[0]) && is_array($data[0]) && is_numeric($data[0][0] ?? null)) {
-                $embeddings = $data;
-            } elseif (isset($data[0][0]) && is_array($data[0][0]) && isset($data[0][0][0]) && is_numeric($data[0][0][0])) {
-                $embeddings = $data[0];
-            } elseif (isset($data['embedding']) && is_array($data['embedding'])) {
-                $embeddings = $data['embedding'];
+            if (isset($data[0]) && is_array($data[0]) && isset($data[0][0]) && is_array($data[0][0])) {
+                return $this->meanPool($data[0]);
             }
 
-            $pooled = $this->meanPool($embeddings);
-            return $pooled;
+            if (isset($data[0]) && is_array($data[0]) && is_numeric($data[0][0] ?? null)) {
+                if (isset($data[1]) && is_array($data[1])) {
+                    return $this->meanPool($data);
+                }
+                return $data[0];
+            }
+
+            if (is_numeric($data[0] ?? null)) {
+                return $data;
+            }
+
+            return $data;
         } catch (\Exception $e) {
             Log::error('HF API Exception: ' . $e->getMessage());
             return null;
@@ -88,12 +90,8 @@ class FaceRecognitionService
 
     protected function meanPool(array $embeddings): array
     {
-        if (empty($embeddings)) {
-            return [];
-        }
-
-        if (!is_array($embeddings[0])) {
-            return array_values($embeddings);
+        if (empty($embeddings) || !is_array($embeddings[0])) {
+            return $embeddings;
         }
 
         $dim = count($embeddings[0]);
@@ -118,8 +116,8 @@ class FaceRecognitionService
         $dot = 0;
         $normA = 0;
         $normB = 0;
-
         $len = min(count($a), count($b));
+
         for ($i = 0; $i < $len; $i++) {
             $dot += $a[$i] * $b[$i];
             $normA += $a[$i] ** 2;

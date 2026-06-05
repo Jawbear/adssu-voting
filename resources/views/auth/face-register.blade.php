@@ -132,10 +132,16 @@
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured && faceDetected" @click="capturePhoto()" :disabled="processing"
+                    <button x-show="streamActive && !captured && descriptorReady" @click="capturePhoto()" :disabled="processing"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Capture Photo
+                    </button>
+
+                    <button x-show="streamActive && !captured && faceDetected && !descriptorReady" disabled
+                        class="w-full bg-amber-500 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-2 sm:gap-2.5">
+                        <span class="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                        Preparing...
                     </button>
 
                     <button x-show="streamActive && !captured && !faceDetected" disabled
@@ -186,6 +192,8 @@
                 submitting: false,
                 detecting: false,
                 faceDetected: false,
+                descriptorReady: false,
+                descriptorLoading: false,
                 imageData: null,
                 faceDescriptor: null,
 
@@ -263,6 +271,10 @@
                         faceapi.detectSingleFace(canvas, options).then(result => {
                             if (result && this.streamActive && !this.captured) {
                                 this.faceDetected = true;
+                                // Once face found, extract descriptor in background (one time)
+                                if (!this.descriptorReady && !this.descriptorLoading) {
+                                    this.extractDescriptor(canvas);
+                                }
                             }
                             if (this.streamActive && !this.captured) {
                                 requestAnimationFrame(detect);
@@ -276,9 +288,27 @@
                     requestAnimationFrame(detect);
                 },
 
-                async capturePhoto() {
-                    if (!this.faceDetected) {
-                        this.showError('No face detected. Please ensure your face is visible and try again.');
+                async extractDescriptor(canvas) {
+                    this.descriptorLoading = true;
+                    try {
+                        const result = await faceapi.detectSingleFace(canvas)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+                        if (result && this.streamActive && !this.captured) {
+                            this.faceDescriptor = Array.from(result.descriptor);
+                            this.descriptorReady = true;
+                        }
+                    } catch (_) {}
+                    this.descriptorLoading = false;
+                },
+
+                capturePhoto() {
+                    if (!this.descriptorReady) {
+                        if (this.descriptorLoading) {
+                            this.showError('Still preparing face data, please wait a moment...');
+                        } else {
+                            this.showError('No face detected. Please ensure your face is visible and try again.');
+                        }
                         return;
                     }
 
@@ -292,23 +322,10 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    // Run full pipeline once to get descriptor
-                    try {
-                        const result = await faceapi.detectSingleFace(canvas)
-                            .withFaceLandmarks()
-                            .withFaceDescriptor();
-                        if (result) {
-                            this.faceDescriptor = Array.from(result.descriptor);
-                            this.imageData = canvas.toDataURL('image/jpeg', 0.85);
-                            this.captured = true;
-                            this.stopStream();
-                        } else {
-                            this.showError('No face detected. Please try again.');
-                        }
-                    } catch (e) {
-                        this.showError('Face detection error: ' + e.message);
-                    }
+                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
+                    this.captured = true;
                     this.processing = false;
+                    this.stopStream();
                 },
 
                 stopStream() {
@@ -324,6 +341,8 @@
                     this.imageData = null;
                     this.faceDescriptor = null;
                     this.faceDetected = false;
+                    this.descriptorReady = false;
+                    this.descriptorLoading = false;
                     this.streamActive = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 200);

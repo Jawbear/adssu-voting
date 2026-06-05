@@ -97,7 +97,7 @@ class FaceAuthController extends Controller
         }
 
         $stored = json_decode($user->face_embedding, true);
-        if (is_array($stored) && count($stored) <= 256) {
+        if (is_array($stored) && count($stored) >= 256) {
             session()->forget(['login_user_id', 'login_step', 'login_email']);
             return redirect()->route('login')->withErrors(['login' => 'Please re-register your face for the new improved face recognition system. Contact support if you need assistance.']);
         }

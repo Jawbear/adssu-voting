@@ -258,30 +258,14 @@
                 async init() {
                     this.modelsLoading = true;
                     try {
-                        const urls = [
-                            'https://justadudewhohacks.github.io/face-api.js/models',
-                            'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights',
-                        ];
-                        let loaded = false;
-                        for (const url of urls) {
-                            try {
-                                await faceapi.nets.tinyFaceDetector.loadFromUri(url);
-                                await faceapi.nets.faceLandmark68Net.loadFromUri(url);
-                                await faceapi.nets.faceRecognitionNet.loadFromUri(url);
-                                loaded = true;
-                                break;
-                            } catch (e) {
-                                console.warn('Failed to load models from', url, e);
-                            }
-                        }
-                        if (loaded) {
-                            this.faceApiReady = true;
-                        } else {
-                            this.showError('Face recognition model failed to load. Please refresh the page or try a different browser.');
-                        }
+                        const url = '/face-models';
+                        await faceapi.nets.tinyFaceDetector.loadFromUri(url);
+                        await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+                        await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+                        this.faceApiReady = true;
                     } catch (e) {
-                        console.error('Face-API init failed:', e);
-                        this.showError('Face recognition system unavailable. Please refresh the page.');
+                        console.error('Face-API model loading failed:', e);
+                        this.showError('Face recognition model failed to load. Please refresh the page.');
                     }
                     this.modelsLoading = false;
                 },

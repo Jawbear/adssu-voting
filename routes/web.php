@@ -20,12 +20,26 @@ Route::middleware('guest')->group(function () {
     Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp'])->name('register.verifyOtp');
     Route::post('/register/resend-otp', [AuthController::class, 'resendOtp'])->name('register.resendOtp');
 
+    // Face registration (after OTP verified)
+    Route::get('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'showRegisterForm'])->name('register.face');
+    Route::post('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'register'])->name('register.face.store');
+    Route::get('/register/face/skip', [\App\Http\Controllers\FaceAuthController::class, 'skipRegister'])->name('register.face.skip');
+
     // Forgot Password
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.forgot');
     Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->name('password.sendOtp');
     Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.showReset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
     Route::post('/reset-password/resend-otp', [AuthController::class, 'resendResetOtp'])->name('password.resendOtp');
+
+    // Login OTP step (Step 2)
+    Route::get('/login/otp', [AuthController::class, 'showLoginOtp'])->name('login.otp');
+    Route::post('/login/otp', [AuthController::class, 'verifyLoginOtp'])->name('login.verifyOtp');
+    Route::post('/login/otp/resend', [AuthController::class, 'resendLoginOtp'])->name('login.resendOtp');
+
+    // Login face step (Step 3)
+    Route::get('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'showVerifyForm'])->name('login.face');
+    Route::post('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'verify'])->name('login.face.verify');
 
     // Google OAuth (students auto-register via Google)
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');

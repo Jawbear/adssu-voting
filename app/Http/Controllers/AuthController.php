@@ -45,16 +45,109 @@ class AuthController extends Controller
             }
 
             if (Hash::check($request->password, $user->password)) {
-                $token = \Illuminate\Support\Str::random(60);
-                $user->update(['session_token' => $token]);
-                Auth::login($user);
-                session(['session_token' => $token]);
-                AuditLog::log('auth.login', 'User logged in', $user);
-                return redirect()->route('dashboard');
+                // Step 1: Password verified → send OTP
+                $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                $expiresAt = now()->addMinutes(10);
+
+                OtpVerification::where('email', $user->email)->delete();
+                OtpVerification::create([
+                    'email' => $user->email,
+                    'otp' => $otp,
+                    'form_data' => json_encode(['type' => 'login_otp', 'user_id' => $user->id]),
+                    'expires_at' => $expiresAt,
+                ]);
+
+                $mailResult = $this->sendOtpEmail($user->email, $user->full_name, $otp);
+                if ($mailResult !== true) {
+                    return back()->withErrors(['login' => $mailResult])->withInput();
+                }
+
+                session([
+                    'login_user_id' => $user->id,
+                    'login_step' => 'otp',
+                    'login_email' => $user->email,
+                    'login_expires_at' => $expiresAt->timestamp,
+                ]);
+
+                return redirect()->route('login.otp');
             }
         }
 
         return back()->withErrors(['login' => 'Invalid username or password'])->withInput();
+    }
+
+    public function showLoginOtp()
+    {
+        if (!session('login_user_id') || session('login_step') !== 'otp') {
+            return redirect()->route('login');
+        }
+        return view('auth.login-otp');
+    }
+
+    public function verifyLoginOtp(Request $request)
+    {
+        $request->validate(['otp' => 'required|string|size:6']);
+
+        $email = session('login_email');
+        if (!$email || session('login_step') !== 'otp') {
+            return back()->withErrors(['otp' => 'Session expired. Please login again.']);
+        }
+
+        $record = OtpVerification::where('email', $email)->latest('id')->first();
+
+        if (!$record) {
+            return back()->withErrors(['otp' => 'No verification code found. Please login again.']);
+        }
+
+        if ($record->isExpired()) {
+            $record->delete();
+            return back()->withErrors(['otp' => 'Code has expired. Please login again.']);
+        }
+
+        if ($record->otp !== $request->otp) {
+            return back()->withErrors(['otp' => 'Invalid verification code.']);
+        }
+
+        $record->delete();
+
+        session(['login_step' => 'face']);
+
+        AuditLog::log('auth.login_otp_verified', 'OTP verified during login');
+
+        return redirect()->route('login.face');
+    }
+
+    public function resendLoginOtp()
+    {
+        $email = session('login_email');
+        if (!$email || session('login_step') !== 'otp') {
+            return redirect()->route('login');
+        }
+
+        $user = User::find(session('login_user_id'));
+        if (!$user) {
+            return redirect()->route('login');
+        }
+
+        $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $expiresAt = now()->addMinutes(10);
+
+        OtpVerification::where('email', $email)->delete();
+        OtpVerification::create([
+            'email' => $email,
+            'otp' => $otp,
+            'form_data' => json_encode(['type' => 'login_otp', 'user_id' => $user->id]),
+            'expires_at' => $expiresAt,
+        ]);
+
+        $mailResult = $this->sendOtpEmail($email, $user->full_name, $otp);
+        if ($mailResult !== true) {
+            return back()->withErrors(['otp' => $mailResult]);
+        }
+
+        session(['login_expires_at' => $expiresAt->timestamp]);
+
+        return back()->with('otp_resent', true);
     }
 
     public function showRegister()
@@ -155,7 +248,7 @@ class AuthController extends Controller
         // OTP is valid — create the user
         $formData = $record->getFormData();
 
-        User::create([
+        $user = User::create([
             'username' => $formData['username'],
             'password' => Hash::make($formData['password']),
             'full_name' => $formData['full_name'],
@@ -170,7 +263,9 @@ class AuthController extends Controller
         $record->delete();
         session()->forget(['otp_email', 'otp_expires_at']);
 
-        return redirect()->route('login')->with('success', 'Registration successful! Your email has been verified. Please login.');
+        // Step 2: Redirect to face registration
+        session(['face_user_id' => $user->id]);
+        return redirect()->route('register.face')->with('success', 'Email verified! Now register your face.');
     }
 
     /**
@@ -555,11 +650,8 @@ class AuthController extends Controller
         $record->delete();
         session()->forget(['google_otp_email', 'google_otp_expires_at']);
 
-        $token = \Illuminate\Support\Str::random(60);
-        $user->update(['session_token' => $token]);
-        Auth::login($user);
-        session(['session_token' => $token]);
-        return redirect()->route('dashboard');
+        session(['face_user_id' => $user->id]);
+        return redirect()->route('register.face')->with('success', 'Google account verified! Now register your face.');
     }
 
     /**

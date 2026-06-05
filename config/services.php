@@ -9,8 +9,7 @@ return [
     |
     | This file is for storing the credentials for third party services such
     | as Mailgun, Postmark, AWS and more. This file provides the de facto
-    | location for this type of information, allowing packages to have
-    | a conventional file to locate the various service credentials.
+    | location for setting this information for your application.
     |
     */
 
@@ -34,6 +33,11 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URL'),
+    ],
+
+    'huggingface' => [
+        'api_key' => env('HF_API_KEY'),
+        'model' => env('HF_MODEL', 'sentence-transformers/clip-ViT-B-32-multilingual-v1'),
     ],
 
 ];

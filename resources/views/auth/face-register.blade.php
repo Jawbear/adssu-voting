@@ -184,7 +184,7 @@
                                 <span class="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
                                 Capturing...
                             </span>
-                            <span x-show="detectState === 'no_face' && !hasFaceDetector" class="ml-1 opacity-70">(tap button to capture)</span>
+                            <span x-show="detectState === 'no_face'" class="ml-1 opacity-70">(or tap button to capture)</span>
                         </div>
                     </div>
                 </div>
@@ -198,7 +198,7 @@
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured && !hasFaceDetector" @click="manualCapture()" :disabled="processing"
+                    <button x-show="streamActive && !captured" @click="manualCapture()" :disabled="processing"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg x-show="!processing" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span x-show="!processing">Manual Capture</span>
@@ -248,12 +248,10 @@
                 submitting: false,
                 imageData: null,
                 detectState: 'no_face',
-                hasFaceDetector: false,
-                detector: null,
+                hasFaceDetector: true,
                 detectLoop: null,
                 holdTimer: null,
                 stableFrames: 0,
-                manualMode: false,
                 faceApiReady: false,
                 modelsLoading: true,
 
@@ -317,14 +315,8 @@
                 },
 
                 initFaceDetection() {
-                    if ('FaceDetector' in window) {
-                        this.hasFaceDetector = true;
-                        this.detector = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
-                        this.startDetectionLoop();
-                    } else {
-                        this.hasFaceDetector = false;
-                        this.detectState = 'no_face';
-                    }
+                    this.hasFaceDetector = true;
+                    this.startDetectionLoop();
                 },
 
                 startDetectionLoop() {
@@ -333,11 +325,10 @@
                         if (!this.streamActive || this.captured) return;
 
                         try {
-                            const faces = await this.detector.detect(video);
+                            const result = await faceapi.detectSingleFace(video);
 
-                            if (faces.length > 0) {
-                                const face = faces[0];
-                                const box = face.boundingBox;
+                            if (result) {
+                                const box = result.detection.box;
                                 const vw = video.videoWidth || 640;
                                 const vh = video.videoHeight || 480;
 
@@ -364,7 +355,7 @@
 
                                     this.stableFrames++;
 
-                                    if (this.stableFrames >= 8 && this.detectState === 'face_ready') {
+                                    if (this.stableFrames >= 5 && this.detectState === 'face_ready') {
                                         this.detectState = 'capturing';
                                         setTimeout(() => this.autoCapture(), 300);
                                     }
@@ -384,11 +375,11 @@
                         }
 
                         if (this.streamActive && !this.captured) {
-                            this.detectLoop = requestAnimationFrame(detect);
+                            this.detectLoop = setTimeout(detect, 150);
                         }
                     };
 
-                    this.detectLoop = requestAnimationFrame(detect);
+                    this.detectLoop = setTimeout(detect, 150);
                 },
 
                 autoCapture() {

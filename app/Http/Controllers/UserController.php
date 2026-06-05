@@ -40,7 +40,7 @@ class UserController extends Controller
             'password' => 'required|min:8',
             'full_name' => 'required|max:100',
             'email' => 'required|email|unique:users|max:100',
-            'student_id' => 'nullable|max:50|regex:/^M-/i|unique:users,student_id',
+            'student_id' => 'nullable|max:50|unique:users,student_id',
             'program_id' => 'nullable|exists:programs,id',
             'role' => 'required|in:super_admin,admin,voter',
         ]);
@@ -67,7 +67,7 @@ class UserController extends Controller
             'full_name' => 'required|max:100',
             'email' => 'required|email|max:100|unique:users,email,' . $user->id,
             'username' => 'required|max:50|unique:users,username,' . $user->id,
-            'student_id' => 'nullable|max:50|regex:/^M-/i|unique:users,student_id,' . $user->id,
+            'student_id' => 'nullable|max:50|unique:users,student_id,' . $user->id,
             'program_id' => 'nullable|exists:programs,id',
             'role' => 'required|in:super_admin,admin,voter',
             'status' => 'required|in:active,inactive',

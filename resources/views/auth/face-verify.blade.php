@@ -206,9 +206,11 @@
 
                     this.scanningInProgress = true;
                     this.scanAttempt++;
+
                     if (this.scanAttempt > this.maxAttempts) {
                         this.scanningTimeout = true;
                         this.scanning = false;
+                        this.scanningInProgress = false;
                         return;
                     }
 
@@ -217,7 +219,27 @@
                     canvas.width = 320;
                     canvas.height = 240;
                     const ctx = canvas.getContext('2d');
+
                     ctx.drawImage(video, 0, 0, 320, 240);
+                    const frame1 = ctx.getImageData(0, 0, 320, 240);
+
+                    await new Promise(r => setTimeout(r, 100));
+
+                    ctx.drawImage(video, 0, 0, 320, 240);
+                    const frame2 = ctx.getImageData(0, 0, 320, 240);
+
+                    let diff = 0;
+                    for (let i = 0; i < frame1.data.length; i += 4) {
+                        diff += Math.abs(frame1.data[i] - frame2.data[i]);
+                    }
+                    diff /= (320 * 240);
+
+                    if (diff < 2) {
+                        this.scanningInProgress = false;
+                        setTimeout(() => this.scanNext(), 1500);
+                        return;
+                    }
+
                     const imageBase64 = canvas.toDataURL('image/jpeg', 0.7);
 
                     try {

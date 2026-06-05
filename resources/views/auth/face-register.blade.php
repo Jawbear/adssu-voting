@@ -195,13 +195,36 @@
                     }
                 },
 
-                capturePhoto() {
+                async capturePhoto() {
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
                     canvas.width = video.videoWidth || 640;
                     canvas.height = video.videoHeight || 480;
                     const ctx = canvas.getContext('2d');
+
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const frame1 = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+                    await new Promise(r => setTimeout(r, 150));
+
+                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                    const frame2 = ctx.getImageData(0, 0, canvas.width, canvas.height);
+
+                    let diff = 0;
+                    for (let i = 0; i < frame1.data.length; i += 4) {
+                        diff += Math.abs(frame1.data[i] - frame2.data[i]);
+                    }
+                    diff /= (canvas.width * canvas.height);
+
+                    if (diff < 3) {
+                        this.showError('Face appears static. Please move slightly and try again.');
+                        return;
+                    }
+
+                    for (let i = 0; i < frame1.data.length; i++) {
+                        frame1.data[i] = (frame1.data[i] + frame2.data[i]) >> 1;
+                    }
+                    ctx.putImageData(frame1, 0, 0);
 
                     this.imageData = canvas.toDataURL('image/jpeg', 0.85);
                     this.captured = true;

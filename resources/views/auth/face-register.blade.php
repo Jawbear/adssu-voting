@@ -7,7 +7,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api"></script>
+    <script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
     <script>
         tailwind.config = {
             theme: { extend: { fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }, colors: { brand: { 50: '#ECFDF5', 100: '#D1FAE5', 200: '#A7F3D0', 400: '#34D399', 500: '#10B981', 600: '#059669', 700: '#047857', 800: '#065F46', 900: '#064E3B' }, gold: { 400: '#FBBF24', 500: '#F59E0B', 600: '#D97706' } } } }
@@ -260,14 +260,30 @@
                 async init() {
                     this.modelsLoading = true;
                     try {
-                        const MODEL_PATH = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/model';
-                        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_PATH);
-                        await faceapi.nets.faceLandmark68Net.loadFromUri(MODEL_PATH);
-                        await faceapi.nets.faceRecognitionNet.loadFromUri(MODEL_PATH);
-                        this.faceApiReady = true;
+                        const urls = [
+                            'https://justadudewhohacks.github.io/face-api.js/models',
+                            'https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/weights',
+                        ];
+                        let loaded = false;
+                        for (const url of urls) {
+                            try {
+                                await faceapi.nets.tinyFaceDetector.loadFromUri(url);
+                                await faceapi.nets.faceLandmark68Net.loadFromUri(url);
+                                await faceapi.nets.faceRecognitionNet.loadFromUri(url);
+                                loaded = true;
+                                break;
+                            } catch (e) {
+                                console.warn('Failed to load models from', url, e);
+                            }
+                        }
+                        if (loaded) {
+                            this.faceApiReady = true;
+                        } else {
+                            this.showError('Face recognition model failed to load. Please refresh the page or try a different browser.');
+                        }
                     } catch (e) {
-                        console.error('Face-API model loading failed:', e);
-                        this.showError('Face recognition model failed to load. Please refresh the page.');
+                        console.error('Face-API init failed:', e);
+                        this.showError('Face recognition system unavailable. Please refresh the page.');
                     }
                     this.modelsLoading = false;
                 },

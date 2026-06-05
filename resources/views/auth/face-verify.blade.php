@@ -77,7 +77,15 @@
 
                     <div x-show="!streamActive && !loadingCamera && !matched && !modelsLoaded" class="text-center p-8">
                         <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                        <p class="text-gray-400 text-sm font-medium">Loading face recognition models...</p>
+                        <p class="text-gray-400 text-sm font-medium" x-text="
+                            loadProgress === 1 ? 'Loading face detection...' :
+                            loadProgress === 2 ? 'Loading face landmarks...' :
+                            loadProgress === 3 ? 'Loading face recognition (6 MB)...' :
+                            'Initializing...'
+                        "></p>
+                        <div class="mt-3 mx-auto max-w-[180px] bg-gray-700 rounded-full h-1.5 overflow-hidden">
+                            <div class="h-full bg-brand-400 rounded-full transition-all duration-500" :style="'width: ' + ((loadProgress / 4) * 100) + '%'"></div>
+                        </div>
                     </div>
 
                     <div x-show="!streamActive && !loadingCamera && !matched && modelsLoaded" class="text-center p-8">
@@ -173,6 +181,7 @@
                 streamActive: false,
                 loadingCamera: false,
                 modelsLoaded: false,
+                loadProgress: 0,
                 scanning: false,
                 scanningTimeout: false,
                 matched: false,
@@ -180,19 +189,26 @@
                 scanningInProgress: false,
                 consecutiveFails: 0,
 
-                async init() {
+                init() {
+                    this._loadModels();
+                },
+
+                async _loadModels() {
                     try {
-                        const start = performance.now();
-                        await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
-                        await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
-                        await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
-                        // Warmup: compile WebGL shaders
+                        this.loadProgress = 1;
+                        await Promise.all([
+                            faceapi.nets.tinyFaceDetector.loadFromUri('/models')
+                                .then(() => { if (this.loadProgress < 2) this.loadProgress = 2; }),
+                            faceapi.nets.faceLandmark68Net.loadFromUri('/models')
+                                .then(() => { if (this.loadProgress < 3) this.loadProgress = 3; }),
+                            faceapi.nets.faceRecognitionNet.loadFromUri('/models')
+                                .then(() => { if (this.loadProgress < 4) this.loadProgress = 4; }),
+                        ]);
+
                         const warmup = document.createElement('canvas');
                         warmup.width = 64; warmup.height = 64;
-                        try {
-                            await faceapi.detectSingleFace(warmup).withFaceLandmarks().withFaceDescriptor();
-                        } catch (_) {}
-                        console.log('Face models loaded in', Math.round(performance.now() - start), 'ms');
+                        faceapi.detectSingleFace(warmup).withFaceLandmarks().withFaceDescriptor().catch(() => {});
+
                         this.modelsLoaded = true;
                     } catch (e) {
                         this.showError('Failed to load face recognition models. Please refresh the page.');

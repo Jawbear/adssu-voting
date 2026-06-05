@@ -1,23 +1,5 @@
 <?php
 
-use Illuminate\Support\Facades\Http;
-
-Route::get('/face-models/{filename}', function ($filename) {
-    if (!preg_match('/^[a-zA-Z0-9_\-\.]+$/', $filename)) {
-        abort(404);
-    }
-    $url = 'https://justadudewhohacks.github.io/face-api.js/models/' . $filename;
-    $response = Http::timeout(30)->get($url);
-    if (!$response->successful()) {
-        abort(404);
-    }
-    $type = str_ends_with($filename, '.json') ? 'application/json' : 'application/octet-stream';
-    return response($response->body(), 200, [
-        'Content-Type' => $type,
-        'Cache-Control' => 'public, max-age=31536000',
-    ]);
-})->name('face-models');
-
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ElectionController;
 use App\Http\Controllers\PositionController;

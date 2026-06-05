@@ -28,7 +28,7 @@ class FaceAuthController extends Controller
     public function register(Request $request)
     {
         $request->validate([
-            'descriptor' => 'required|json',
+            'landmarks' => 'required|json',
         ]);
 
         $regData = session('reg_data');
@@ -36,9 +36,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'Session expired. Please register again.'], 422);
         }
 
-        $embedding = json_decode($request->descriptor, true);
+        $embedding = json_decode($request->landmarks, true);
         if (!is_array($embedding) || empty($embedding)) {
-            return response()->json(['success' => false, 'message' => 'Invalid face descriptor. Please try again.']);
+            return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
         }
 
         if (isset($regData['type']) && $regData['type'] === 'google_signup') {
@@ -102,7 +102,7 @@ class FaceAuthController extends Controller
     public function verify(Request $request)
     {
         $request->validate([
-            'descriptor' => 'required|json',
+            'landmarks' => 'required|json',
         ]);
 
         $userId = session('login_user_id');
@@ -119,9 +119,9 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
-        $currentEmbedding = json_decode($request->descriptor, true);
+        $currentEmbedding = json_decode($request->landmarks, true);
         if (!is_array($currentEmbedding) || empty($currentEmbedding)) {
-            return response()->json(['success' => false, 'message' => 'Invalid face descriptor. Please try again.']);
+            return response()->json(['success' => false, 'message' => 'Invalid face data. Please try again.']);
         }
 
         $isMatch = $this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding);

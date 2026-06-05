@@ -284,9 +284,13 @@
                     requestAnimationFrame(detect);
                 },
 
-                async verifyFace(canvas) {
+                async verifyFace(sourceCanvas) {
                     try {
-                        const result = await faceapi.detectSingleFace(canvas)
+                        // Use tiny input for the ML pipeline — dramatically faster
+                        const small = document.createElement('canvas');
+                        small.width = 160; small.height = 120;
+                        small.getContext('2d').drawImage(sourceCanvas, 0, 0, 160, 120);
+                        const result = await faceapi.detectSingleFace(small, new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 }))
                             .withFaceLandmarks()
                             .withFaceDescriptor();
                         if (!result) {

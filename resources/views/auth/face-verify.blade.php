@@ -208,11 +208,12 @@
 
                         this.modelsLoaded = true;
 
+                        // Warmup: compile ALL shaders
                         setTimeout(() => {
                             try {
                                 const w = document.createElement('canvas');
                                 w.width = 64; w.height = 64;
-                                faceapi.detectSingleFace(w);
+                                faceapi.detectSingleFace(w).withFaceLandmarks().withFaceDescriptor();
                             } catch (_) {}
                         }, 100);
                     } catch (e) {
@@ -226,6 +227,7 @@
                     this.scanningTimeout = false;
                     this.matched = false;
                     this.consecutiveFails = 0;
+                    this.noFaceDetected = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -236,7 +238,8 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
-                        this.startScanning();
+                        this.scanning = true;
+                        this.startFastScan();
                     } catch (e) {
                         this.loadingCamera = false;
                         if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
@@ -249,44 +252,54 @@
                     }
                 },
 
-                startScanning() {
-                    this.scanning = true;
-                    this.scanLoop();
+                startFastScan() {
+                    const detect = () => {
+                        if (this.matched || this.scanningTimeout || !this.streamActive) return;
+
+                        const video = document.getElementById('video');
+                        const canvas = document.getElementById('canvas');
+                        canvas.width = video.videoWidth || 640;
+                        canvas.height = video.videoHeight || 480;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                        faceapi.detectSingleFace(canvas).then(result => {
+                            if (this.matched || this.scanningTimeout || !this.streamActive) return;
+
+                            if (!result) {
+                                this.noFaceDetected = true;
+                                requestAnimationFrame(detect);
+                                return;
+                            }
+
+                            this.noFaceDetected = false;
+
+                            // Face found — now extract descriptor and verify server-side
+                            this.verifyFace(canvas);
+                        }).catch(() => {
+                            if (!this.matched && !this.scanningTimeout && this.streamActive) {
+                                requestAnimationFrame(detect);
+                            }
+                        });
+                    };
+                    requestAnimationFrame(detect);
                 },
 
-                async scanLoop() {
-                    if (this.matched || this.scanningTimeout || this.scanningInProgress) return;
-                    if (!this.streamActive) return;
-
-                    this.scanningInProgress = true;
-
-                    const video = document.getElementById('video');
-                    const canvas = document.getElementById('canvas');
-                    canvas.width = video.videoWidth || 640;
-                    canvas.height = video.videoHeight || 480;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-                    const timeout = new Promise((_, reject) =>
-                        setTimeout(() => reject(new Error('Detection timed out')), 30000)
-                    );
-
+                async verifyFace(canvas) {
                     try {
-                        const result = await Promise.race([
-                            faceapi.detectSingleFace(canvas)
-                                .withFaceLandmarks()
-                                .withFaceDescriptor(),
-                            timeout
-                        ]);
-
+                        const result = await faceapi.detectSingleFace(canvas)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
                         if (!result) {
-                            this.noFaceDetected = true;
-                            this.scanningInProgress = false;
-                            setTimeout(() => this.scanLoop(), 800);
+                            this.consecutiveFails++;
+                            if (this.consecutiveFails >= 5) {
+                                this.scanningTimeout = true;
+                                this.scanning = false;
+                                return;
+                            }
+                            requestAnimationFrame(() => this.startFastScan());
                             return;
                         }
-
-                        this.noFaceDetected = false;
 
                         const descriptor = Array.from(result.descriptor);
                         const response = await fetch('{{ route('login.face.verify') }}', {
@@ -302,7 +315,6 @@
                             this.streamActive = false;
                             this.stopStream();
                             setTimeout(() => { window.location.href = data.redirect; }, 1000);
-                            this.scanningInProgress = false;
                             return;
                         }
 
@@ -310,21 +322,18 @@
                         if (this.consecutiveFails >= 5) {
                             this.scanningTimeout = true;
                             this.scanning = false;
-                            this.scanningInProgress = false;
                             return;
                         }
+                        requestAnimationFrame(() => this.startFastScan());
                     } catch (e) {
                         this.consecutiveFails++;
                         if (this.consecutiveFails >= 5) {
                             this.scanningTimeout = true;
                             this.scanning = false;
-                            this.scanningInProgress = false;
                             return;
                         }
+                        requestAnimationFrame(() => this.startFastScan());
                     }
-
-                    this.scanningInProgress = false;
-                    setTimeout(() => this.scanLoop(), 1200);
                 },
 
                 stopStream() {

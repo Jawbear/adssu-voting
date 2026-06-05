@@ -210,12 +210,12 @@
 
                         this.modelsLoaded = true;
 
-                        // Warmup WebGL in background (don't block model display)
+                        // Warmup: compile ALL WebGL shaders (detect + landmarks + descriptor)
                         setTimeout(() => {
                             try {
                                 const w = document.createElement('canvas');
                                 w.width = 64; w.height = 64;
-                                faceapi.detectSingleFace(w);
+                                faceapi.detectSingleFace(w).withFaceLandmarks().withFaceDescriptor();
                             } catch (_) {}
                         }, 100);
                     } catch (e) {
@@ -236,7 +236,6 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
-                        // Start background detection loop — no freeze on capture
                         this.startBackgroundDetection();
                     } catch (e) {
                         this.loadingCamera = false;
@@ -250,14 +249,9 @@
                     }
                 },
 
-                async startBackgroundDetection() {
-                    while (this.streamActive && !this.captured) {
-                        if (this.detecting) {
-                            await new Promise(r => setTimeout(r, 100));
-                            continue;
-                        }
-                        this.detecting = true;
-
+                startBackgroundDetection() {
+                    const detect = () => {
+                        if (!this.streamActive || this.captured) return;
                         const video = document.getElementById('video');
                         const canvas = document.getElementById('canvas');
                         canvas.width = video.videoWidth || 640;
@@ -265,23 +259,25 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        try {
-                            const result = await faceapi.detectSingleFace(canvas)
-                                .withFaceLandmarks()
-                                .withFaceDescriptor();
+                        // Only detect face (fast) — no landmarks/descriptor until capture
+                        faceapi.detectSingleFace(canvas).then(result => {
                             if (result && this.streamActive && !this.captured) {
-                                this.faceDescriptor = Array.from(result.descriptor);
                                 this.faceDetected = true;
                             }
-                        } catch (_) {}
-
-                        this.detecting = false;
-                        await new Promise(r => setTimeout(r, 300));
-                    }
+                            if (this.streamActive && !this.captured) {
+                                requestAnimationFrame(detect);
+                            }
+                        }).catch(() => {
+                            if (this.streamActive && !this.captured) {
+                                setTimeout(detect, 100);
+                            }
+                        });
+                    };
+                    requestAnimationFrame(detect);
                 },
 
-                capturePhoto() {
-                    if (!this.faceDetected || !this.faceDescriptor) {
+                async capturePhoto() {
+                    if (!this.faceDetected) {
                         this.showError('No face detected. Please ensure your face is visible and try again.');
                         return;
                     }
@@ -296,10 +292,23 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
-                    this.captured = true;
+                    // Run full pipeline once to get descriptor
+                    try {
+                        const result = await faceapi.detectSingleFace(canvas)
+                            .withFaceLandmarks()
+                            .withFaceDescriptor();
+                        if (result) {
+                            this.faceDescriptor = Array.from(result.descriptor);
+                            this.imageData = canvas.toDataURL('image/jpeg', 0.85);
+                            this.captured = true;
+                            this.stopStream();
+                        } else {
+                            this.showError('No face detected. Please try again.');
+                        }
+                    } catch (e) {
+                        this.showError('Face detection error: ' + e.message);
+                    }
                     this.processing = false;
-                    this.stopStream();
                 },
 
                 stopStream() {

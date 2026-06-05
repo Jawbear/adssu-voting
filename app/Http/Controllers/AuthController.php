@@ -452,9 +452,20 @@ class AuthController extends Controller
         $user = User::where('google_id', $googleUser->getId())->first();
 
         if ($user) {
-            // Returning user — update avatar and log in
+            $user->update(['avatar' => $googleUser->getAvatar()]);
+
+            // If user has face registered → verify face first
+            if ($user->face_embedding) {
+                session([
+                    'login_user_id' => $user->id,
+                    'login_step' => 'face',
+                    'login_email' => $email,
+                ]);
+                return redirect()->route('login.face');
+            }
+
             $token = \Illuminate\Support\Str::random(60);
-            $user->update(['avatar' => $googleUser->getAvatar(), 'session_token' => $token]);
+            $user->update(['session_token' => $token]);
             Auth::login($user);
             session(['session_token' => $token]);
             return redirect()->route('dashboard');
@@ -464,13 +475,23 @@ class AuthController extends Controller
         $user = User::where('email', $email)->first();
 
         if ($user) {
-            // Link Google account to existing user and log in
-            $token = \Illuminate\Support\Str::random(60);
             $user->update([
                 'google_id' => $googleUser->getId(),
                 'avatar' => $googleUser->getAvatar(),
-                'session_token' => $token,
             ]);
+
+            // If user has face registered → verify face first
+            if ($user->face_embedding) {
+                session([
+                    'login_user_id' => $user->id,
+                    'login_step' => 'face',
+                    'login_email' => $email,
+                ]);
+                return redirect()->route('login.face');
+            }
+
+            $token = \Illuminate\Support\Str::random(60);
+            $user->update(['session_token' => $token]);
             Auth::login($user);
             session(['session_token' => $token]);
             return redirect()->route('dashboard');

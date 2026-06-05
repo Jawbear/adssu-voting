@@ -35,8 +35,4 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URL'),
     ],
 
-    'huggingface' => [
-        'api_key' => env('HF_API_KEY'),
-    ],
-
 ];

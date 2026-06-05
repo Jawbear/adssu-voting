@@ -22,6 +22,38 @@ class FaceRecognitionService
         return $similarity >= $threshold;
     }
 
+    public function generateEmbedding(string $imageBase64, int $size = 32): array
+    {
+        if (!extension_loaded('gd') || $size < 8 || $size > 64) {
+            return [];
+        }
+
+        $decoded = base64_decode(substr($imageBase64, strpos($imageBase64, ',') + 1));
+        if ($decoded === false) return [];
+
+        $src = @imagecreatefromstring($decoded);
+        if (!$src) return [];
+
+        $thumb = imagecreatetruecolor($size, $size);
+        imagecopyresampled($thumb, $src, 0, 0, 0, 0, $size, $size, imagesx($src), imagesy($src));
+
+        $embedding = [];
+        for ($y = 0; $y < $size; $y++) {
+            for ($x = 0; $x < $size; $x++) {
+                $rgb = imagecolorat($thumb, $x, $y);
+                $r = ($rgb >> 16) & 0xFF;
+                $g = ($rgb >> 8) & 0xFF;
+                $b = $rgb & 0xFF;
+                $embedding[] = $r * 0.299 + $g * 0.587 + $b * 0.114;
+            }
+        }
+
+        imagedestroy($src);
+        imagedestroy($thumb);
+
+        return $embedding;
+    }
+
     protected function cosineSimilarity(array $a, array $b): float
     {
         $dot = 0;

@@ -63,13 +63,37 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $request->validate([
+        $rules = [
+            'full_name' => 'required|max:100',
+            'email' => 'required|email|max:100|unique:users,email,' . $user->id,
+            'username' => 'required|max:50|unique:users,username,' . $user->id,
+            'student_id' => 'nullable|max:50|regex:/^M-/i|unique:users,student_id,' . $user->id,
             'program_id' => 'nullable|exists:programs,id',
-        ]);
+            'role' => 'required|in:super_admin,admin,voter',
+            'status' => 'required|in:active,inactive',
+        ];
 
-        $user->update([
+        if ($request->filled('password')) {
+            $rules['password'] = 'min:8';
+        }
+
+        $request->validate($rules);
+
+        $data = [
+            'full_name' => $request->full_name,
+            'email' => $request->email,
+            'username' => $request->username,
+            'student_id' => $request->student_id,
             'program_id' => $request->program_id,
-        ]);
+            'role' => $request->role,
+            'status' => $request->status,
+        ];
+
+        if ($request->filled('password')) {
+            $data['password'] = Hash::make($request->password);
+        }
+
+        $user->update($data);
 
         AuditLog::log('user.updated', 'Updated user: ' . $user->full_name, $user);
 

@@ -15,11 +15,20 @@
     <style>
         * { font-family: 'Inter', system-ui, sans-serif; }
         @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-ring { 0% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.03); opacity: 0.3; } 100% { transform: scale(1); opacity: 0.6; } }
+        @keyframes scan-line { 0% { top: 0; } 50% { top: 100%; } 100% { top: 0; } }
         @keyframes check-in { 0% { transform: scale(0) rotate(-45deg); opacity: 0; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes matched-pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70% { box-shadow: 0 0 0 30px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
         .fade-up { animation: fadeUp 0.6s ease-out both; }
-        #video, #preview { transform: scaleX(-1); }
+        #video { transform: scaleX(-1); }
         #canvas { display: none; }
+        .scan-ring { animation: pulse-ring 1.5s ease-in-out infinite; }
+        .scan-line { animation: scan-line 2s ease-in-out infinite; }
         .checkmark { animation: check-in 0.4s ease-out forwards; }
+        .fade-in { animation: fadeIn 0.3s ease-out both; }
+        .matched-glow { animation: matched-pulse 0.8s ease-out; }
+        .scan-attempt { transition: all 0.2s ease; }
     </style>
 </head>
 <body class="min-h-screen flex items-center justify-center p-3 relative overflow-hidden antialiased">
@@ -55,22 +64,6 @@
                     </div>
                 </div>
 
-                <div class="bg-amber-50 border border-amber-200 rounded-xl px-3 sm:px-4 py-2.5 sm:py-3 mb-4 sm:mb-5">
-                    <div class="flex items-start gap-2 sm:gap-3">
-                        <div class="w-5 h-5 sm:w-6 sm:h-6 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-amber-800 text-[10px] sm:text-xs font-bold mb-1">Take your photo:</p>
-                            <ol class="text-amber-700 text-[10px] sm:text-xs space-y-0.5 sm:space-y-1 list-decimal list-inside">
-                                <li class="truncate sm:truncate-none">Face the camera directly</li>
-                                <li class="truncate sm:truncate-none">Ensure good lighting (avoid backlight)</li>
-                                <li>Tap <strong>"Capture Photo"</strong> to verify</li>
-                            </ol>
-                        </div>
-                    </div>
-                </div>
-
                 <div id="error-msg" class="bg-red-50 text-red-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-red-100 hidden">
                     <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-xs">!</div>
                     <span id="error-text"></span>
@@ -80,13 +73,9 @@
 
                     <video id="video" autoplay playsinline muted
                         class="w-full h-full object-cover"
-                        :class="{ 'hidden': !streamActive || captured }"></video>
+                        :class="{ 'opacity-30': !streamActive || scanningTimeout }"></video>
 
-                    <img id="preview" x-show="captured" x-cloak
-                        class="w-full h-full object-cover"
-                        :src="imageData">
-
-                    <div x-show="!streamActive && !loadingCamera" class="text-center p-8">
+                    <div x-show="!streamActive && !loadingCamera && !matched" class="text-center p-8">
                         <div class="w-24 h-24 mx-auto mb-4 bg-gray-800/60 rounded-full flex items-center justify-center border-2 border-dashed border-gray-600">
                             <svg class="w-10 h-10 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/></svg>
                         </div>
@@ -99,42 +88,56 @@
                         <p class="text-gray-400 text-sm font-medium">Accessing camera...</p>
                     </div>
 
-                    <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg z-10">
-                        <svg class="w-5 h-5 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                    <div x-show="scanning && !scanningTimeout" x-cloak
+                        class="absolute inset-0 border-[3px] sm:border-4 border-brand-400/60 rounded-xl sm:rounded-2xl scan-ring pointer-events-none z-10">
+                        <div class="absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-brand-400 to-transparent scan-line"></div>
+                    </div>
+
+                    <div x-show="scanning && !scanningTimeout" x-cloak
+                        class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-brand-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center gap-2 sm:gap-2.5 border border-brand-400/30">
+                            <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-brand-400 rounded-full animate-pulse"></span>
+                            <span class="text-brand-200 text-[10px] sm:text-xs font-semibold scan-attempt">Scanning... Attempt <span class="text-white font-bold" x-text="scanAttempt + '/' + maxAttempts"></span></span>
+                        </div>
+                    </div>
+
+                    <div x-show="matched" x-cloak
+                        class="absolute inset-0 bg-brand-600/30 flex items-center justify-center z-20 matched-glow rounded-xl sm:rounded-2xl">
+                        <div class="text-center fade-in">
+                            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-3 bg-brand-500 rounded-full flex items-center justify-center shadow-lg shadow-brand-500/40">
+                                <svg class="w-8 h-8 sm:w-10 sm:h-10 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <p class="text-white font-bold text-sm sm:text-base">Face Matched!</p>
+                            <p class="text-white/70 text-[10px] sm:text-xs mt-1">Redirecting to dashboard...</p>
+                        </div>
+                    </div>
+
+                    <div x-show="scanningTimeout" x-cloak
+                        class="absolute inset-0 bg-gray-900/80 flex items-center justify-center z-20 rounded-xl sm:rounded-2xl">
+                        <div class="text-center p-6 fade-in">
+                            <div class="w-16 h-16 mx-auto mb-3 bg-red-500/20 rounded-full flex items-center justify-center border-2 border-red-400/40">
+                                <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/></svg>
+                            </div>
+                            <p class="text-white font-bold text-sm sm:text-base mb-1">Verification Failed</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto">Could not match your face after several attempts. Try again with better lighting.</p>
+                        </div>
                     </div>
                 </div>
 
                 <canvas id="canvas"></canvas>
 
                 <div class="space-y-2.5 sm:space-y-3">
-                    <button x-show="!streamActive && !loadingCamera" @click="startCamera()"
+                    <button x-show="!streamActive && !loadingCamera && !matched" @click="startCamera()"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured" @click="capturePhoto()" :disabled="processing"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-                        Capture Photo
+                    <button x-show="scanningTimeout" @click="retry()"
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
+                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Try Again
                     </button>
-
-                    <div x-show="streamActive && captured" x-cloak class="flex gap-2 sm:gap-3">
-                        <button @click="retake()"
-                            class="flex-1 bg-white border-2 border-gray-200 text-gray-700 rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:bg-gray-50 hover:border-gray-300 hover:shadow-md transition-all hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1.5 sm:gap-2">
-                            <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                            Retake
-                        </button>
-                        <button @click="submitVerify()" :disabled="submitting"
-                            class="flex-1 bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-1.5 sm:gap-2">
-                            <svg x-show="!submitting" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            <span x-show="!submitting">Verify & Login</span>
-                            <span x-show="submitting" x-cloak class="flex items-center gap-1.5 sm:gap-2">
-                                <span class="w-3 h-3 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                                Verifying...
-                            </span>
-                        </button>
-                    </div>
                 </div>
 
                 <div class="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-100 text-center">
@@ -157,15 +160,18 @@
                 stream: null,
                 streamActive: false,
                 loadingCamera: false,
-                captured: false,
-                processing: false,
-                submitting: false,
-                imageData: null,
-                faceEmbedding: null,
+                scanning: false,
+                scanningTimeout: false,
+                matched: false,
+                scanAttempt: 0,
+                maxAttempts: 15,
+                scanTimer: null,
 
                 async startCamera() {
                     this.loadingCamera = true;
                     this.hideError();
+                    this.scanningTimeout = false;
+                    this.matched = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -176,6 +182,7 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
+                        this.startScanning();
                     } catch (e) {
                         this.loadingCamera = false;
                         if (e.name === 'NotAllowedError' || e.name === 'PermissionDeniedError') {
@@ -188,7 +195,19 @@
                     }
                 },
 
-                capturePhoto() {
+                startScanning() {
+                    this.scanning = true;
+                    this.scanAttempt = 0;
+                    this.scanTimer = setInterval(() => {
+                        if (!this.streamActive) return;
+                        this.scanFrame();
+                    }, 1200);
+                },
+
+                scanFrame() {
+                    if (this.matched) return;
+
+                    this.scanAttempt++;
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
                     canvas.width = video.videoWidth || 640;
@@ -196,27 +215,57 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
-                    this.captured = true;
-                    this.stopStream();
-
-                    this.generateEmbedding();
-                },
-
-                generateEmbedding() {
-                    this.processing = true;
                     const thumb = document.createElement('canvas');
                     thumb.width = 16;
                     thumb.height = 16;
                     const thumbCtx = thumb.getContext('2d');
-                    thumbCtx.drawImage(document.getElementById('canvas'), 0, 0, 16, 16);
+                    thumbCtx.drawImage(canvas, 0, 0, 16, 16);
                     const data = thumbCtx.getImageData(0, 0, 16, 16).data;
                     const embedding = [];
                     for (let i = 0; i < data.length; i += 4) {
                         embedding.push(data[i] * 0.299 + data[i + 1] * 0.587 + data[i + 2] * 0.114);
                     }
-                    this.faceEmbedding = embedding;
-                    this.processing = false;
+
+                    this.sendVerification(embedding);
+                },
+
+                async sendVerification(embedding) {
+                    try {
+                        const response = await fetch('{{ route('login.face.verify') }}', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
+                            body: JSON.stringify({ embedding: JSON.stringify(embedding) })
+                        });
+
+                        const data = await response.json();
+                        if (data.success) {
+                            this.matched = true;
+                            this.stopScanning();
+                            this.streamActive = false;
+                            this.stopStream();
+                            setTimeout(() => {
+                                window.location.href = data.redirect;
+                            }, 1000);
+                        } else if (this.scanAttempt >= this.maxAttempts) {
+                            this.stopScanning();
+                            this.scanningTimeout = true;
+                            this.scanning = false;
+                        }
+                    } catch (e) {
+                        if (this.scanAttempt >= this.maxAttempts) {
+                            this.stopScanning();
+                            this.scanningTimeout = true;
+                            this.scanning = false;
+                        }
+                    }
+                },
+
+                stopScanning() {
+                    if (this.scanTimer) {
+                        clearInterval(this.scanTimer);
+                        this.scanTimer = null;
+                    }
+                    this.scanning = false;
                 },
 
                 stopStream() {
@@ -226,44 +275,15 @@
                     }
                 },
 
-                retake() {
-                    this.captured = false;
-                    this.imageData = null;
-                    this.faceEmbedding = null;
+                retry() {
+                    this.stopScanning();
+                    this.stopStream();
+                    this.scanningTimeout = false;
+                    this.streamActive = false;
+                    this.matched = false;
+                    this.scanAttempt = 0;
                     this.hideError();
                     this.startCamera();
-                },
-
-                async submitVerify() {
-                    if (!this.faceEmbedding || this.submitting) {
-                        this.showError('No photo captured. Please take a photo first.');
-                        return;
-                    }
-
-                    this.submitting = true;
-                    this.hideError();
-
-                    try {
-                        const response = await fetch('{{ route('login.face.verify') }}', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ embedding: JSON.stringify(this.faceEmbedding) })
-                        });
-
-                        const data = await response.json();
-                        if (data.success) {
-                            window.location.href = data.redirect;
-                        } else {
-                            this.showError(data.message || 'Face verification failed. Please try again.');
-                            this.captured = false;
-                            this.imageData = null;
-                            this.faceEmbedding = null;
-                            this.submitting = false;
-                        }
-                    } catch (e) {
-                        this.showError('Network error. Please check your connection and try again.');
-                        this.submitting = false;
-                    }
                 },
 
                 showError(msg) {

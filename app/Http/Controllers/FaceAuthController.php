@@ -121,14 +121,23 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
         }
 
-        $currentEmbedding = $this->hfService->getEmbedding($request->image);
-        if (!$currentEmbedding) {
-            return response()->json(['success' => false, 'message' => 'Face recognition service unavailable. Please try again.']);
+        $stored = json_decode($user->face_embedding, true);
+        if (!is_array($stored) || empty($stored)) {
+            return response()->json(['success' => false, 'message' => 'Corrupted face data.'], 422);
         }
 
-        $isMatch = $this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding);
+        $isLegacy = count($stored) <= 256;
 
-        if (!$isMatch) {
+        if ($isLegacy) {
+            $currentEmbedding = $this->generatePixelEmbedding($request->image);
+        } else {
+            $currentEmbedding = $this->hfService->getEmbedding($request->image);
+            if (!$currentEmbedding) {
+                return response()->json(['success' => false, 'message' => 'Face recognition service unavailable. Please try again.']);
+            }
+        }
+
+        if (!$this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding)) {
             return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
         }
 
@@ -142,5 +151,31 @@ class FaceAuthController extends Controller
         session(['session_token' => $token]);
 
         return response()->json(['success' => true, 'redirect' => route('dashboard')]);
+    }
+
+    protected function generatePixelEmbedding(string $imageBase64): array
+    {
+        $imageData = base64_decode(substr($imageBase64, strpos($imageBase64, ',') + 1));
+        $src = imagecreatefromstring($imageData);
+        if (!$src) return [];
+
+        $thumb = imagecreatetruecolor(16, 16);
+        imagecopyresampled($thumb, $src, 0, 0, 0, 0, 16, 16, imagesx($src), imagesy($src));
+
+        $embedding = [];
+        for ($y = 0; $y < 16; $y++) {
+            for ($x = 0; $x < 16; $x++) {
+                $rgb = imagecolorat($thumb, $x, $y);
+                $r = ($rgb >> 16) & 0xFF;
+                $g = ($rgb >> 8) & 0xFF;
+                $b = $rgb & 0xFF;
+                $embedding[] = $r * 0.299 + $g * 0.587 + $b * 0.114;
+            }
+        }
+
+        imagedestroy($src);
+        imagedestroy($thumb);
+
+        return $embedding;
     }
 }

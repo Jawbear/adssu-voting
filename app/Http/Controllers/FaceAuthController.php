@@ -96,7 +96,7 @@ class FaceAuthController extends Controller
             return redirect()->route('login')->withErrors(['login' => 'No face registered. Please contact support.']);
         }
 
-        return view('auth.face-verify');
+        return view('auth.face-verify', ['storedEmbedding' => $user->face_embedding]);
     }
 
     public function verify(Request $request)

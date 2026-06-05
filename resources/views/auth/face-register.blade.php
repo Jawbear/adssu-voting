@@ -288,38 +288,52 @@
                     requestAnimationFrame(detect);
                 },
 
-                async extractDescriptor(sourceCanvas) {
+                async extractDescriptor() {
                     this.descriptorLoading = true;
                     try {
-                        // Motion check: compare 2 frames to prevent printed photo attacks
                         const video = document.getElementById('video');
-                        const testCanvas = document.createElement('canvas');
-                        testCanvas.width = 80; testCanvas.height = 60;
-                        const tCtx = testCanvas.getContext('2d');
-                        tCtx.drawImage(video, 0, 0, 80, 60);
-                        const frame1 = tCtx.getImageData(0, 0, 80, 60).data;
+
+                        // Motion check: 2 frames, reject static images
+                        const tc = document.createElement('canvas');
+                        tc.width = 80; tc.height = 60;
+                        const tcx = tc.getContext('2d');
+                        tcx.drawImage(video, 0, 0, 80, 60);
+                        const f1 = tcx.getImageData(0, 0, 80, 60).data;
                         await new Promise(r => setTimeout(r, 150));
-                        tCtx.drawImage(video, 0, 0, 80, 60);
-                        const frame2 = tCtx.getImageData(0, 0, 80, 60).data;
+                        tcx.drawImage(video, 0, 0, 80, 60);
+                        const f2 = tcx.getImageData(0, 0, 80, 60).data;
                         let diff = 0;
-                        for (let i = 0; i < frame1.length; i += 4) {
-                            diff += Math.abs(frame1[i] - frame2[i]);
-                        }
+                        for (let i = 0; i < f1.length; i += 4) diff += Math.abs(f1[i] - f2[i]);
                         if (diff < 5000) {
                             this.showError('Move your face slightly — detected a static image.');
                             this.descriptorLoading = false;
                             return;
                         }
 
-                        // Use 320x240 for better descriptor quality
-                        const small = document.createElement('canvas');
-                        small.width = 320; small.height = 240;
-                        small.getContext('2d').drawImage(sourceCanvas, 0, 0, 320, 240);
-                        const result = await faceapi.detectSingleFace(small, new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.3 }))
-                            .withFaceLandmarks()
-                            .withFaceDescriptor();
-                        if (result && this.streamActive && !this.captured) {
-                            this.faceDescriptor = Array.from(result.descriptor);
+                        // Multi-frame: extract descriptor from 3 frames and average for accuracy
+                        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 640, scoreThreshold: 0.5 });
+                        const descriptors = [];
+                        for (let attempt = 0; attempt < 3; attempt++) {
+                            const c = document.createElement('canvas');
+                            c.width = 640; c.height = 480;
+                            c.getContext('2d').drawImage(video, 0, 0, 640, 480);
+                            const r = await faceapi.detectSingleFace(c, opts)
+                                .withFaceLandmarks()
+                                .withFaceDescriptor();
+                            if (r && r.descriptor) {
+                                descriptors.push(Array.from(r.descriptor));
+                            }
+                            if (attempt < 2) await new Promise(r => setTimeout(r, 100));
+                        }
+
+                        if (descriptors.length >= 2 && this.streamActive && !this.captured) {
+                            // Average the descriptors element-wise
+                            const avg = new Array(128).fill(0);
+                            for (const d of descriptors) {
+                                for (let i = 0; i < 128; i++) avg[i] += d[i];
+                            }
+                            for (let i = 0; i < 128; i++) avg[i] /= descriptors.length;
+                            this.faceDescriptor = avg;
                             this.descriptorReady = true;
                         } else {
                             this.showError('Face not detected clearly. Please adjust lighting.');

@@ -94,14 +94,9 @@
 
                     <div x-show="!streamActive && !loadingCamera && !modelsLoaded" class="text-center p-8">
                         <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                        <p class="text-gray-400 text-sm font-medium" x-text="
-                            loadProgress === 1 ? 'Loading face detection...' :
-                            loadProgress === 2 ? 'Loading face landmarks...' :
-                            loadProgress === 3 ? 'Loading face recognition (6 MB)...' :
-                            'Initializing...'
-                        "></p>
+                        <p class="text-gray-400 text-sm font-medium">Loading face detection...</p>
                         <div class="mt-3 mx-auto max-w-[180px] bg-gray-700 rounded-full h-1.5 overflow-hidden">
-                            <div class="h-full bg-brand-400 rounded-full transition-all duration-500" :style="'width: ' + ((loadProgress / 4) * 100) + '%'"></div>
+                            <div class="h-full bg-brand-400 rounded-full transition-all duration-500" :style="'width: ' + (loadProgress === 1 ? '25%' : '100%')"></div>
                         </div>
                     </div>
 
@@ -132,16 +127,16 @@
                         Allow Camera & Start
                     </button>
 
-                    <button x-show="streamActive && !captured && descriptorReady" @click="capturePhoto()" :disabled="processing"
+                    <button x-show="streamActive && !captured && captureReady" @click="capturePhoto()" :disabled="processing"
                         class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:shadow-none flex items-center justify-center gap-2 sm:gap-2.5">
                         <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Capture Photo
                     </button>
 
-                    <button x-show="streamActive && !captured && faceDetected && !descriptorReady" disabled
+                    <button x-show="streamActive && !captured && faceDetected && !captureReady" disabled
                         class="w-full bg-amber-500 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm cursor-not-allowed flex items-center justify-center gap-2 sm:gap-2.5">
                         <span class="w-4 h-4 sm:w-5 sm:h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
-                        Preparing...
+                        Verifying live presence...
                     </button>
 
                     <button x-show="streamActive && !captured && !faceDetected" disabled
@@ -192,10 +187,8 @@
                 submitting: false,
                 detecting: false,
                 faceDetected: false,
-                descriptorReady: false,
-                descriptorLoading: false,
+                captureReady: false,
                 imageData: null,
-                faceDescriptor: null,
 
                 init() {
                     // Start loading models immediately — don't await so Alpine.js renders first
@@ -205,25 +198,17 @@
                 async _loadModels() {
                     try {
                         this.loadProgress = 1;
-                        // Load all 3 models in parallel from CDN (much faster than Railway static serving)
                         const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
-                        await Promise.all([
-                            faceapi.nets.tinyFaceDetector.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 2) this.loadProgress = 2; }),
-                            faceapi.nets.faceLandmark68Net.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 3) this.loadProgress = 3; }),
-                            faceapi.nets.faceRecognitionNet.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 4) this.loadProgress = 4; }),
-                        ]);
-
+                        await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
+                        this.loadProgress = 4;
                         this.modelsLoaded = true;
 
-                        // Warmup: compile ALL WebGL shaders (detect + landmarks + descriptor)
+                        // Warmup: compile WebGL shader
                         setTimeout(() => {
                             try {
                                 const w = document.createElement('canvas');
                                 w.width = 64; w.height = 64;
-                                faceapi.detectSingleFace(w).withFaceLandmarks().withFaceDescriptor();
+                                faceapi.detectSingleFace(w);
                             } catch (_) {}
                         }, 100);
                     } catch (e) {
@@ -271,9 +256,8 @@
                         faceapi.detectSingleFace(canvas, options).then(result => {
                             if (result && this.streamActive && !this.captured) {
                                 this.faceDetected = true;
-                                // Once face found, extract descriptor in background (one time)
-                                if (!this.descriptorReady && !this.descriptorLoading) {
-                                    this.extractDescriptor(canvas);
+                                if (!this.captureReady) {
+                                    this.checkMotion();
                                 }
                             }
                             if (this.streamActive && !this.captured) {
@@ -288,12 +272,9 @@
                     requestAnimationFrame(detect);
                 },
 
-                async extractDescriptor() {
-                    this.descriptorLoading = true;
+                async checkMotion() {
                     try {
                         const video = document.getElementById('video');
-
-                        // Motion check: 2 frames, reject static images
                         const tc = document.createElement('canvas');
                         tc.width = 80; tc.height = 60;
                         const tcx = tc.getContext('2d');
@@ -304,51 +285,16 @@
                         const f2 = tcx.getImageData(0, 0, 80, 60).data;
                         let diff = 0;
                         for (let i = 0; i < f1.length; i += 4) diff += Math.abs(f1[i] - f2[i]);
-                        if (diff < 5000) {
-                            this.showError('Move your face slightly — detected a static image.');
-                            this.descriptorLoading = false;
-                            return;
-                        }
-
-                        // Multi-frame: extract descriptor from 3 frames and average for accuracy
-                        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 640, scoreThreshold: 0.5 });
-                        const descriptors = [];
-                        for (let attempt = 0; attempt < 3; attempt++) {
-                            const c = document.createElement('canvas');
-                            c.width = 640; c.height = 480;
-                            c.getContext('2d').drawImage(video, 0, 0, 640, 480);
-                            const r = await faceapi.detectSingleFace(c, opts)
-                                .withFaceLandmarks()
-                                .withFaceDescriptor();
-                            if (r && r.descriptor) {
-                                descriptors.push(Array.from(r.descriptor));
-                            }
-                            if (attempt < 2) await new Promise(r => setTimeout(r, 100));
-                        }
-
-                        if (descriptors.length >= 2 && this.streamActive && !this.captured) {
-                            // Average the descriptors element-wise
-                            const avg = new Array(128).fill(0);
-                            for (const d of descriptors) {
-                                for (let i = 0; i < 128; i++) avg[i] += d[i];
-                            }
-                            for (let i = 0; i < 128; i++) avg[i] /= descriptors.length;
-                            this.faceDescriptor = avg;
-                            this.descriptorReady = true;
-                        } else {
-                            this.showError('Face not detected clearly. Please adjust lighting.');
+                        if (diff >= 5000 && this.streamActive && !this.captured) {
+                            this.captureReady = true;
+                            this.hideError();
                         }
                     } catch (_) {}
-                    this.descriptorLoading = false;
                 },
 
                 capturePhoto() {
-                    if (!this.descriptorReady) {
-                        if (this.descriptorLoading) {
-                            this.showError('Still preparing face data, please wait a moment...');
-                        } else {
-                            this.showError('No face detected. Please ensure your face is visible and try again.');
-                        }
+                    if (!this.captureReady) {
+                        this.showError('No face detected. Please ensure your face is visible and try again.');
                         return;
                     }
 
@@ -379,17 +325,15 @@
                     this.stopStream();
                     this.captured = false;
                     this.imageData = null;
-                    this.faceDescriptor = null;
                     this.faceDetected = false;
-                    this.descriptorReady = false;
-                    this.descriptorLoading = false;
+                    this.captureReady = false;
                     this.streamActive = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 200);
                 },
 
                 async submitFace() {
-                    if (!this.faceDescriptor || this.submitting) {
+                    if (!this.imageData || this.submitting) {
                         this.showError('No face captured. Please take a photo first.');
                         return;
                     }
@@ -401,7 +345,7 @@
                         const response = await fetch('{{ route('register.face.store') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ embedding: this.faceDescriptor })
+                            body: JSON.stringify({ image: this.imageData })
                         });
 
                         const data = await response.json();

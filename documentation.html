@@ -1,0 +1,1516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ADSSU Online Voting System - Documentation</title>
+<style>
+    @page {
+        size: A4;
+        margin: 1in 1in 1in 1.2in;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Bookman Old Style', 'Georgia', serif;
+        font-size: 12pt;
+        line-height: 1.6;
+        color: #000;
+        counter-reset: page-num chapter-counter;
+    }
+
+    /* ===== COVER PAGE ===== */
+    .cover-page {
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        text-align: center;
+        padding: 2cm 1.5cm;
+    }
+    .cover-page .univ-name {
+        font-size: 18pt;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 1.5cm;
+    }
+    .cover-page .project-title {
+        font-size: 22pt;
+        font-weight: bold;
+        margin: 1cm 0;
+        text-transform: uppercase;
+        line-height: 1.3;
+    }
+    .cover-page .subj-info {
+        font-size: 12pt;
+        margin: 0.5cm 0;
+        line-height: 2;
+    }
+    .cover-page .instructor {
+        margin-top: 1cm;
+        font-size: 12pt;
+        line-height: 2;
+    }
+    .cover-page .student {
+        margin-top: 1.5cm;
+        font-size: 12pt;
+        line-height: 2;
+    }
+    .cover-page .separator {
+        width: 60%;
+        height: 2px;
+        background: #000;
+        margin: 0.5cm auto;
+    }
+    .cover-page .date {
+        margin-top: 1cm;
+        font-size: 12pt;
+    }
+
+    /* ===== TOC ===== */
+    .toc-page {
+        page-break-after: always;
+    }
+    .toc-page h2 {
+        font-size: 14pt;
+        font-weight: bold;
+        text-align: center;
+        margin-bottom: 1cm;
+        text-transform: uppercase;
+    }
+    .toc-page .toc-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 4pt 0;
+        font-size: 12pt;
+        line-height: 1.8;
+    }
+    .toc-page .toc-item.chapter {
+        font-weight: bold;
+        margin-top: 6pt;
+    }
+    .toc-page .toc-item.sub {
+        padding-left: 24pt;
+        font-weight: normal;
+    }
+    .toc-page .toc-item.sub2 {
+        padding-left: 48pt;
+        font-weight: normal;
+        font-size: 11pt;
+    }
+    .toc-dots {
+        flex: 1;
+        border-bottom: 1px dotted #000;
+        margin: 0 8pt;
+        height: 1em;
+    }
+
+    /* ===== CHAPTER PAGES ===== */
+    .chapter-title {
+        page-break-before: always;
+        page-break-after: always;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 80vh;
+        text-align: center;
+    }
+    .chapter-title h1 {
+        font-size: 18pt;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+    .chapter-title .chap-num {
+        font-size: 14pt;
+        margin-bottom: 0.5cm;
+        font-weight: bold;
+    }
+    .chapter-title .chap-label {
+        font-size: 12pt;
+        margin-top: 0.5cm;
+    }
+    .chap-title-page {
+        page-break-before: always;
+    }
+
+    /* ===== CONTENT ===== */
+    .content {
+        padding-top: 0.5cm;
+    }
+    .page-break { page-break-before: always; }
+
+    h1 { font-size: 14pt; font-weight: bold; margin: 0.5cm 0 0.3cm 0; }
+    h2 { font-size: 13pt; font-weight: bold; margin: 0.4cm 0 0.2cm 0; }
+    h3 { font-size: 12pt; font-weight: bold; margin: 0.3cm 0 0.2cm 0; }
+    h4 { font-size: 12pt; font-weight: bold; font-style: italic; margin: 0.25cm 0 0.15cm 0; }
+
+    p { margin-bottom: 0.2cm; text-align: justify; }
+    ul, ol { margin: 0.15cm 0 0.15cm 0.5cm; }
+    li { margin-bottom: 0.1cm; }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.3cm 0;
+        font-size: 10pt;
+    }
+    table th, table td {
+        border: 1px solid #000;
+        padding: 4pt 6pt;
+        text-align: left;
+        vertical-align: top;
+    }
+    table th {
+        font-weight: bold;
+        background: #f0f0f0;
+    }
+
+    pre, code {
+        font-family: 'Courier New', monospace;
+        font-size: 9pt;
+    }
+    pre {
+        background: #f5f5f5;
+        border: 1px solid #ccc;
+        padding: 8pt;
+        margin: 0.2cm 0;
+        white-space: pre-wrap;
+        word-break: break-all;
+        line-height: 1.3;
+    }
+
+    .screenshot-box {
+        border: 1px dashed #999;
+        background: #fafafa;
+        padding: 20pt;
+        text-align: center;
+        margin: 0.3cm 0;
+        font-style: italic;
+        color: #666;
+        min-height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .screenshot-box img {
+        max-width: 100%;
+        max-height: 400px;
+    }
+    .screenshot-box .placeholder-text {
+        color: #999;
+        font-size: 11pt;
+    }
+
+    .footer-note {
+        font-style: italic;
+        font-size: 10pt;
+        color: #555;
+        margin-top: 0.2cm;
+    }
+
+    /* ===== PAGE NUMBERS ===== */
+    @media print {
+        body { counter-reset: page-num 1; }
+        .cover-page { counter-reset: page-num -1; }
+        .toc-page { counter-reset: page-num 0; }
+        .chapter-title { page: chapter; }
+        .content { counter-increment: page-num; }
+        .content::after {
+            content: counter(page-num);
+            position: fixed;
+            top: 1in;
+            right: 1in;
+            font-size: 10pt;
+            font-family: 'Bookman Old Style', serif;
+        }
+    }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- COVER PAGE -->
+<!-- ============================================================ -->
+<div class="cover-page">
+    <div class="univ-name">Agusan del Sur State University</div>
+    <div class="separator"></div>
+    <div class="project-title">ADSSU Online Voting System</div>
+    <div class="separator"></div>
+    <div class="subj-info">
+        <strong>Subject Code:</strong> ITCC 104<br>
+        <strong>Subject Description:</strong> Database Management System<br>
+        <strong>Date of Submission:</strong> June 2026
+    </div>
+    <div class="instructor">
+        <strong>Submitted to:</strong><br>
+        BERNIE S. BALIGHOT<br>
+        ASSOCIATE PROFESSOR I
+    </div>
+    <div class="student">
+        <strong>Submitted by:</strong><br>
+        [Student Name]<br>
+        [Course, Year, and Section]
+    </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- TABLE OF CONTENTS -->
+<!-- ============================================================ -->
+<div class="toc-page">
+    <h2>Table of Contents</h2>
+
+    <div class="toc-item chapter"><span>Chapter 1 – System Overview</span><span class="toc-dots"></span><span>1</span></div>
+    <div class="toc-item sub">A. System Overview<span class="toc-dots"></span><span>1</span></div>
+    <div class="toc-item sub">B. Target Users of the System<span class="toc-dots"></span><span>2</span></div>
+    <div class="toc-item sub">C. Scope of the System<span class="toc-dots"></span><span>2</span></div>
+    <div class="toc-item sub">D. Technology Stack<span class="toc-dots"></span><span>4</span></div>
+
+    <div class="toc-item chapter"><span>Chapter 2 – System Architecture</span><span class="toc-dots"></span><span>5</span></div>
+    <div class="toc-item sub">A. System Architecture Diagram<span class="toc-dots"></span><span>5</span></div>
+    <div class="toc-item sub">B. Discussion<span class="toc-dots"></span><span>5</span></div>
+
+    <div class="toc-item chapter"><span>Chapter 3 – Unified Modeling Language (UML)</span><span class="toc-dots"></span><span>7</span></div>
+    <div class="toc-item sub">A. Introduction to UML<span class="toc-dots"></span><span>7</span></div>
+    <div class="toc-item sub">B. Use Case Diagram<span class="toc-dots"></span><span>7</span></div>
+    <div class="toc-item sub">C. Use Case Descriptions<span class="toc-dots"></span><span>9</span></div>
+
+    <div class="toc-item chapter"><span>Chapter 4 – Sequence Diagrams</span><span class="toc-dots"></span><span>14</span></div>
+    <div class="toc-item sub">A. Sequence Diagrams<span class="toc-dots"></span><span>14</span></div>
+
+    <div class="toc-item chapter"><span>Chapter 5 – Database Design</span><span class="toc-dots"></span><span>18</span></div>
+    <div class="toc-item sub">A. Entity Relationship Diagram (ERD)<span class="toc-dots"></span><span>18</span></div>
+    <div class="toc-item sub2">Overview of Entities<span class="toc-dots"></span><span>18</span></div>
+    <div class="toc-item sub2">Database Schema<span class="toc-dots"></span><span>19</span></div>
+    <div class="toc-item sub2">Data Dictionary<span class="toc-dots"></span><span>20</span></div>
+    <div class="toc-item sub2">Entity Relationship Diagram<span class="toc-dots"></span><span>27</span></div>
+    <div class="toc-item sub2">Relationship Description<span class="toc-dots"></span><span>27</span></div>
+
+    <div class="toc-item chapter"><span>Chapter 6 – SQL Implementation of CRUD Operations</span><span class="toc-dots"></span><span>29</span></div>
+    <div class="toc-item sub">A. Data Entry (CREATE)<span class="toc-dots"></span><span>29</span></div>
+    <div class="toc-item sub">B. Data Views (READ)<span class="toc-dots"></span><span>32</span></div>
+    <div class="toc-item sub">C. Data Manipulation (UPDATE)<span class="toc-dots"></span><span>34</span></div>
+    <div class="toc-item sub">D. Search and Delete Records (DELETE)<span class="toc-dots"></span><span>36</span></div>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 1 – SYSTEM OVERVIEW -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 1</div>
+    <h1>SYSTEM OVERVIEW</h1>
+</div>
+
+<div class="content">
+<h2>A. System Overview</h2>
+
+<h3>System Name</h3>
+<p>ADSSU Online Voting System</p>
+
+<h3>System Description</h3>
+<p>The ADSSU Online Voting System is a web-based application developed for the Agusan del Sur State University (ADSSU) to facilitate secure and efficient online elections. The system enables students to cast their votes remotely using their institutional email accounts (@adssu.edu.ph) and incorporates face recognition technology as a biometric verification layer to ensure voter identity. The system is built using the Laravel PHP framework with a MySQL database backend and uses face-api.js (TensorFlow.js) for client-side face detection and recognition.</p>
+
+<h3>Purpose of the System</h3>
+<p>The primary purpose of the system is to provide a secure, accessible, and user-friendly platform for conducting student government and organizational elections at ADSSU. The system aims to:</p>
+<ul>
+    <li>Eliminate the need for physical voting venues and paper ballots</li>
+    <li>Provide a secure authentication mechanism using email OTP and face recognition</li>
+    <li>Enforce institutional email domain restrictions (@adssu.edu.ph)</li>
+    <li>Restrict elections to eligible voters based on their academic program</li>
+    <li>Prevent duplicate voting through unique constraint enforcement</li>
+    <li>Provide transparent and verifiable election results</li>
+    <li>Maintain an audit trail of all administrative actions</li>
+</ul>
+
+<h2>B. Target Users of the System</h2>
+
+<p>The following user roles are identified in the system:</p>
+
+<h3>Super Administrator</h3>
+<p>The Super Administrator has full access to all system functionalities. This includes user management (create, read, update, delete any user), election management, voting management, audit log review, and system configuration. The Super Administrator bypasses face verification and OTP login flows entirely and logs in directly with username and password.</p>
+
+<h3>Administrator</h3>
+<p>The Administrator manages the election lifecycle including creating, editing, and closing elections. They also manage positions within elections and candidate nominations. Administrators can view audit logs and election results but cannot manage users (except system-generated records). Like the Super Administrator, Administrators bypass face verification and log in directly.</p>
+
+<h3>Voter</h3>
+<p>The Voter is a student of ADSSU with an institutional email address (@adssu.edu.ph). Voters can register using their email (receiving an OTP for verification), complete face registration, and then log in using their password followed by face verification. Once authenticated, voters can view eligible elections, cast their votes, view receipts, and see results of closed elections. Voters can also manage their profile settings.</p>
+
+<h3>Guest User / Non-authenticated Visitor</h3>
+<p>Guest users can access the login and registration pages. They can also verify vote receipts using a public verification link without needing to log in. No other system functionality is accessible to guest users.</p>
+
+<h2>C. Scope of the System</h2>
+
+<h3>User Privileges</h3>
+
+<h4>Super Administrator</h4>
+<ul>
+    <li>View, search, and filter the complete list of all users</li>
+    <li>Create new users with any role (voter, admin, super_admin)</li>
+    <li>Edit any user's profile including full name, email, username, student ID, program, role, and status</li>
+    <li>Reset any user's password</li>
+    <li>Delete users from the system</li>
+    <li>Create, view, update, and delete elections</li>
+    <li>Manage positions within elections</li>
+    <li>Manage candidate nominations</li>
+    <li>View voting results and statistics</li>
+    <li>View and search audit logs</li>
+    <li>Bypass OTP and face verification during login</li>
+</ul>
+
+<h4>Administrator</h4>
+<ul>
+    <li>Create, update, view, and delete elections</li>
+    <li>Create and delete positions within elections</li>
+    <li>Create and delete candidates for positions</li>
+    <li>View audit logs</li>
+    <li>View election results and voting statistics</li>
+    <li>Bypass OTP and face verification during login</li>
+</ul>
+
+<h4>Voter</h4>
+<ul>
+    <li>Register using institutional email with OTP verification</li>
+    <li>Complete face registration (biometric enrollment)</li>
+    <li>Log in using password and face verification</li>
+    <li>View eligible elections (filtered by program)</li>
+    <li>Cast votes in active elections (one vote per position per election)</li>
+    <li>View voting receipt after casting a vote</li>
+    <li>Verify vote receipt publicly using a verification link</li>
+    <li>View results of closed elections</li>
+    <li>Manage profile (set program once, update password with OTP verification)</li>
+</ul>
+
+<h4>Guest User (Non-authenticated)</h4>
+<ul>
+    <li>View the login page</li>
+    <li>Create a new account via registration</li>
+    <li>Verify a vote receipt using a public token</li>
+    <li>Reset forgotten password via email OTP</li>
+</ul>
+
+<h2>D. Technology Stack</h2>
+
+<h3>Front-End Technologies</h3>
+
+<p><strong>HTML (HyperText Markup Language)</strong> – Used to structure the user interface of the application. All views are rendered using Blade templating engine, which extends HTML with server-side directives for dynamic content rendering.</p>
+
+<p><strong>CSS (Cascading Style Sheets)</strong> – Used for styling the application's user interface. The system uses Tailwind CSS utility classes combined with custom CSS for responsive design, animations, and visual consistency across desktop and mobile devices.</p>
+
+<p><strong>JavaScript</strong> – Used for client-side interactivity, including form validation, dynamic UI updates, AJAX requests, and camera access for face recognition. The system uses Alpine.js for reactive UI components and face-api.js for client-side face detection and recognition.</p>
+
+<p><strong>Alpine.js</strong> – A lightweight JavaScript framework used for managing modal states, form interactions, and dynamic UI behaviors without the overhead of a full frontend framework.</p>
+
+<p><strong>face-api.js (@vladmandic/face-api)</strong> – A JavaScript library built on TensorFlow.js that provides face detection, landmark extraction, and face descriptor computation. The system uses the FaceNet 128-dimension embedding model for face recognition, loaded from CDN for performance.</p>
+
+<h3>Back-End Technologies</h3>
+
+<p><strong>PHP 8.x</strong> – The server-side scripting language used for the application's business logic, authentication, data processing, and API endpoints. PHP provides the foundation for the Laravel framework.</p>
+
+<p><strong>Laravel 9.x</strong> – A PHP web application framework used for routing, middleware, Eloquent ORM, validation, session management, and security features. Laravel follows the Model-View-Controller (MVC) architectural pattern.</p>
+
+<p><strong>Brevo API (formerly Sendinblue)</strong> – A transactional email service used for sending OTP (One-Time Password) emails to users during registration, password reset, and profile changes. The integration uses HTTP API with an API key.</p>
+
+<p><strong>Google OAuth 2.0</strong> – Used for social login via Google accounts. The system restricts sign-in to institutional email addresses (@adssu.edu.ph) using the Google OAuth <code>hd</code> (hosted domain) parameter.</p>
+
+<h3>Database Technologies</h3>
+
+<p><strong>MySQL</strong> – A relational database management system used for persistent data storage. MySQL handles all CRUD operations, enforces foreign key constraints, and ensures data integrity through transactions and referential integrity rules.</p>
+
+<p><strong>Laravel Eloquent ORM</strong> – An object-relational mapper that abstracts database interactions using PHP objects. Eloquent provides active-record pattern implementation with eager loading, relationships, and query scoping.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 2 – SYSTEM ARCHITECTURE -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 2</div>
+    <h1>SYSTEM ARCHITECTURE</h1>
+</div>
+
+<div class="content">
+<h2>A. System Architecture Diagram</h2>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[System Architecture Diagram – See Appendix]<br>
+    Diagram showing: Client Browser → Web Server (Laravel) → Application Logic → Database (MySQL)<br>
+    With external services: Brevo API (Email), Google OAuth, jsDelivr CDN (face-api.js models)</div>
+</div>
+<p class="footer-note">Figure 2.1 – System Architecture Overview</p>
+
+<h2>B. Discussion</h2>
+
+<h3>Components Involved</h3>
+
+<p><strong>Client Browser:</strong> The user interacts with the system through a modern web browser (Chrome, Edge, Firefox, Safari). The browser renders HTML views served by the Laravel backend and executes client-side JavaScript for face detection, form validation, and dynamic UI interactions. The browser communicates with the server via HTTP GET/POST requests.</p>
+
+<p><strong>Web Server (Laravel):</strong> The Laravel application serves as the core of the system. It handles all HTTP requests, manages sessions, authenticates users, validates input, processes business logic, and returns responses. Blade templates are compiled on the server and sent as HTML to the client. The Laravel routing layer directs requests to appropriate controllers based on URL patterns and middleware constraints.</p>
+
+<p><strong>Application Logic (Controllers &amp; Services):</strong> Controllers process incoming requests by interacting with Eloquent models, performing validation, executing business rules, and returning responses. Services such as FaceRecognitionService encapsulate reusable business logic that is not tied to a specific controller. The CheckRole middleware restricts access to authorized user roles.</p>
+
+<p><strong>Database (MySQL):</strong> The MySQL database stores all application data including users, elections, positions, candidates, votes, programs, audit logs, and OTP verifications. The Laravel Eloquent ORM abstracts database interactions and enforces relationship integrity through foreign key constraints.</p>
+
+<h3>Data Flow Between Components</h3>
+
+<p>The typical data flow in the system follows the MVC pattern:</p>
+<ol>
+    <li>The user performs an action in the browser (clicking a button, submitting a form).</li>
+    <li>The browser sends an HTTP request (GET or POST) to the Laravel web server.</li>
+    <li>The Laravel router matches the request URI to a controller method, applying any middleware conditions (authentication, role checks).</li>
+    <li>The controller method processes the request, validating input, querying or updating the database via Eloquent models, and executing business logic.</li>
+    <li>The controller returns a response — typically a view (rendered Blade template) or a redirect.</li>
+    <li>The browser renders the response to the user.</li>
+</ol>
+
+<h3>Deployment and Installation Setup</h3>
+
+<p>The application is deployed on Railway (a cloud platform) with automatic deployment from GitHub pushes to the <code>main</code> branch. The deployment environment includes:</p>
+<ul>
+    <li>PHP 8.x runtime with required extensions (MySQL, GD, JSON, etc.)</li>
+    <li>Composer dependency autoloading</li>
+    <li>MySQL database provisioned on Railway</li>
+    <li>Environment configuration via Railway's environment variable management</li>
+    <li>Model files for face-api.js loaded from jsDelivr CDN (not self-hosted)</li>
+    <li>Local development uses Laravel's built-in development server (<code>php artisan serve</code>)</li>
+</ul>
+
+<h3>Face Recognition Architecture</h3>
+
+<p>The face recognition subsystem operates entirely on the client side:</p>
+<ul>
+    <li>face-api.js library and FaceNet models are loaded from jsDelivr CDN</li>
+    <li>The webcam feed is displayed to the user through a <code>&lt;video&gt;</code> element</li>
+    <li>A background scan loop uses <code>detectSingleFace()</code> with TinyFaceDetector for fast face detection (~50ms)</li>
+    <li>When a face is found, the full pipeline (landmark detection + descriptor extraction) runs in the background</li>
+    <li>Three consecutive frames at 640x480 resolution are averaged for noise reduction</li>
+    <li>Inter-frame motion detection (80x60 per-pixel diff, threshold 5000) prevents printed photo attacks</li>
+    <li>The final 128-dimension FaceNet embedding is sent to the server as JSON</li>
+    <li>The server stores the embedding in the database and compares it using cosine similarity (threshold 0.90)</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 3 – UNIFIED MODELING LANGUAGE (UML) -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 3</div>
+    <h1>UNIFIED MODELING LANGUAGE (UML)</h1>
+</div>
+
+<div class="content">
+<h2>A. Introduction to UML</h2>
+
+<p><strong>Unified Modeling Language (UML)</strong> is a standardized visual modeling language used in software engineering for specifying, constructing, and documenting systems. UML provides a set of graphical notations that help developers and stakeholders understand the architecture, behavior, and interactions of a software system.</p>
+
+<h3>Purpose of UML</h3>
+<ul>
+    <li>To visualize the system architecture and design before implementation</li>
+    <li>To establish a common language between developers, analysts, and stakeholders</li>
+    <li>To document system behavior and interactions for future maintenance</li>
+    <li>To identify potential design issues early in the development cycle</li>
+</ul>
+
+<h3>Importance of UML in System Development</h3>
+<p>UML diagrams provide a blueprint of the system that guides development, testing, and deployment. They help decomposing complex systems into manageable components, clarifying user roles and system boundaries, and ensuring that all functional requirements are addressed before coding begins.</p>
+
+<h3>UML Diagrams Used in the Project</h3>
+<ul>
+    <li><strong>Use Case Diagram</strong> – Shows the interactions between actors (users) and the system's functionalities (use cases).</li>
+    <li><strong>Sequence Diagrams</strong> – Show the chronological flow of messages and interactions between objects for specific use cases.</li>
+</ul>
+
+<h2>B. Use Case Diagram</h2>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Use Case Diagram – See Appendix]<br>
+    Actors: Guest, Voter, Administrator, Super Administrator<br>
+    Use Cases: Register, Login with Face, Manage Elections, Manage Users, Vote, View Results, etc.</div>
+</div>
+<p class="footer-note">Figure 3.1 – Use Case Diagram</p>
+
+<h3>Discussion</h3>
+
+<h4>Purpose of the Use Case Diagram</h4>
+<p>The Use Case Diagram illustrates the high-level functionalities of the ADSSU Online Voting System from the perspective of its users. It defines the system boundary and identifies which actors can perform which actions.</p>
+
+<h4>Actors and Their Responsibilities</h4>
+
+<p><strong>Guest (Non-authenticated User):</strong> Can register a new account, log in, verify a vote receipt publicly, and reset a forgotten password.</p>
+
+<p><strong>Voter:</strong> Can log in (with face verification), view eligible elections, cast votes, view receipts, view results of closed elections, and manage their profile.</p>
+
+<p><strong>Administrator:</strong> Can manage elections (create, edit, close), manage positions and candidates, view audit logs, and view results.</p>
+
+<p><strong>Super Administrator:</strong> Can perform all Administrator functions, plus manage all users (create, read, update, delete any user).</p>
+
+<h4>System Functionalities Represented by Each Use Case</h4>
+<ul>
+    <li><strong>Register:</strong> User creates an account with institutional email, verifies via OTP, and completes face registration.</li>
+    <li><strong>Log in with Face:</strong> Authenticated via password + face verification.</li>
+    <li><strong>Manage Elections:</strong> Admin creates, edits, or removes elections.</li>
+    <li><strong>Manage Positions:</strong> Admin creates or removes positions within an election.</li>
+    <li><strong>Manage Candidates:</strong> Admin adds or removes candidates for positions.</li>
+    <li><strong>Manage Users:</strong> Super Admin manages all user accounts.</li>
+    <li><strong>Vote:</strong> Voter casts a ballot in an active eligible election.</li>
+    <li><strong>View Results:</strong> View election results and statistics.</li>
+    <li><strong>View Audit Logs:</strong> Admin views system activity records.</li>
+    <li><strong>Manage Profile:</strong> Voter updates profile settings.</li>
+    <li><strong>Verify Receipt:</strong> Public verification of a vote using a token.</li>
+</ul>
+
+<h2>C. Use Case Descriptions</h2>
+
+<h3>Use Case 1: User Registration</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Register New Account</td></tr>
+    <tr><td>Actor</td><td>Guest</td></tr>
+    <tr><td>Description</td><td>The guest creates a new voter account by providing personal details, verifying their institutional email via OTP, and completing face registration.</td></tr>
+    <tr><td>Preconditions</td><td>The user must have a valid @adssu.edu.ph email address. The user must not already have an existing account with the same email or username.</td></tr>
+    <tr><td>Main Flow</td><td>1. User navigates to the registration page. 2. User fills in personal information (full name, email, username, password, student ID, program). 3. System validates the form and sends an OTP to the provided email. 4. User enters the OTP code. 5. System verifies the OTP and redirects to the face registration page. 6. User captures their face using the webcam. 7. System extracts a 128-dimension face embedding and stores it. 8. System creates the user account and logs the user in automatically.</td></tr>
+    <tr><td>Alternative Flow</td><td>3a. If the email domain is not @adssu.edu.ph, the system rejects the registration. 3b. If the username or email already exists, the system displays an error. 6a. If no face is detected, the user is prompted to adjust their position. 6b. If motion is not detected (static image detected), the user is prompted to provide live video input.</td></tr>
+    <tr><td>Postconditions</td><td>A new user account is created with role 'voter'. The user is authenticated and redirected to the dashboard.</td></tr>
+</table>
+
+<h3>Use Case 2: Login with Face Verification</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Login with Face Verification</td></tr>
+    <tr><td>Actor</td><td>Voter</td></tr>
+    <tr><td>Description</td><td>The voter logs in using their username and password, followed by a face verification step using the webcam.</td></tr>
+    <tr><td>Preconditions</td><td>The voter must have a registered account with a face embedding stored. The voter must have a webcam available.</td></tr>
+    <tr><td>Main Flow</td><td>1. User enters username and password on the login page. 2. System validates credentials. 3. If the user is a voter with a stored face embedding, the system redirects to the face verification page. 4. The webcam activates and begins scanning for a face. 5. Once a face is detected, the system captures three frames and computes a 128-dimension face embedding. 6. The embedding is compared with the stored embedding using cosine similarity. 7. If the similarity score is >= 0.90, the user is logged in. 8. The user is redirected to the dashboard.</td></tr>
+    <tr><td>Alternative Flow</td><td>2a. If credentials are invalid, the system displays an error. 5a. If no face is detected within the timeout, the user is prompted to check their camera. 6a. If the similarity score is below 0.90, the user may retry (up to 5 attempts). 6b. After 5 failed attempts, the user is redirected to the login page. 7a. If the stored embedding is a legacy pixel-based embedding (256+ values), the user is prompted to re-register their face.</td></tr>
+    <tr><td>Postconditions</td><td>The user is authenticated and redirected to the dashboard.</td></tr>
+</table>
+
+<h3>Use Case 3: Cast Vote</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Cast Vote in Election</td></tr>
+    <tr><td>Actor</td><td>Voter</td></tr>
+    <tr><td>Description</td><td>The voter casts their ballot in an active election by selecting candidates for each position.</td></tr>
+    <tr><td>Preconditions</td><td>The voter must be logged in. The voter must have a program assigned. The election must be active and accessible to the voter's program.</td></tr>
+    <tr><td>Main Flow</td><td>1. Voter navigates to the elections page and selects an active election. 2. System displays the ballot with positions and candidates. 3. Voter selects one candidate per position (or the allowed number for max_votes > 1). 4. Voter submits the ballot. 5. System validates that no vote has been cast before for this election. 6. System records each vote in a database transaction. 7. System displays a voting receipt with a unique verification token. 8. An audit log entry is created.</td></tr>
+    <tr><td>Alternative Flow</td><td>4a. If the voter has already voted in this election, the system displays an error. 4b. If the election is no longer active, the system displays an error. 4c. If the voter's program is not eligible, the system displays an error. 5a. If the voter has no program assigned, the system prompts them to set their program in their profile first.</td></tr>
+    <tr><td>Postconditions</td><td>Votes are recorded in the database. A receipt is displayed. The voter cannot vote again in the same election.</td></tr>
+</table>
+
+<h3>Use Case 4: Manage Elections</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Manage Elections</td></tr>
+    <tr><td>Actor</td><td>Administrator, Super Administrator</td></tr>
+    <tr><td>Description</td><td>The admin creates new elections, updates existing ones, or deletes elections from the system.</td></tr>
+    <tr><td>Preconditions</td><td>The user must be logged in with admin or super_admin role.</td></tr>
+    <tr><td>Main Flow</td><td>1. Admin navigates to the elections management page. 2. Admin clicks "Create Election" and fills in title, description, dates, and optional program restrictions. 3. System creates the election and displays it in the list. 4. Admin can edit the election details or program restrictions. 5. Admin can delete an election (cascading to positions, candidates, and votes).</td></tr>
+    <tr><td>Alternative Flow</td><td>3a. The system automatically activates elections when the start date is reached. 3b. The system automatically closes elections when the end date passes.</td></tr>
+    <tr><td>Postconditions</td><td>The election is created, updated, or deleted in the database. Audit log entries are recorded.</td></tr>
+</table>
+
+<h3>Use Case 5: Manage Users</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Manage Users</td></tr>
+    <tr><td>Actor</td><td>Super Administrator</td></tr>
+    <tr><td>Description</td><td>The super admin manages all user accounts including creating, viewing, editing, and deleting users.</td></tr>
+    <tr><td>Preconditions</td><td>The user must be logged in with super_admin role.</td></tr>
+    <tr><td>Main Flow</td><td>1. Super admin navigates to the user management page. 2. Super admin views the list of all users with search and filter capabilities. 3. Super admin clicks "New User" to create an account with any role. 4. Super admin can click "Edit" to modify user details, role, or status. 5. Super admin can delete a user account.</td></tr>
+    <tr><td>Alternative Flow</td><td>4a. The password field is optional on edit; if left blank, the existing password is preserved.</td></tr>
+    <tr><td>Postconditions</td><td>The user account is created, updated, or deleted. Audit log entries are recorded.</td></tr>
+</table>
+
+<h3>Use Case 6: View Results</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>View Election Results</td></tr>
+    <tr><td>Actor</td><td>Voter, Administrator, Super Administrator</td></tr>
+    <tr><td>Description</td><td>Users view the results and statistics of elections.</td></tr>
+    <tr><td>Preconditions</td><td>Voters must be logged in. For voters, only closed elections that were accessible to them are shown.</td></tr>
+    <tr><td>Main Flow</td><td>1. User navigates to the results page. 2. System displays a list of closed elections (voters) or all elections (admins). 3. User selects an election to view detailed results. 4. System displays vote counts per candidate, total votes, eligible voters, and turnout percentage.</td></tr>
+    <tr><td>Alternative Flow</td><td>2a. If there are no closed elections, a message is displayed.</td></tr>
+    <tr><td>Postconditions</td><td>Results are displayed to the user.</td></tr>
+</table>
+
+<h3>Use Case 7: View Audit Logs</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>View Audit Logs</td></tr>
+    <tr><td>Actor</td><td>Administrator, Super Administrator</td></tr>
+    <tr><td>Description</td><td>The admin views system activity logs with search, category filtering, and date range filtering.</td></tr>
+    <tr><td>Preconditions</td><td>The user must be logged in with admin or super_admin role.</td></tr>
+    <tr><td>Main Flow</td><td>1. Admin navigates to the audit logs page. 2. System displays paginated log entries ordered by creation date. 3. Admin can search by keyword, filter by action category, or filter by date range.</td></tr>
+    <tr><td>Alternative Flow</td><td>None.</td></tr>
+    <tr><td>Postconditions</td><td>Audit logs are displayed to the admin.</td></tr>
+</table>
+
+<h3>Use Case 8: Google Sign-In</h3>
+<table>
+    <tr><th style="width:25%">Element</th><th>Description</th></tr>
+    <tr><td>Use Case Name</td><td>Sign In with Google</td></tr>
+    <tr><td>Actor</td><td>Guest (new user), Voter (returning user)</td></tr>
+    <tr><td>Description</td><td>The user signs in using their Google account. New users complete OTP verification and face registration. Returning users with a stored face embedding proceed to face verification.</td></tr>
+    <tr><td>Preconditions</td><td>The user must have a Google account with an @adssu.edu.ph email address.</td></tr>
+    <tr><td>Main Flow</td><td>1. User clicks "Sign In with Google" on the login page. 2. User authenticates with Google and grants permissions. 3. System validates that the email domain is @adssu.edu.ph. 4. If the user exists and has a stored face embedding, redirect to face verification. 5. If the user exists without face embedding, log in directly. 6. If the user is new, redirect to OTP verification, then face registration.</td></tr>
+    <tr><td>Alternative Flow</td><td>3a. If the email domain is not @adssu.edu.ph, the system shows an access denied page.</td></tr>
+    <tr><td>Postconditions</td><td>The user is authenticated and redirected to the dashboard.</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 4 – SEQUENCE DIAGRAMS -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 4</div>
+    <h1>SEQUENCE DIAGRAMS</h1>
+</div>
+
+<div class="content">
+<h2>A. Sequence Diagrams</h2>
+
+<h3>Sequence Diagram 1: User Registration</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – User Registration]<br>
+    Guest → RegisterForm → AuthController → sendOTP() → Brevo API → Email<br>
+    Guest → OTPForm → AuthController → verifyOTP() → Database<br>
+    Guest → FaceRegisterForm → FaceAuthController → register() → Database → Auto-login</div>
+</div>
+<p class="footer-note">Figure 4.1 – User Registration Sequence</p>
+
+<p><strong>Discussion:</strong> The registration process begins with the guest user filling out the registration form. The AuthController validates the input and sends an OTP email via the Brevo API. The user enters the OTP code, which is verified against the otp_verifications table. Upon successful OTP verification, the user is redirected to the face registration page where they capture their face. The face embedding is sent to the FaceAuthController which creates the user record and automatically authenticates the user. The entire flow involves three main interactions: form submission → email verification → biometric enrollment.</p>
+
+<h3>Sequence Diagram 2: Login with Face Verification</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – Login with Face Verification]<br>
+    Voter → LoginForm → AuthController → validateCredentials() → Users table<br>
+    AuthController → FaceVerifyForm (if voter with face_embedding)<br>
+    Voter → FaceVerifyForm → FaceAuthController → compareEmbeddings() → Users table → Login</div>
+</div>
+<p class="footer-note">Figure 4.2 – Login with Face Verification Sequence</p>
+
+<p><strong>Discussion:</strong> The voter enters their username and password on the login form. The AuthController validates the credentials against the users table. If the user is a voter with a stored face embedding, the system redirects to the face verification page instead of logging in directly. On the face verification page, the client-side JavaScript captures a live face descriptor using face-api.js. This descriptor is sent to the FaceAuthController, which retrieves the stored embedding from the database and computes the cosine similarity. If the score is >= 0.90, the user is authenticated and redirected to the dashboard.</p>
+
+<h3>Sequence Diagram 3: Cast Vote</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – Cast Vote]<br>
+    Voter → BallotPage → ElectionController → showBallot() → Database (positions, candidates)<br>
+    Voter → SubmitVote → VoteController → submitVote() → Database (votes table) → Receipt</div>
+</div>
+<p class="footer-note">Figure 4.3 – Cast Vote Sequence</p>
+
+<p><strong>Discussion:</strong> The voter navigates to an active election and the system displays the ballot with positions and candidates retrieved from the database. The voter selects their candidates and submits the ballot. The VoteController validates that the voter has not already voted, that the election is active, and that the voter's program is eligible. Each vote is inserted into the votes table within a database transaction to ensure atomicity. After successful submission, a receipt with a unique encrypted verification token is displayed.</p>
+
+<h3>Sequence Diagram 4: Manage Election (Admin)</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – Manage Election]<br>
+    Admin → CreateElectionForm → ElectionController → store() → Database → Redirect<br>
+    Admin → EditElectionForm → ElectionController → update() → Database → Redirect<br>
+    Admin → DeleteElection → ElectionController → destroy() → Database → Redirect</div>
+</div>
+<p class="footer-note">Figure 4.4 – Manage Election Sequence</p>
+
+<p><strong>Discussion:</strong> The administrator interacts with the election management interface. For creation, the admin fills in election details and optionally assigns program restrictions. The ElectionController validates the input and creates records in the elections table and the election_program pivot table. For updates, the admin can modify election details and synchronize program restrictions. For deletion, the system cascades the deletion to positions, candidates, votes, and pivot records. All actions are recorded in the audit log.</p>
+
+<h3>Sequence Diagram 5: Manage Users (Super Admin)</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – Manage Users]<br>
+    SuperAdmin → UserIndex → UserController → index() → Database → User List<br>
+    SuperAdmin → CreateUserForm → UserController → store() → Database → Redirect<br>
+    SuperAdmin → EditUserForm → UserController → update() → Database → Redirect<br>
+    SuperAdmin → DeleteUser → UserController → destroy() → Database → Redirect</div>
+</div>
+<p class="footer-note">Figure 4.5 – Manage Users Sequence</p>
+
+<p><strong>Discussion:</strong> The super admin manages all user accounts. The UserController's index method retrieves users with optional search and role filters. The store method validates input (unique username, email, and student ID) and creates a new user with the specified role. The update method validates each field individually with unique rules that exclude the current user's ID. The destroy method deletes the user record, with related votes being cascade-deleted and audit log references set to null.</p>
+
+<h3>Sequence Diagram 6: View Results</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – View Results]<br>
+    User → ResultsIndex → VoteController → results() → Database (elections, votes) → Results List<br>
+    User → ResultsDetail → VoteController → showResults() → Database → Results with stats</div>
+</div>
+<p class="footer-note">Figure 4.6 – View Results Sequence</p>
+
+<p><strong>Discussion:</strong> The user views election results from the results page. Voters see only closed elections that were accessible to their program, while administrators see all elections. The detailed results view retrieves the election with its positions and candidates, counts votes per candidate, calculates the total number of eligible voters, and computes the turnout percentage. The data is presented in a formatted table with visual indicators.</p>
+
+<h3>Sequence Diagram 7: Google Sign-In</h3>
+<div class="screenshot-box">
+    <div class="placeholder-text">[Sequence Diagram – Google Sign-In]<br>
+    Guest → LoginPage → Google OAuth → GoogleCallback → AuthController<br>
+    AuthController → checkDomain() → if new: OTP flow → Face Register → Login<br>
+    AuthController → if existing with face: Face Verify → Login<br>
+    AuthController → if existing without face: Direct Login</div>
+</div>
+<p class="footer-note">Figure 4.7 – Google Sign-In Sequence</p>
+
+<p><strong>Discussion:</strong> The user initiates Google Sign-In by clicking the Google button on the login page. The system redirects to Google's OAuth consent screen. After successful authentication, Google redirects back to the application. The AuthController checks if the user's email domain is @adssu.edu.ph (rejecting non-institutional emails). For new users, the system requires OTP email verification followed by face registration. For returning users with an existing face embedding, the system proceeds to face verification before granting access.</p>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 5 – DATABASE DESIGN -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 5</div>
+    <h1>DATABASE DESIGN</h1>
+</div>
+
+<div class="content">
+<h2>A. Entity Relationship Diagram (ERD)</h2>
+
+<h3>Overview of Entities</h3>
+
+<p>The database consists of nine (9) tables representing the core entities of the ADSSU Online Voting System:</p>
+
+<p><strong>users</strong> – Stores all user accounts including voters, administrators, and super administrators. Each user has authentication credentials, personal information, role assignment, and optionally a face embedding for biometric verification.</p>
+
+<p><strong>elections</strong> – Stores election metadata including title, description, date range, and status. Elections can be restricted to specific programs through a many-to-many relationship.</p>
+
+<p><strong>positions</strong> – Stores positions (e.g., President, Vice President) within an election. Each position belongs to exactly one election and can have multiple candidates.</p>
+
+<p><strong>candidates</strong> – Stores candidates running for a position. Each candidate belongs to exactly one position and includes their name, party affiliation, platform, and photo.</p>
+
+<p><strong>votes</strong> – Records individual votes cast by voters. Each vote links a voter to a candidate within a specific election and position. A unique constraint prevents duplicate voting.</p>
+
+<p><strong>programs</strong> – Stores academic programs/departments within ADSSU. Programs are used to restrict which voters can participate in which elections.</p>
+
+<p><strong>election_program</strong> – A pivot table establishing a many-to-many relationship between elections and programs, determining which programs are eligible for each election.</p>
+
+<p><strong>otp_verifications</strong> – A transient utility table storing one-time passwords sent for email verification during registration, password reset, and profile changes.</p>
+
+<p><strong>audit_logs</strong> – Stores a chronological record of administrative actions for security and accountability purposes.</p>
+
+<h3>Database Schema</h3>
+
+<table>
+    <tr><th>Table</th><th>Primary Key</th><th>Foreign Keys</th></tr>
+    <tr><td>users</td><td>id (bigint unsigned)</td><td>program_id → programs(id) ON DELETE SET NULL</td></tr>
+    <tr><td>elections</td><td>id (bigint unsigned)</td><td>None</td></tr>
+    <tr><td>positions</td><td>id (bigint unsigned)</td><td>election_id → elections(id) ON DELETE CASCADE</td></tr>
+    <tr><td>candidates</td><td>id (bigint unsigned)</td><td>position_id → positions(id) ON DELETE CASCADE</td></tr>
+    <tr><td>votes</td><td>id (bigint unsigned)</td><td>voter_id → users(id) CASCADE, election_id → elections(id) CASCADE, position_id → positions(id) CASCADE, candidate_id → candidates(id) CASCADE</td></tr>
+    <tr><td>programs</td><td>id (bigint unsigned)</td><td>None</td></tr>
+    <tr><td>election_program</td><td>(election_id, program_id) composite</td><td>election_id → elections(id) CASCADE, program_id → programs(id) CASCADE</td></tr>
+    <tr><td>otp_verifications</td><td>id (bigint unsigned)</td><td>None</td></tr>
+    <tr><td>audit_logs</td><td>id (bigint unsigned)</td><td>user_id → users(id) ON DELETE SET NULL</td></tr>
+</table>
+<p class="footer-note">Table 5.1 – Database Schema Summary</p>
+
+<h3>Data Dictionary</h3>
+
+<h4>users Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier for each user</td></tr>
+    <tr><td>username</td><td>VARCHAR</td><td>50</td><td>UNIQUE, NOT NULL</td><td>Login username</td></tr>
+    <tr><td>password</td><td>VARCHAR</td><td>255</td><td>NOT NULL</td><td>Bcrypt-hashed password</td></tr>
+    <tr><td>full_name</td><td>VARCHAR</td><td>100</td><td>NOT NULL</td><td>User's full name</td></tr>
+    <tr><td>email</td><td>VARCHAR</td><td>100</td><td>UNIQUE, NOT NULL</td><td>User's email address (@adssu.edu.ph)</td></tr>
+    <tr><td>student_id</td><td>VARCHAR</td><td>50</td><td>UNIQUE, NULLABLE</td><td>Student identification number</td></tr>
+    <tr><td>program_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → programs(id) ON DELETE SET NULL</td><td>User's academic program</td></tr>
+    <tr><td>role</td><td>ENUM('super_admin','admin','voter')</td><td>—</td><td>NOT NULL, DEFAULT 'voter'</td><td>User role authorization level</td></tr>
+    <tr><td>status</td><td>ENUM('active','inactive')</td><td>—</td><td>NOT NULL, DEFAULT 'active'</td><td>Account status</td></tr>
+    <tr><td>google_id</td><td>VARCHAR</td><td>255</td><td>UNIQUE, NULLABLE</td><td>Google OAuth identifier</td></tr>
+    <tr><td>avatar</td><td>VARCHAR</td><td>255</td><td>NULLABLE</td><td>Profile photo URL (Google)</td></tr>
+    <tr><td>session_token</td><td>VARCHAR</td><td>100</td><td>NULLABLE</td><td>Session token for single-device login</td></tr>
+    <tr><td>face_embedding</td><td>TEXT</td><td>—</td><td>NULLABLE</td><td>JSON-encoded 128-dimension FaceNet embedding</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NULLABLE</td><td>Account creation timestamp</td></tr>
+    <tr><td>updated_at</td><td>TIMESTAMP</td><td>—</td><td>NULLABLE</td><td>Last update timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.2 – users Table Data Dictionary</p>
+
+<h4>elections Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>title</td><td>VARCHAR</td><td>200</td><td>NOT NULL</td><td>Election title/name</td></tr>
+    <tr><td>description</td><td>TEXT</td><td>—</td><td>NULLABLE</td><td>Election description/purpose</td></tr>
+    <tr><td>start_date</td><td>DATE</td><td>—</td><td>NOT NULL</td><td>Election start date</td></tr>
+    <tr><td>end_date</td><td>DATE</td><td>—</td><td>NOT NULL</td><td>Election end date</td></tr>
+    <tr><td>status</td><td>ENUM('pending','active','closed')</td><td>—</td><td>NOT NULL, DEFAULT 'pending'</td><td>Current election status</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NULLABLE</td><td>Creation timestamp</td></tr>
+    <tr><td>updated_at</td><td>TIMESTAMP</td><td>—</td><td>NULLABLE</td><td>Last update timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.3 – elections Table Data Dictionary</p>
+
+<h4>positions Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>election_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → elections(id) ON DELETE CASCADE</td><td>Parent election</td></tr>
+    <tr><td>title</td><td>VARCHAR</td><td>100</td><td>NOT NULL</td><td>Position title (e.g., President)</td></tr>
+    <tr><td>description</td><td>TEXT</td><td>—</td><td>NULLABLE</td><td>Position description/requirements</td></tr>
+    <tr><td>max_votes</td><td>INTEGER</td><td>—</td><td>NOT NULL, DEFAULT 1</td><td>Maximum votes allowed per voter</td></tr>
+    <tr><td>display_order</td><td>INTEGER</td><td>—</td><td>NOT NULL, DEFAULT 0</td><td>Display order on ballot</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL</td><td>Creation timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.4 – positions Table Data Dictionary</p>
+
+<h4>candidates Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>position_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → positions(id) ON DELETE CASCADE</td><td>Position the candidate is running for</td></tr>
+    <tr><td>full_name</td><td>VARCHAR</td><td>100</td><td>NOT NULL</td><td>Candidate's full name</td></tr>
+    <tr><td>party</td><td>VARCHAR</td><td>100</td><td>NULLABLE</td><td>Party affiliation</td></tr>
+    <tr><td>platform</td><td>TEXT</td><td>—</td><td>NULLABLE</td><td>Candidate's platform/issues</td></tr>
+    <tr><td>photo_url</td><td>VARCHAR</td><td>255</td><td>NULLABLE</td><td>Candidate photo URL</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL</td><td>Creation timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.5 – candidates Table Data Dictionary</p>
+
+<h4>votes Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>voter_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → users(id) ON DELETE CASCADE</td><td>The voter who cast the vote</td></tr>
+    <tr><td>election_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → elections(id) ON DELETE CASCADE</td><td>The election context</td></tr>
+    <tr><td>position_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → positions(id) ON DELETE CASCADE</td><td>The position voted on</td></tr>
+    <tr><td>candidate_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → candidates(id) ON DELETE CASCADE</td><td>The selected candidate</td></tr>
+    <tr><td>voted_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL</td><td>Timestamp of vote</td></tr>
+</table>
+<p class="footer-note">Table 5.6 – votes Table Data Dictionary</p>
+
+<p><em>Unique Constraint:</em> (voter_id, election_id, position_id) – Each voter may only vote once per position per election.</p>
+
+<h4>programs Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>college</td><td>VARCHAR</td><td>150</td><td>NOT NULL</td><td>College/department name</td></tr>
+    <tr><td>name</td><td>VARCHAR</td><td>200</td><td>NOT NULL</td><td>Program name</td></tr>
+    <tr><td>abbreviation</td><td>VARCHAR</td><td>30</td><td>NOT NULL</td><td>Program abbreviation code</td></tr>
+</table>
+<p class="footer-note">Table 5.7 – programs Table Data Dictionary</p>
+
+<h4>election_program Table (Pivot)</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>election_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, FOREIGN KEY → elections(id) ON DELETE CASCADE</td><td>Election reference</td></tr>
+    <tr><td>program_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, FOREIGN KEY → programs(id) ON DELETE CASCADE</td><td>Program reference</td></tr>
+</table>
+<p class="footer-note">Table 5.8 – election_program Table Data Dictionary</p>
+
+<h4>otp_verifications Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>email</td><td>VARCHAR</td><td>100</td><td>NOT NULL</td><td>Target email address</td></tr>
+    <tr><td>otp</td><td>VARCHAR</td><td>6</td><td>NOT NULL</td><td>6-digit one-time password</td></tr>
+    <tr><td>form_data</td><td>TEXT</td><td>—</td><td>NOT NULL</td><td>JSON-encoded registration form data</td></tr>
+    <tr><td>expires_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL</td><td>OTP expiration timestamp</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL</td><td>Creation timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.9 – otp_verifications Table Data Dictionary</p>
+
+<h4>audit_logs Table</h4>
+<table>
+    <tr><th>Field Name</th><th>Data Type</th><th>Length</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td>id</td><td>BIGINT UNSIGNED</td><td>20</td><td>PRIMARY KEY, AUTO_INCREMENT</td><td>Unique identifier</td></tr>
+    <tr><td>user_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>FOREIGN KEY → users(id) ON DELETE SET NULL, INDEXED</td><td>User who performed the action</td></tr>
+    <tr><td>action</td><td>VARCHAR</td><td>—</td><td>NOT NULL, INDEXED</td><td>Action identifier (e.g., user.created)</td></tr>
+    <tr><td>description</td><td>TEXT</td><td>—</td><td>NOT NULL</td><td>Human-readable action description</td></tr>
+    <tr><td>subject_type</td><td>VARCHAR</td><td>—</td><td>NULLABLE</td><td>Morphs type for polymorphic relation</td></tr>
+    <tr><td>subject_id</td><td>BIGINT UNSIGNED</td><td>20</td><td>NULLABLE</td><td>Morphs ID for polymorphic relation</td></tr>
+    <tr><td>ip_address</td><td>VARCHAR</td><td>45</td><td>NULLABLE</td><td>IP address of the requester</td></tr>
+    <tr><td>created_at</td><td>TIMESTAMP</td><td>—</td><td>NOT NULL, INDEXED</td><td>Action timestamp</td></tr>
+</table>
+<p class="footer-note">Table 5.10 – audit_logs Table Data Dictionary</p>
+
+<h3>Entity Relationship Diagram</h3>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Entity Relationship Diagram – See Appendix]<br>
+    Showing all 9 tables with primary keys, foreign keys, and relationships:<br>
+    users (1) ──→ (N) votes<br>
+    programs (1) ──→ (N) users<br>
+    elections (1) ──→ (N) positions ──→ (1) candidates<br>
+    elections (1) ──→ (N) votes<br>
+    elections (N) ──→ (M) programs (via election_program pivot)<br>
+    users (1) ──→ (N) audit_logs</div>
+</div>
+<p class="footer-note">Figure 5.1 – Entity Relationship Diagram</p>
+
+<h3>Relationship Description</h3>
+
+<h4>One-to-One Relationships</h4>
+<p>There are no explicit one-to-one relationships in the database schema. Each entity is designed to support one-to-many or many-to-many relationships for scalability.</p>
+
+<h4>One-to-Many Relationships</h4>
+<ul>
+    <li><strong>Election → Positions:</strong> One election can have multiple positions (e.g., President, Vice President, Secretary). Each position belongs to exactly one election. This is implemented via the positions.election_id foreign key with CASCADE delete.</li>
+    <li><strong>Position → Candidates:</strong> One position can have multiple candidates running for it. Each candidate belongs to exactly one position. This is implemented via the candidates.position_id foreign key with CASCADE delete.</li>
+    <li><strong>User → Votes (as voter):</strong> One user (voter) can cast multiple votes across different elections and positions. Each vote belongs to exactly one voter. Implemented via votes.voter_id with CASCADE delete.</li>
+    <li><strong>Program → Users:</strong> One program can have many enrolled students (users). Each user belongs to at most one program. Implemented via users.program_id with SET NULL delete.</li>
+    <li><strong>Election → Votes:</strong> One election can have many votes cast across all positions. Each vote belongs to exactly one election. Implemented via votes.election_id with CASCADE delete.</li>
+    <li><strong>Position → Votes:</strong> One position accumulates votes from all voters. Each vote targets exactly one position. Implemented via votes.position_id with CASCADE delete.</li>
+    <li><strong>Candidate → Votes:</strong> One candidate can receive many votes. Each vote targets exactly one candidate. Implemented via votes.candidate_id with CASCADE delete.</li>
+    <li><strong>User → Audit Logs:</strong> One user can have many audit log entries. Each log entry optionally references one user. Implemented via audit_logs.user_id with SET NULL delete.</li>
+</ul>
+
+<h4>Many-to-Many Relationships</h4>
+<ul>
+    <li><strong>Election ↔ Program (via election_program pivot):</strong> An election can be accessible to multiple programs, and a program can be eligible for multiple elections. This relationship enables the system to restrict voting to specific academic programs. If no programs are assigned, the election is open to all. The pivot table uses a composite primary key and CASCADE deletes on both foreign keys.</li>
+</ul>
+</div>
+
+<!-- ============================================================ -->
+<!-- CHAPTER 6 – SQL IMPLEMENTATION OF CRUD OPERATIONS -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">CHAPTER 6</div>
+    <h1>SQL IMPLEMENTATION OF CRUD OPERATIONS</h1>
+</div>
+
+<div class="content">
+<h2>A. Data Entry (CREATE)</h2>
+
+<h3>Data Entry Forms</h3>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: User Registration Form]<br>
+    Fields: Full Name, Student ID, Email, Username, Password, Program selection dropdown</div>
+</div>
+<p class="footer-note">Figure 6.1 – User Registration Form</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Create User Form (Super Admin)]<br>
+    Fields: Full Name, Student ID, Email, Username, Password, Role, Program</div>
+</div>
+<p class="footer-note">Figure 6.2 – Super Admin Create User Form</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Create Election Form]<br>
+    Fields: Title, Description, Start Date, End Date, Program restrictions (checkboxes)</div>
+</div>
+<p class="footer-note">Figure 6.3 – Create Election Form</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Add Candidate Form]<br>
+    Fields: Full Name, Party, Platform, Photo URL</div>
+</div>
+<p class="footer-note">Figure 6.4 – Add Candidate Form</p>
+
+<h3>Source Code</h3>
+
+<h4>User Registration (Form Validation &amp; Processing)</h4>
+<pre>
+// App\Http\Controllers\AuthController.php
+public function register(Request $request)
+{
+    $request->validate([
+        'username' => 'required|unique:users|max:50',
+        'password' => 'required|min:8',
+        'full_name' => 'required|max:100',
+        'email' => 'required|email|unique:users|max:100',
+        'student_id' => 'nullable|max:50|unique:users,student_id',
+        'program_id' => 'nullable|exists:programs,id',
+    ]);
+
+    // Store form data in session (not DB yet — wait for OTP + face)
+    $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    OtpVerification::create([
+        'email' => $request->email,
+        'otp' => Hash::make($otp),
+        'form_data' => json_encode($request->except('password') + ['password' => $request->password]),
+        'expires_at' => now()->addMinutes(10),
+    ]);
+
+    $this->sendOtpEmail($request->email, $otp);
+    session(['reg_email' => $request->email]);
+    return redirect()->route('register.otp');
+}
+</pre>
+<p><strong>Explanation:</strong> The registration process validates user input, stores registration data in session (not yet in the database), generates a 6-digit OTP, stores the hashed OTP with form data in the otp_verifications table, sends the OTP via email, and redirects the user to the OTP verification page.</p>
+
+<h4>OTP Verification and Database Insertion</h4>
+<pre>
+// App\Http\Controllers\AuthController.php
+public function verifyOtp(Request $request)
+{
+    $request->validate(['otp' => 'required|string|size:6']);
+    $email = session('reg_email');
+    $record = OtpVerification::where('email', $email)
+        ->latest('created_at')
+        ->first();
+
+    if (!$record || $record->isExpired() || !Hash::check($request->otp, $record->otp)) {
+        return back()->withErrors(['otp' => 'Invalid or expired OTP.']);
+    }
+
+    session(['reg_data' => $record->getFormData()]);
+    $record->delete();
+    return redirect()->route('register.face');
+}
+</pre>
+<p><strong>Explanation:</strong> The OTP verification checks the submitted OTP against the stored hashed value. On success, the registration form data is retrieved from the JSON-encoded form_data column and stored in the session, the OTP record is deleted, and the user is redirected to face registration for the final step.</p>
+
+<h4>Face Registration – Final User Creation</h4>
+<pre>
+// App\Http\Controllers\FaceAuthController.php
+public function register(Request $request)
+{
+    $request->validate(['embedding' => 'required|array|size:128']);
+    $regData = session('reg_data');
+
+    $user = User::create([
+        'username' => $regData['username'],
+        'password' => Hash::make($regData['password']),
+        'full_name' => $regData['full_name'],
+        'email' => $regData['email'],
+        'student_id' => $regData['student_id'] ?? null,
+        'program_id' => $regData['program_id'] ?? null,
+        'role' => 'voter',
+        'status' => 'active',
+        'face_embedding' => json_encode($request->embedding),
+    ]);
+
+    AuditLog::log('user.created', 'Created user: ' . $user->full_name, $user);
+    auth()->login($user);
+    session()->forget(['reg_email', 'reg_data']);
+    return redirect()->route('dashboard');
+}
+</pre>
+<p><strong>Explanation:</strong> The final registration step receives the 128-dimension face embedding array from the client-side JavaScript. The user account is created in the database with the collected form data and the face embedding stored as a JSON string. An audit log entry is recorded, the user is automatically logged in, and session data is cleared.</p>
+
+<h4>Super Admin – Create User</h4>
+<pre>
+// App\Http\Controllers\UserController.php
+public function store(Request $request)
+{
+    $request->validate([
+        'username' => 'required|unique:users|max:50',
+        'password' => 'required|min:8',
+        'full_name' => 'required|max:100',
+        'email' => 'required|email|unique:users|max:100',
+        'student_id' => 'nullable|max:50|unique:users,student_id',
+        'program_id' => 'nullable|exists:programs,id',
+        'role' => 'required|in:super_admin,admin,voter',
+    ]);
+
+    $newUser = User::create([
+        'username' => $request->username,
+        'password' => Hash::make($request->password),
+        'full_name' => $request->full_name,
+        'email' => $request->email,
+        'student_id' => $request->student_id,
+        'program_id' => $request->program_id,
+        'role' => $request->role,
+        'status' => 'active',
+    ]);
+
+    AuditLog::log('user.created',
+        'Created user: ' . $newUser->full_name . ' (' . $newUser->role . ')',
+        $newUser);
+
+    return redirect()->route('users.index')->with('success', 'User created successfully!');
+}
+</pre>
+<p><strong>Explanation:</strong> The super admin creates a user directly without OTP or face registration. Validation ensures unique username, email, and student ID. The user is immediately active in the system.</p>
+
+<h4>Create Election</h4>
+<pre>
+// App\Http\Controllers\ElectionController.php
+public function store(Request $request)
+{
+    $request->validate([
+        'title' => 'required|max:200',
+        'description' => 'nullable',
+        'start_date' => 'required|date',
+        'end_date' => 'required|date|after:start_date',
+        'programs' => 'nullable|array',
+        'programs.*' => 'exists:programs,id',
+    ]);
+
+    $election = Election::create($request->only('title','description','start_date','end_date'));
+
+    if ($request->filled('programs')) {
+        $election->programs()->sync($request->programs);
+    }
+
+    AuditLog::log('election.created', 'Created election: ' . $election->title, $election);
+    return redirect()->route('elections.index')->with('success', 'Election created!');
+}
+</pre>
+<p><strong>Explanation:</strong> A new election record is created with the specified title, dates, and optional program restrictions. The program restrictions are synced via the many-to-many pivot table election_program.</p>
+
+<h2>B. Data Views (READ)</h2>
+
+<h3>Screenshots</h3>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: User Management Table]<br>
+    Columns: ID, User, Email, Program, Role, Status, Actions (Edit/Delete)</div>
+</div>
+<p class="footer-note">Figure 6.5 – User Management List View</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Elections List View]<br>
+    Shows election title, date range, status, and action buttons</div>
+</div>
+<p class="footer-note">Figure 6.6 – Elections List View</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Voting Ballot]<br>
+    Positions with candidates and radio buttons for selection</div>
+</div>
+<p class="footer-note">Figure 6.7 – Voting Ballot View</p>
+
+<h3>Source Code</h3>
+
+<h4>User Index with Search and Filter</h4>
+<pre>
+// App\Http\Controllers\UserController.php
+public function index(Request $request)
+{
+    $query = User::with('program');
+
+    if ($request->search) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('full_name', 'like', "%{$search}%")
+              ->orWhere('username', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%");
+        });
+    }
+
+    if ($request->role) {
+        $query->where('role', $request->role);
+    }
+
+    $users = $query->orderBy('created_at', 'desc')->get();
+    $programs = Program::orderBy('college')->orderBy('name')->get();
+
+    return view('users.index', compact('users', 'programs'));
+}
+</pre>
+<p><strong>Explanation:</strong> The index method retrieves all users with their related program data. Optional search filters by name, username, or email using LIKE queries. Optional role filter narrows results. Results are ordered by creation date (newest first). The view receives both the users collection and all programs for the edit modal.</p>
+
+<h4>Election Show with Positions and Candidates</h4>
+<pre>
+// App\Http\Controllers\ElectionController.php
+public function show(Election $election)
+{
+    $election->load(['positions.candidates', 'programs']);
+    return view('elections.show', compact('election'));
+}
+</pre>
+<p><strong>Explanation:</strong> The show method eager-loads the election's positions, each position's candidates, and the election's program restrictions in a single query. This avoids the N+1 query problem and efficiently retrieves all related data for the election detail view.</p>
+
+<h4>Vote Results with Statistics</h4>
+<pre>
+// App\Http\Controllers\VoteController.php
+public function showResults(Election $election)
+{
+    $election->load(['positions.candidates', 'positions.votes']);
+    $totalEligible = $election->isOpenToAll()
+        ? User::where('role', 'voter')->where('status', 'active')->count()
+        : User::where('role', 'voter')->where('status', 'active')
+            ->whereIn('program_id', $election->programs->pluck('id'))->count();
+
+    $totalVoters = Vote::where('election_id', $election->id)
+        ->distinct('voter_id')->count('voter_id');
+
+    return view('elections.results', compact('election', 'totalEligible', 'totalVoters'));
+}
+</pre>
+<p><strong>Explanation:</strong> The results view retrieves the full election structure with positions, candidates, and votes. It calculates the total number of eligible voters (either all active voters or those in restricted programs) and the total number of distinct voters who participated, enabling turnout percentage computation.</p>
+
+<h4>Voting Receipt with Public Verification</h4>
+<pre>
+// App\Http\Controllers\VoteController.php
+public function verifyReceipt(Request $request)
+{
+    $token = $request->token;
+    // Decrypt the token to get vote IDs
+    $voteIds = decrypt($token);
+    $votes = Vote::with(['election', 'position', 'candidate'])
+        ->whereIn('id', $voteIds)->get();
+
+    return view('elections.verify', compact('votes', 'voter'));
+}
+</pre>
+<p><strong>Explanation:</strong> The receipt verification system uses Laravel's encryption to create a tamper-proof token containing the vote record IDs. Anyone with the token URL can verify that votes exist without needing to log in, providing transparency without compromising ballot secrecy.</p>
+
+<h2>C. Data Manipulation (UPDATE)</h2>
+
+<h3>Screenshots</h3>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Edit User Modal (Super Admin)]<br>
+    Fields: Full Name, Student ID, Email, Username, Password (blank = keep), Role, Status, Program</div>
+</div>
+<p class="footer-note">Figure 6.8 – Edit User Modal</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Edit Election Form]<br>
+    Fields: Title, Description, Start Date, End Date, Program restrictions</div>
+</div>
+<p class="footer-note">Figure 6.9 – Edit Election Form</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Profile Edit Page]<br>
+    Fields: Full Name, Email, Username, Program (one-time selection for voters)</div>
+</div>
+<p class="footer-note">Figure 6.10 – Profile Edit Page</p>
+
+<h3>Source Code</h3>
+
+<h4>Update User (Super Admin)</h4>
+<pre>
+// App\Http\Controllers\UserController.php
+public function update(Request $request, User $user)
+{
+    $rules = [
+        'full_name' => 'required|max:100',
+        'email' => 'required|email|max:100|unique:users,email,' . $user->id,
+        'username' => 'required|max:50|unique:users,username,' . $user->id,
+        'student_id' => 'nullable|max:50|unique:users,student_id,' . $user->id,
+        'program_id' => 'nullable|exists:programs,id',
+        'role' => 'required|in:super_admin,admin,voter',
+        'status' => 'required|in:active,inactive',
+    ];
+
+    if ($request->filled('password')) {
+        $rules['password'] = 'min:8';
+    }
+
+    $request->validate($rules);
+
+    $data = [
+        'full_name' => $request->full_name,
+        'email' => $request->email,
+        'username' => $request->username,
+        'student_id' => $request->student_id,
+        'program_id' => $request->program_id,
+        'role' => $request->role,
+        'status' => $request->status,
+    ];
+
+    if ($request->filled('password')) {
+        $data['password'] = Hash::make($request->password);
+    }
+
+    $user->update($data);
+    AuditLog::log('user.updated', 'Updated user: ' . $user->full_name, $user);
+    return redirect()->route('users.index')->with('success', 'User updated successfully!');
+}
+</pre>
+<p><strong>Explanation:</strong> The update method accepts all user fields with comprehensive validation. Unique rules exclude the current user's ID to allow unchanged values. The password field is optional — if left blank, the existing password is preserved. An audit log entry records the update.</p>
+
+<h4>Update Election</h4>
+<pre>
+// App\Http\Controllers\ElectionController.php
+public function update(Request $request, Election $election)
+{
+    $request->validate([
+        'title' => 'required|max:200',
+        'description' => 'nullable',
+        'start_date' => 'required|date',
+        'end_date' => 'required|date|after:start_date',
+        'programs' => 'nullable|array',
+        'programs.*' => 'exists:programs,id',
+    ]);
+
+    $election->update($request->only('title','description','start_date','end_date'));
+
+    if ($request->has('programs')) {
+        $election->programs()->sync($request->programs ?? []);
+    }
+
+    AuditLog::log('election.updated', 'Updated election: ' . $election->title, $election);
+    return redirect()->route('elections.index')->with('success', 'Election updated!');
+}
+</pre>
+<p><strong>Explanation:</strong> The election update method validates the same fields as creation. Program restrictions are synced — if no programs are sent, the election becomes open to all. The sync method efficiently handles inserts, updates, and deletes on the pivot table in a single operation.</p>
+
+<h4>Profile Update (Voter)</h4>
+<pre>
+// App\Http\Controllers\ProfileController.php
+public function update(Request $request)
+{
+    $user = auth()->user();
+    $rules = [
+        'full_name' => 'required|max:100',
+        'email' => 'required|email|max:100|unique:users,email,' . $user->id,
+        'username' => 'required|max:50|unique:users,username,' . $user->id,
+    ];
+
+    // Voters can only set program once
+    if (!$user->program_id) {
+        $rules['program_id'] = 'nullable|exists:programs,id';
+    }
+
+    $request->validate($rules);
+
+    $data = $request->only('full_name', 'email', 'username');
+    if ($request->has('program_id') && !$user->program_id) {
+        $data['program_id'] = $request->program_id;
+    }
+
+    $user->update($data);
+    return redirect()->route('profile.show')->with('success', 'Profile updated!');
+}
+</pre>
+<p><strong>Explanation:</strong> Voters can update their name, email, and username at any time. The program field is only editable once — after a voter sets their program, it becomes locked to prevent manipulation of election eligibility.</p>
+
+<h2>D. Search and Delete Records (DELETE)</h2>
+
+<h3>Screenshots</h3>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Search Bar in User Management]<br>
+    Text input with placeholder "Search by name, email, or username..."</div>
+</div>
+<p class="footer-note">Figure 6.11 – Search Functionality</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Delete Confirmation]<br>
+    JavaScript confirm dialog: "Delete this user?"</div>
+</div>
+<p class="footer-note">Figure 6.12 – Delete Confirmation Dialog</p>
+
+<div class="screenshot-box">
+    <div class="placeholder-text">[Screenshot: Audit Log Search]<br>
+    Search bar with category filter and date range picker</div>
+</div>
+<p class="footer-note">Figure 6.13 – Audit Log Search</p>
+
+<h3>Source Code</h3>
+
+<h4>Search Functionality</h4>
+<pre>
+// resources/views/users/index.blade.php
+// Front-end search form
+&lt;form action="{{ route('users.index') }}" method="GET"&gt;
+    &lt;input type="text" name="search"
+        value="{{ request('search') }}"
+        placeholder="Search by name, email, or username..."
+        onchange="this.form.submit()"&gt;
+&lt;/form&gt;
+
+// Back-end search handling (in UserController@index)
+if ($request->search) {
+    $search = $request->search;
+    $query->where(function ($q) use ($search) {
+        $q->where('full_name', 'like', "%{$search}%")
+          ->orWhere('username', 'like', "%{$search}%")
+          ->orWhere('email', 'like', "%{$search}%");
+    });
+}
+
+if ($request->role) {
+    $query->where('role', $request->role);
+}
+</pre>
+<p><strong>Explanation:</strong> The search functionality operates through a GET form that submits to the same page. The search term is passed as a query parameter. The back-end searches across three columns (full_name, username, email) using SQL LIKE queries. An optional role drop-down filter can be combined with the text search. The search term persists in the input field after submission via the <code>request('search')</code> helper.</p>
+
+<h4>Delete User</h4>
+<pre>
+// resources/views/users/index.blade.php
+// Delete button with confirmation
+&lt;form action="{{ route('users.destroy', $user) }}" method="POST"&gt;
+    @csrf
+    @method('DELETE')
+    &lt;button type="submit" class="bg-red-50 hover:bg-red-100 text-red-500 ..."
+        onclick="return confirm('Delete this user?')"&gt;
+        &lt;svg&gt;...&lt;/svg&gt;
+    &lt;/button&gt;
+&lt;/form&gt;
+
+// App\Http\Controllers\UserController.php
+public function destroy(User $user)
+{
+    $name = $user->full_name;
+    $user->delete();
+
+    AuditLog::log('user.deleted', 'Deleted user: ' . $name);
+    return redirect()->route('users.index')
+        ->with('success', 'User deleted successfully!');
+}
+</pre>
+<p><strong>Explanation:</strong> The delete operation uses Laravel's route-model binding to identify the user. A JavaScript confirm dialog prevents accidental clicks. The database deletion cascades to the user's votes (ON DELETE CASCADE) and sets audit_log user_id references to NULL (ON DELETE SET NULL). An audit log entry records the deletion with the user's name for accountability.</p>
+
+<h4>Delete Election</h4>
+<pre>
+// App\Http\Controllers\ElectionController.php
+public function destroy(Election $election)
+{
+    $title = $election->title;
+    $election->delete();
+
+    AuditLog::log('election.deleted', 'Deleted election: ' . $title);
+    return redirect()->route('elections.index')
+        ->with('success', 'Election deleted successfully!');
+}
+</pre>
+<p><strong>Explanation:</strong> Deleting an election triggers a cascade through the foreign key relationships: all associated positions are deleted, which cascades to their candidates, and all votes for that election are also deleted. The many-to-many pivot records in election_program are cleaned up automatically. This ensures no orphan records remain.</p>
+
+<h4>Audit Log Search and Filter</h4>
+<pre>
+// App\Http\Controllers\AuditLogController.php
+public function index(Request $request)
+{
+    $query = AuditLog::with('user');
+
+    if ($request->search) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('description', 'like', "%{$search}%")
+              ->orWhere('action', 'like', "%{$search}%");
+        });
+    }
+
+    if ($request->category) {
+        $query->where('action', 'like', $request->category . '%');
+    }
+
+    if ($request->date_from) {
+        $query->whereDate('created_at', '>=', $request->date_from);
+    }
+
+    if ($request->date_to) {
+        $query->whereDate('created_at', '<=', $request->date_to);
+    }
+
+    $logs = $query->orderBy('created_at', 'desc')
+        ->paginate(50);
+
+    $categories = AuditLog::select('action')
+        ->distinct()
+        ->get()
+        ->pluck('action')
+        ->map(fn($a) => explode('.', $a)[0])
+        ->unique()
+        ->values();
+
+    return view('audit-logs', compact('logs', 'categories'));
+}
+</pre>
+<p><strong>Explanation:</strong> The audit log search supports text search (description and action), category filtering (by action prefix, e.g., "user" matches "user.created", "user.updated"), and date range filtering. Results are paginated at 50 entries per page with newest entries first. Categories are dynamically extracted from distinct action prefixes.</p>
+
+<h4>Search and Delete Workflow Summary</h4>
+
+<p><strong>Search Process:</strong></p>
+<ol>
+    <li>User types a keyword and/or selects a filter on the search form.</li>
+    <li>Browser sends a GET request with query parameters.</li>
+    <li>Controller applies LIKE-based WHERE conditions to the database query.</li>
+    <li>Results are retrieved, ordered, and passed to the view.</li>
+    <li>The view renders the filtered results in a table.</li>
+</ol>
+
+<p><strong>Delete Process:</strong></p>
+<ol>
+    <li>User clicks the Delete button on a record.</li>
+    <li>A JavaScript confirm() dialog asks for confirmation.</li>
+    <li>On confirmation, the browser sends a POST request with DELETE method spoofing.</li>
+    <li>Laravel's route-model binding identifies the target record.</li>
+    <li>The controller calls the model's delete() method.</li>
+    <li>Database foreign key constraints handle cascade or set-null operations on related records.</li>
+    <li>An audit log entry is created to record the deletion.</li>
+    <li>The user is redirected with a success message.</li>
+</ol>
+</div>
+
+</body>
+</html>

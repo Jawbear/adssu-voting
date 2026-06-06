@@ -77,14 +77,9 @@
 
                     <div x-show="!streamActive && !loadingCamera && !matched && !modelsLoaded" class="text-center p-8">
                         <div class="w-12 h-12 border-3 border-brand-400 border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
-                        <p class="text-gray-400 text-sm font-medium" x-text="
-                            loadProgress === 1 ? 'Loading face detection...' :
-                            loadProgress === 2 ? 'Loading face landmarks...' :
-                            loadProgress === 3 ? 'Loading face recognition (6 MB)...' :
-                            'Initializing...'
-                        "></p>
+                        <p class="text-gray-400 text-sm font-medium">Loading face detection...</p>
                         <div class="mt-3 mx-auto max-w-[180px] bg-gray-700 rounded-full h-1.5 overflow-hidden">
-                            <div class="h-full bg-brand-400 rounded-full transition-all duration-500" :style="'width: ' + ((loadProgress / 4) * 100) + '%'"></div>
+                            <div class="h-full bg-brand-400 rounded-full transition-all duration-500" :style="'width: ' + (loadProgress === 1 ? '25%' : '100%')"></div>
                         </div>
                     </div>
 
@@ -197,23 +192,16 @@
                     try {
                         this.loadProgress = 1;
                         const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
-                        await Promise.all([
-                            faceapi.nets.tinyFaceDetector.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 2) this.loadProgress = 2; }),
-                            faceapi.nets.faceLandmark68Net.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 3) this.loadProgress = 3; }),
-                            faceapi.nets.faceRecognitionNet.loadFromUri(modelPath)
-                                .then(() => { if (this.loadProgress < 4) this.loadProgress = 4; }),
-                        ]);
-
+                        await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
+                        this.loadProgress = 4;
                         this.modelsLoaded = true;
 
-                        // Warmup: compile ALL shaders
+                        // Warmup: compile WebGL shader
                         setTimeout(() => {
                             try {
                                 const w = document.createElement('canvas');
                                 w.width = 64; w.height = 64;
-                                faceapi.detectSingleFace(w).withFaceLandmarks().withFaceDescriptor();
+                                faceapi.detectSingleFace(w);
                             } catch (_) {}
                         }, 100);
                     } catch (e) {
@@ -309,37 +297,16 @@
                             return;
                         }
 
-                        // Multi-frame: average 3 descriptors for accuracy
-                        const opts = new faceapi.TinyFaceDetectorOptions({ inputSize: 640, scoreThreshold: 0.5 });
-                        const descriptors = [];
-                        for (let attempt = 0; attempt < 3; attempt++) {
-                            const c = document.createElement('canvas');
-                            c.width = 640; c.height = 480;
-                            c.getContext('2d').drawImage(video, 0, 0, 640, 480);
-                            const r = await faceapi.detectSingleFace(c, opts)
-                                .withFaceLandmarks()
-                                .withFaceDescriptor();
-                            if (r && r.descriptor) descriptors.push(Array.from(r.descriptor));
-                            if (attempt < 2) await new Promise(r => setTimeout(r, 100));
-                        }
-                        if (descriptors.length < 2) {
-                            this.consecutiveFails++;
-                            if (this.consecutiveFails >= 5) {
-                                this.scanningTimeout = true; this.scanning = false;
-                            } else {
-                                requestAnimationFrame(() => this.startFastScan());
-                            }
-                            return;
-                        }
-                        const avg = new Array(128).fill(0);
-                        for (const d of descriptors) {
-                            for (let i = 0; i < 128; i++) avg[i] += d[i];
-                        }
-                        for (let i = 0; i < 128; i++) avg[i] /= descriptors.length;
+                        // Capture frame and send to server for AWS Rekognition
+                        const c = document.createElement('canvas');
+                        c.width = 640; c.height = 480;
+                        c.getContext('2d').drawImage(video, 0, 0, 640, 480);
+                        const imageData = c.toDataURL('image/jpeg', 0.85);
+
                         const response = await fetch('{{ route('login.face.verify') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ embedding: avg })
+                            body: JSON.stringify({ image: imageData })
                         });
 
                         const data = await response.json();

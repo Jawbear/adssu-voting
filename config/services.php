@@ -35,4 +35,11 @@ return [
         'redirect' => env('GOOGLE_REDIRECT_URL'),
     ],
 
+    'aws' => [
+        'key' => env('AWS_ACCESS_KEY_ID'),
+        'secret' => env('AWS_SECRET_ACCESS_KEY'),
+        'region' => env('AWS_DEFAULT_REGION', 'ap-southeast-1'),
+        'rekognition_collection' => env('AWS_REKOGNITION_COLLECTION', 'adssu-faces'),
+    ],
+
 ];

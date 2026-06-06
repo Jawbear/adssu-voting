@@ -102,11 +102,8 @@ class FaceAuthController extends Controller
         }
 
         if ($user->face_embedding) {
-            $stored = json_decode($user->face_embedding, true);
-            if (is_array($stored) && count($stored) >= 256) {
-                session()->forget(['login_user_id', 'login_step', 'login_email']);
-                return redirect()->route('login')->withErrors(['login' => 'Please re-register your face for the new improved face recognition system. Contact support if you need assistance.']);
-            }
+            session()->forget(['login_user_id', 'login_step', 'login_email']);
+            return redirect()->route('login')->withErrors(['login' => 'Please re-register your face. The system has been upgraded to AWS Rekognition for higher accuracy and security.']);
         }
 
         return view('auth.face-verify');
@@ -128,28 +125,16 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'User not found.'], 422);
         }
 
-        if ($user->aws_face_id) {
-            $match = $this->aws->searchFace($request->image, 90.0);
-            if (!$match) {
-                return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
-            }
-
-            AuditLog::log('auth.face_verified', 'Face verification successful via AWS Rekognition (similarity: ' . round($match['similarity'], 1) . '%)', $user);
-
-        } elseif ($user->face_embedding) {
-            $request->merge(['embedding' => json_decode($request->image, true) ?? []]);
-            $request->validate(['embedding' => 'required|array']);
-            $currentEmbedding = $request->embedding;
-
-            if (!$this->faceService->compareEmbeddings($user->face_embedding, $currentEmbedding)) {
-                return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
-            }
-
-            AuditLog::log('auth.face_verified', 'Face verification successful (legacy)', $user);
-
-        } else {
-            return response()->json(['success' => false, 'message' => 'No face registered.'], 422);
+        if (!$user->aws_face_id) {
+            return response()->json(['success' => false, 'message' => 'No face registered. Please re-register your face.'], 422);
         }
+
+        $match = $this->aws->searchFace($request->image, 90.0);
+        if (!$match) {
+            return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
+        }
+
+        AuditLog::log('auth.face_verified', 'Face verification successful via AWS Rekognition (similarity: ' . round($match['similarity'], 1) . '%)', $user);
 
         session()->forget(['login_user_id', 'login_step', 'login_email']);
 

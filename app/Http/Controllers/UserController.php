@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Models\Program;
 use App\Models\AuditLog;
+use App\Services\AwsRekognitionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -103,6 +104,15 @@ class UserController extends Controller
     public function destroy(User $user)
     {
         $name = $user->full_name;
+
+        if ($user->aws_face_id) {
+            try {
+                app(AwsRekognitionService::class)->deleteFace($user->aws_face_id);
+            } catch (\Exception $e) {
+                \Illuminate\Support\Facades\Log::warning('Failed to delete AWS Rekognition face: ' . $e->getMessage());
+            }
+        }
+
         $user->delete();
 
         AuditLog::log('user.deleted', 'Deleted user: ' . $name);

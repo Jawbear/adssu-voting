@@ -71,7 +71,7 @@ class ProfileController extends Controller
 
         OtpVerification::create([
             'email' => $user->email,
-            'otp' => $otp,
+            'otp' => Hash::make($otp),
             'form_data' => json_encode(['type' => 'password_change', 'user_id' => $user->id]),
             'expires_at' => $expiresAt,
         ]);
@@ -102,7 +102,7 @@ class ProfileController extends Controller
             return response()->json(['success' => false, 'message' => 'Code has expired. Please try again.']);
         }
 
-        if ($record->otp !== $request->otp) {
+        if (!Hash::check($request->otp, $record->otp)) {
             return response()->json(['success' => false, 'message' => 'Invalid verification code.']);
         }
 
@@ -125,7 +125,7 @@ class ProfileController extends Controller
      */
     private function sendOtpEmail(string $toEmail, string $fullName, string $otp)
     {
-        $apiKey = env('BREVO_API_KEY');
+        $apiKey = config('services.brevo.key');
         if (!$apiKey) {
             return 'Mail service not configured.';
         }
@@ -138,8 +138,8 @@ class ProfileController extends Controller
                 'Content-Type' => 'application/json',
             ])->post('https://api.brevo.com/v3/smtp/email', [
                 'sender' => [
-                    'name' => env('MAIL_FROM_NAME', 'ADSSU Voting System'),
-                    'email' => env('MAIL_FROM_ADDRESS', 'joverarocha@gmail.com'),
+                    'name' => config('mail.from.name', 'ADSSU Voting System'),
+                    'email' => config('mail.from.address'),
                 ],
                 'to' => [['email' => $toEmail, 'name' => $fullName]],
                 'subject' => 'Your ADSSU Voting System Verification Code',

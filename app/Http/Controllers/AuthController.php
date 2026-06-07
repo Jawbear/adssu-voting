@@ -38,9 +38,10 @@ class AuthController extends Controller
 
         if ($user) {
             // Check if this is a Google-only account
+            // (generic message to prevent user enumeration)
             if ($user->google_id && !Hash::check($request->password, $user->password)) {
                 return back()->withErrors([
-                    'login' => 'This account uses Google Sign-In. Please click "Sign in with Google" below.'
+                    'login' => 'Invalid username or password'
                 ])->withInput();
             }
 
@@ -109,11 +110,13 @@ class AuthController extends Controller
         // Remove any previous OTP for this email
         OtpVerification::where('email', $request->email)->delete();
 
-        // Store OTP + form data
+        // Store password in session (never in DB), hash OTP
+        session(['reg_password' => $request->password]);
+
         OtpVerification::create([
             'email' => $request->email,
-            'otp' => $otp,
-            'form_data' => json_encode($request->only(['username', 'password', 'full_name', 'email', 'student_id', 'program_id'])),
+            'otp' => Hash::make($otp),
+            'form_data' => json_encode($request->only(['username', 'full_name', 'email', 'student_id', 'program_id'])),
             'expires_at' => $expiresAt,
         ]);
 
@@ -168,12 +171,18 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
         }
 
-        if ($record->otp !== $request->otp) {
+        if (!Hash::check($request->otp, $record->otp)) {
             return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
         }
 
         // OTP is valid — don't create user yet, store data for face registration step
         $formData = $record->getFormData();
+
+        // Restore password from session (stored there during register(), not in DB)
+        if (session()->has('reg_password')) {
+            $formData['password'] = session('reg_password');
+            session()->forget('reg_password');
+        }
 
         $record->delete();
         session()->forget(['otp_email', 'otp_expires_at']);
@@ -205,7 +214,7 @@ class AuthController extends Controller
         $expiresAt = now()->addMinutes(10);
 
         $record->update([
-            'otp' => $otp,
+            'otp' => Hash::make($otp),
             'expires_at' => $expiresAt,
         ]);
 
@@ -226,7 +235,7 @@ class AuthController extends Controller
      */
     private function sendOtpEmail(string $toEmail, string $fullName, string $otp)
     {
-        $apiKey = env('BREVO_API_KEY');
+        $apiKey = config('services.brevo.key');
         if (!$apiKey) {
             Log::error('BREVO_API_KEY not set');
             return 'Mail service not configured. Please contact admin.';
@@ -243,8 +252,8 @@ class AuthController extends Controller
                 'Content-Type' => 'application/json',
             ])->post('https://api.brevo.com/v3/smtp/email', [
                 'sender' => [
-                    'name' => env('MAIL_FROM_NAME', 'ADSSU Voting System'),
-                    'email' => env('MAIL_FROM_ADDRESS', 'joverarocha@gmail.com'),
+                    'name' => config('mail.from.name', 'ADSSU Voting System'),
+                    'email' => config('mail.from.address'),
                 ],
                 'to' => [
                     ['email' => $toEmail, 'name' => $fullName],
@@ -286,7 +295,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
         if (!$user) {
-            return back()->withErrors(['email' => 'No account found with that email address.'])->withInput();
+            return back()->withErrors(['email' => 'If the account exists, a reset link has been sent.'])->withInput();
         }
 
         // Generate 6-digit OTP
@@ -299,7 +308,7 @@ class AuthController extends Controller
         // Store OTP with password_reset type
         OtpVerification::create([
             'email' => $request->email,
-            'otp' => $otp,
+            'otp' => Hash::make($otp),
             'form_data' => json_encode(['type' => 'password_reset', 'user_id' => $user->id]),
             'expires_at' => $expiresAt,
         ]);
@@ -355,7 +364,7 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
         }
 
-        if ($record->otp !== $request->otp) {
+        if (!Hash::check($request->otp, $record->otp)) {
             return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
         }
 
@@ -395,7 +404,7 @@ class AuthController extends Controller
         $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expiresAt = now()->addMinutes(10);
 
-        $record->update(['otp' => $otp, 'expires_at' => $expiresAt]);
+        $record->update(['otp' => Hash::make($otp), 'expires_at' => $expiresAt]);
 
         $mailResult = $this->sendOtpEmail($email, $user->full_name ?? 'Student', $otp);
         if ($mailResult !== true) {
@@ -507,7 +516,7 @@ class AuthController extends Controller
         // Store Google user data + OTP
         OtpVerification::create([
             'email' => $email,
-            'otp' => $otp,
+            'otp' => Hash::make($otp),
             'form_data' => json_encode([
                 'type' => 'google_signup',
                 'google_id' => $googleUser->getId(),
@@ -566,7 +575,7 @@ class AuthController extends Controller
             return back()->withErrors(['otp' => 'Verification code has expired. Please resend a new one.']);
         }
 
-        if ($record->otp !== $request->otp) {
+        if (!Hash::check($request->otp, $record->otp)) {
             return back()->withErrors(['otp' => 'Invalid verification code. Please try again.']);
         }
 
@@ -602,7 +611,7 @@ class AuthController extends Controller
         $otp = str_pad(random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $expiresAt = now()->addMinutes(10);
 
-        $record->update(['otp' => $otp, 'expires_at' => $expiresAt]);
+        $record->update(['otp' => Hash::make($otp), 'expires_at' => $expiresAt]);
 
         $mailResult = $this->sendOtpEmail($email, $formData['full_name'] ?? 'Student', $otp);
         if ($mailResult !== true) {

@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\AuditLog;
-use App\Services\FaceRecognitionService;
 use App\Services\AwsRekognitionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,7 +14,6 @@ use Illuminate\Support\Str;
 class FaceAuthController extends Controller
 {
     public function __construct(
-        protected FaceRecognitionService $faceService,
         protected AwsRekognitionService $aws
     ) {}
 
@@ -101,9 +99,14 @@ class FaceAuthController extends Controller
             return redirect()->route('login')->withErrors(['login' => 'No face registered. Please contact support.']);
         }
 
-        if ($user->face_embedding) {
+        if ($user->face_embedding && !$user->aws_face_id) {
+            // Legacy face_embedding users — allow login without face while prompting re-registration
             session()->forget(['login_user_id', 'login_step', 'login_email']);
-            return redirect()->route('login')->withErrors(['login' => 'Please re-register your face. The system has been upgraded to AWS Rekognition for higher accuracy and security.']);
+            Auth::login($user);
+            $token = Str::random(60);
+            $user->update(['session_token' => $token]);
+            session(['session_token' => $token]);
+            return redirect()->route('dashboard')->with('info', 'Your face data needs re-registration with the upgraded system. Please contact an administrator.');
         }
 
         return view('auth.face-verify');
@@ -132,6 +135,12 @@ class FaceAuthController extends Controller
         $match = $this->aws->searchFace($request->image, 90.0);
         if (!$match) {
             return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
+        }
+
+        // Confirm the matched face actually belongs to this user
+        if ($match['face_id'] !== $user->aws_face_id) {
+            Log::warning('FaceAuth: matched face ' . $match['face_id'] . ' does not match user ' . $user->id . '\'s registered face ' . $user->aws_face_id);
+            return response()->json(['success' => false, 'message' => 'Face does not match your registered face. Please try again.']);
         }
 
         AuditLog::log('auth.face_verified', 'Face verification successful via AWS Rekognition (similarity: ' . round($match['similarity'], 1) . '%)', $user);

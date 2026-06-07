@@ -8,6 +8,7 @@ use App\Models\AuditLog;
 use App\Services\AwsRekognitionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class UserController extends Controller
 {
@@ -103,13 +104,16 @@ class UserController extends Controller
 
     public function destroy(User $user)
     {
+        if ($user->id === auth()->id()) {
+            return redirect()->route('users.index')->withErrors(['error' => 'You cannot delete your own account.']);
+        }
+
         $name = $user->full_name;
 
         if ($user->aws_face_id) {
-            try {
-                app(AwsRekognitionService::class)->deleteFace($user->aws_face_id);
-            } catch (\Exception $e) {
-                \Illuminate\Support\Facades\Log::warning('Failed to delete AWS Rekognition face: ' . $e->getMessage());
+            $deleted = app(AwsRekognitionService::class)->deleteFace($user->aws_face_id);
+            if (!$deleted) {
+                Log::warning('Failed to delete AWS Rekognition face for user: ' . $user->id);
             }
         }
 

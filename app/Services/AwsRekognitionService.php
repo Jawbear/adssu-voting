@@ -107,7 +107,7 @@ class AwsRekognitionService
         }
     }
 
-    public function deleteFace(string $faceId): void
+    public function deleteFace(string $faceId): bool
     {
         try {
             $this->client->deleteFaces([
@@ -115,8 +115,10 @@ class AwsRekognitionService
                 'FaceIds' => [$faceId],
             ]);
             Log::info('AWS Rekognition: Deleted face: ' . $faceId);
+            return true;
         } catch (\Aws\Exception\AwsException $e) {
             Log::error('AWS Rekognition: DeleteFaces error: ' . $e->getMessage());
+            return false;
         }
     }
 

@@ -37,39 +37,39 @@
         <div class="absolute inset-0 bg-brand-900/60 backdrop-blur-[2px]"></div>
     </div>
 
-    <div x-data="faceVerify()" class="relative z-10 w-full max-w-lg md:max-w-xl lg:max-w-2xl fade-up px-2 sm:px-0">
+    <div x-data="faceVerify()" class="relative z-10 w-full max-w-lg md:max-w-lg lg:max-w-xl fade-up px-2 sm:px-0">
         <div class="bg-white/95 backdrop-blur-2xl rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden border border-white/50">
 
-            <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-4 sm:px-6 py-4 sm:py-5 text-center relative">
+            <div class="bg-gradient-to-br from-brand-700 via-brand-600 to-brand-800 px-4 py-3 sm:py-4 text-center relative">
                 <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMSIgZmlsbD0icmdiYSgyNTUsMjU1LDI1NSwwLjA0KSIvPjwvc3ZnPg==')]"></div>
                 <div class="relative">
-                    <div class="w-16 h-16 mx-auto mb-2.5 bg-white/10 rounded-full backdrop-blur border-2 border-gold-400/40 flex items-center justify-center">
-                        <svg class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 mx-auto mb-1.5 bg-white/10 rounded-full backdrop-blur border-2 border-gold-400/40 flex items-center justify-center">
+                        <svg class="w-6 h-6 sm:w-7 sm:h-7 text-gold-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                     </div>
-                    <h2 class="text-gold-400 font-extrabold text-sm tracking-[0.15em] uppercase">ADSSU</h2>
-                    <h1 class="text-white font-bold text-lg mt-0.5">Face Verification</h1>
+                    <h2 class="text-gold-400 font-extrabold text-[10px] sm:text-xs tracking-[0.15em] uppercase">ADSSU</h2>
+                    <h1 class="text-white font-bold text-sm sm:text-base mt-0.5">Face Verification</h1>
                 </div>
             </div>
 
-            <div class="px-4 sm:px-6 py-4 sm:py-6">
-                <div class="flex items-center justify-center gap-1.5 sm:gap-2 mb-4 sm:mb-6">
-                    <div class="flex items-center gap-1 sm:gap-1.5">
-                        <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold">✓</span>
-                        <span class="text-gray-600 text-[10px] sm:text-xs font-semibold">Password</span>
+            <div class="px-3 sm:px-4 py-3 sm:py-4">
+                <div class="flex items-center justify-center gap-1.5 mb-3">
+                    <div class="flex items-center gap-1">
+                        <span class="w-5 h-5 sm:w-6 sm:h-6 bg-brand-500 text-white rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-bold">✓</span>
+                        <span class="text-gray-600 text-[9px] sm:text-[10px] font-semibold">Password</span>
                     </div>
-                    <div class="w-6 sm:w-10 h-px bg-gradient-to-r from-brand-400 to-gray-300"></div>
-                    <div class="flex items-center gap-1 sm:gap-1.5">
-                        <span class="w-6 h-6 sm:w-7 sm:h-7 bg-brand-500 text-white rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold">2</span>
-                        <span class="text-brand-700 text-[10px] sm:text-xs font-bold">Face Scan</span>
+                    <div class="w-5 sm:w-8 h-px bg-gradient-to-r from-brand-400 to-gray-300"></div>
+                    <div class="flex items-center gap-1">
+                        <span class="w-5 h-5 sm:w-6 sm:h-6 bg-brand-500 text-white rounded-full flex items-center justify-center text-[9px] sm:text-[10px] font-bold">2</span>
+                        <span class="text-brand-700 text-[9px] sm:text-[10px] font-bold">Face Scan</span>
                     </div>
                 </div>
 
-                <div id="error-msg" class="bg-red-50 text-red-700 rounded-xl px-4 py-3 mb-4 text-sm font-semibold flex items-center gap-2.5 border border-red-100 hidden">
+                <div id="error-msg" class="bg-red-50 text-red-700 rounded-lg px-3 py-2 mb-3 text-xs font-semibold flex items-center gap-2 border border-red-100 hidden">
                     <div class="w-6 h-6 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0 text-xs">!</div>
                     <span id="error-text"></span>
                 </div>
 
-                <div class="relative bg-gray-900 rounded-xl sm:rounded-2xl overflow-hidden aspect-[3/4] sm:aspect-[4/3] mb-4 sm:mb-5 flex items-center justify-center shadow-xl max-h-[70vh] sm:max-h-none">
+                <div class="relative bg-gray-900 rounded-lg sm:rounded-xl overflow-hidden aspect-[3/4] sm:aspect-[4/3] lg:aspect-[16/9] mb-3 flex items-center justify-center shadow-xl max-h-[65vh] sm:max-h-[55vh]">
 
                     <video id="video" autoplay playsinline muted
                         class="w-full h-full object-cover"
@@ -141,30 +141,30 @@
 
                 <canvas id="canvas"></canvas>
 
-                <div class="space-y-2.5 sm:space-y-3">
+                <div class="space-y-2">
                     <button x-show="!streamActive && !loadingCamera && !matched && modelsLoaded" @click="startCamera()"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-lg sm:rounded-xl py-2.5 sm:py-3 font-bold text-[10px] sm:text-xs hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 flex items-center justify-center gap-2">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         Allow Camera & Start
                     </button>
 
                     <button x-show="scanningTimeout" @click="retry()"
-                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-xl sm:rounded-2xl py-3 sm:py-3.5 font-bold text-xs sm:text-sm hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 sm:gap-2.5">
-                        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white rounded-lg sm:rounded-xl py-2.5 sm:py-3 font-bold text-[10px] sm:text-xs hover:from-brand-700 hover:to-brand-800 transition-all shadow-lg shadow-brand-600/25 hover:shadow-brand-600/40 flex items-center justify-center gap-2">
+                        <svg class="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="right" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                         Try Again
                     </button>
                 </div>
 
-                <div class="mt-4 sm:mt-6 pt-3 sm:pt-4 border-t border-gray-100 text-center">
-                    <a href="{{ route('login') }}" class="text-gray-500 text-xs sm:text-sm font-semibold hover:text-red-600 transition flex items-center justify-center gap-1">
-                        <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="right" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
+                <div class="mt-3 pt-2 border-t border-gray-100 text-center">
+                    <a href="{{ route('login') }}" class="text-gray-500 text-[9px] sm:text-[10px] font-semibold hover:text-red-600 transition flex items-center justify-center gap-1">
+                        <svg class="w-2.5 h-2.5 sm:w-3 sm:h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="right" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/></svg>
                         Cancel & back to login
                     </a>
                 </div>
             </div>
         </div>
 
-        <p class="text-center text-white/50 text-xs mt-5 font-medium">
+        <p class="text-center text-white/50 text-[9px] sm:text-[10px] mt-3 font-medium">
             &copy; {{ date('Y') }} Agusan Del Sur State University
         </p>
     </div>

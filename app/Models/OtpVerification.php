@@ -8,11 +8,13 @@ class OtpVerification extends Model
 {
     public $timestamps = false;
 
-    protected $fillable = ['email', 'otp', 'form_data', 'expires_at'];
+    protected $fillable = ['email', 'otp', 'form_data', 'expires_at', 'attempts'];
 
     protected $casts = [
         'expires_at' => 'datetime',
         'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+        'attempts' => 'integer',
     ];
 
     /**

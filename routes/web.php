@@ -17,40 +17,34 @@ Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/register/verify-otp', [AuthController::class, 'showOtpForm'])->name('register.otp');
-    Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp'])->name('register.verifyOtp');
-    Route::post('/register/resend-otp', [AuthController::class, 'resendOtp'])->name('register.resendOtp');
 
     // Face registration (after OTP verified)
     Route::get('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'showRegisterForm'])->name('register.face');
     Route::post('/register/face', [\App\Http\Controllers\FaceAuthController::class, 'register'])->name('register.face.store');
 
-
     // Forgot Password
     Route::get('/forgot-password', [AuthController::class, 'showForgotPassword'])->name('password.forgot');
-    Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->name('password.sendOtp');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetOtp'])->middleware('throttle:3,10')->name('password.sendOtp');
     Route::get('/reset-password', [AuthController::class, 'showResetPassword'])->name('password.showReset');
     Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.reset');
-    Route::post('/reset-password/resend-otp', [AuthController::class, 'resendResetOtp'])->name('password.resendOtp');
+    Route::post('/reset-password/resend-otp', [AuthController::class, 'resendResetOtp'])->middleware('throttle:3,10')->name('password.resendOtp');
 
     // Login face step (Step 2 for voters with face registered)
     Route::get('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'showVerifyForm'])->name('login.face');
     Route::post('/login/face', [\App\Http\Controllers\FaceAuthController::class, 'verify'])->name('login.face.verify');
+
+    // Rate-limited OTP routes
+    Route::post('/register/resend-otp', [AuthController::class, 'resendOtp'])->middleware('throttle:3,10')->name('register.resendOtp');
+    Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp'])->middleware('throttle:10,10')->name('register.verifyOtp');
+    Route::get('/auth/google/verify-otp', [AuthController::class, 'showGoogleOtpForm'])->name('google.otp');
+    Route::post('/auth/google/verify-otp', [AuthController::class, 'verifyGoogleOtp'])->middleware('throttle:10,10')->name('google.verifyOtp');
+    Route::post('/auth/google/resend-otp', [AuthController::class, 'resendGoogleOtp'])->middleware('throttle:3,10')->name('google.resendOtp');
 
     // Google OAuth (students auto-register via Google)
     Route::get('/auth/google', [AuthController::class, 'redirectToGoogle'])->name('google.redirect');
     Route::get('/auth/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
     Route::get('/access-denied', [AuthController::class, 'accessDenied'])->name('google.denied');
 
-    // Google sign-up OTP verification
-    Route::get('/auth/google/verify-otp', [AuthController::class, 'showGoogleOtpForm'])->name('google.otp');
-    Route::post('/auth/google/verify-otp', [AuthController::class, 'verifyGoogleOtp'])->name('google.verifyOtp');
-    Route::post('/auth/google/resend-otp', [AuthController::class, 'resendGoogleOtp'])->name('google.resendOtp');
-});
-
-// Temporary: Seed elections (remove after use)
-Route::get('/seed-elections-x9k2m', function () {
-    (new \Database\Seeders\ElectionSeeder())->run();
-    return 'Seeded 10 elections with positions and candidates!';
 });
 
 // Public verification route

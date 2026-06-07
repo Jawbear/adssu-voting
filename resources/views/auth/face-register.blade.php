@@ -307,6 +307,10 @@
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
                                     this.faceStuck = true;
                                 }
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 20000) {
+                                    this.captureReady = true;
+                                    this.hideError();
+                                }
                             } else if (stableFrames >= 5) {
                                 this.captureReady = true;
                                 this.hideError();
@@ -331,7 +335,7 @@
                         const rightEye = landmarks.getRightEye();
                         const ear = (this.eyeAR(leftEye) + this.eyeAR(rightEye)) / 2;
 
-                        if (ear < 0.18) {
+                        if (ear < 0.22) {
                             if (!this.blinkStarted) {
                                 this.blinkStarted = Date.now();
                             } else if (Date.now() - this.blinkStarted > 120) {

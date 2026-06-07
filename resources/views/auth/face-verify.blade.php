@@ -195,10 +195,8 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
-                livenessPassed: false,
-                minW: null,
-                maxW: null,
                 faceStuck: false,
+                whiteBgDetected: false,
 
                 init() {
                     this._loadModels();
@@ -235,9 +233,7 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
-                    this.livenessPassed = false;
-                    this.minW = null;
-                    this.maxW = null;
+                    this.whiteBgDetected = false;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -289,14 +285,32 @@
                             this.noFaceDetected = false;
                             stableFrames++;
 
-                            const w = result.detection.box.width;
-                            if (this.minW === null || w < this.minW) this.minW = w;
-                            if (this.maxW === null || w > this.maxW) this.maxW = w;
-                            if (this.maxW / this.minW > 1.03) {
-                                this.livenessPassed = true;
+                            const box = result.detection.box;
+                            const ctx = canvas.getContext('2d');
+
+                            const pts = [
+                                {x: box.x + box.width/2, y: Math.max(0, box.y - 8)},
+                                {x: box.x + box.width/2, y: Math.min(canvas.height, box.y + box.height + 8)},
+                                {x: Math.max(0, box.x - 8), y: box.y + box.height/2},
+                                {x: Math.min(canvas.width, box.x + box.width + 8), y: box.y + box.height/2},
+                            ];
+                            let whitePts = 0;
+                            for (const p of pts) {
+                                const px = ctx.getImageData(p.x, p.y, 1, 1).data;
+                                if (px[0] > 235 && px[1] > 235 && px[2] > 235) whitePts++;
+                            }
+                            if (whitePts >= 3) {
+                                this.whiteBgDetected = true;
                             }
 
-                            if (this.livenessPassed && stableFrames >= 5) {
+                            if (this.whiteBgDetected) {
+                                this.showError('White background detected - printed photos are not allowed. Use your actual face.');
+                                this.scanningTimeout = true;
+                                this.scanning = false;
+                                return;
+                            }
+
+                            if (stableFrames >= 5) {
                                 this.verifyFace(canvas);
                                 return;
                             }
@@ -365,9 +379,7 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
-                    this.livenessPassed = false;
-                    this.minW = null;
-                    this.maxW = null;
+                    this.whiteBgDetected = false;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

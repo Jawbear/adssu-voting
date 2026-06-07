@@ -138,10 +138,10 @@
                         </div>
                     </div>
 
-                    <div x-show="movementPrompt" x-cloak
+                    <div x-show="proximityPrompt" x-cloak
                         class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
                         <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
-                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold" x-text="hasLookedLeft && hasLookedRight ? 'Liveness verified!' : (!hasLookedLeft ? 'Turn your head slightly left' : 'Now turn your head slightly right')"></span>
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold" x-text="livenessPassed ? 'Liveness verified!' : 'Lean your face slightly closer to the camera'"></span>
                         </div>
                     </div>
 
@@ -152,7 +152,7 @@
                                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                             </div>
                             <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
-                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Turn your head slightly left and right to verify liveness. If the issue persists, contact your election administrator.</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Lean slightly closer to the camera to verify liveness. If the issue persists, contact your election administrator.</p>
                         </div>
                     </div>
                 </div>
@@ -203,10 +203,9 @@
                 scanningInProgress: false,
                 consecutiveFails: 0,
                 livenessPassed: false,
-                hasLookedLeft: false,
-                hasLookedRight: false,
-                initialFaceX: null,
-                movementPrompt: false,
+                minFaceWidth: null,
+                maxFaceWidth: null,
+                proximityPrompt: false,
                 faceStuck: false,
 
                 init() {
@@ -245,10 +244,9 @@
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
-                    this.hasLookedLeft = false;
-                    this.hasLookedRight = false;
-                    this.initialFaceX = null;
-                    this.movementPrompt = false;
+                    this.minFaceWidth = null;
+                    this.maxFaceWidth = null;
+                    this.proximityPrompt = false;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -302,7 +300,7 @@
                             stableFrames++;
                             if (stableFrames === 1) faceFirstSeen = Date.now();
 
-                            this.checkHeadMovement(result);
+                            this.checkProximity(result);
 
                             if (this.landmarksLoaded) {
                                 if (this.livenessPassed) {
@@ -310,7 +308,7 @@
                                     return;
                                 }
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 2000) {
-                                    this.movementPrompt = true;
+                                    this.proximityPrompt = true;
                                 }
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
                                     this.faceStuck = true;
@@ -334,22 +332,15 @@
                     requestAnimationFrame(detect);
                 },
 
-                checkHeadMovement(result) {
+                checkProximity(result) {
                     if (this.livenessPassed || this.matched) return;
 
-                    const box = result.detection.box;
-                    const centerX = box.x + box.width / 2;
+                    const width = result.detection.box.width;
 
-                    if (this.initialFaceX === null) {
-                        this.initialFaceX = centerX;
-                    }
+                    if (this.minFaceWidth === null || width < this.minFaceWidth) this.minFaceWidth = width;
+                    if (this.maxFaceWidth === null || width > this.maxFaceWidth) this.maxFaceWidth = width;
 
-                    const diff = centerX - this.initialFaceX;
-
-                    if (diff > 8) this.hasLookedLeft = true;
-                    if (diff < -8) this.hasLookedRight = true;
-
-                    if (this.hasLookedLeft && this.hasLookedRight) {
+                    if (this.maxFaceWidth / this.minFaceWidth > 1.15) {
                         this.livenessPassed = true;
                     }
                 },
@@ -409,10 +400,9 @@
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
-                    this.hasLookedLeft = false;
-                    this.hasLookedRight = false;
-                    this.initialFaceX = null;
-                    this.movementPrompt = false;
+                    this.minFaceWidth = null;
+                    this.maxFaceWidth = null;
+                    this.proximityPrompt = false;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

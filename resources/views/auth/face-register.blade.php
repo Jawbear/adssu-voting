@@ -115,11 +115,7 @@
                                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                             </div>
                             <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
-                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. If the issue persists, contact your election administrator.</p>
-                            <button @click="retake()" class="bg-brand-600 hover:bg-brand-700 text-white rounded-lg px-5 py-2 font-bold text-xs transition-all flex items-center gap-2 mx-auto">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-                                Try Again
-                            </button>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto">Make sure your face is well-lit and centered. If the issue persists, contact your election administrator.</p>
                         </div>
                     </div>
 
@@ -261,6 +257,7 @@
                 },
 
                 startBackgroundDetection() {
+                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     let stableFrames = 0;
                     let scanStart = Date.now();
                     const detect = () => {
@@ -281,7 +278,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        faceapi.detectSingleFace(canvas).then(result => {
+                        faceapi.detectSingleFace(canvas, options).then(result => {
                             if (!this.streamActive || this.captured) return;
 
                             if (!result) {

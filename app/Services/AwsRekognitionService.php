@@ -74,6 +74,18 @@ class AwsRekognitionService
         }
     }
 
+    public function indexFaces(array $imagesBase64): array
+    {
+        $faceIds = [];
+        foreach ($imagesBase64 as $image) {
+            $faceId = $this->indexFace($image);
+            if ($faceId) {
+                $faceIds[] = $faceId;
+            }
+        }
+        return $faceIds;
+    }
+
     public function searchFace(string $imageBase64, float $threshold = 90.0): ?array
     {
         $imageBytes = base64_decode($this->stripBase64Prefix($imageBase64));
@@ -115,6 +127,24 @@ class AwsRekognitionService
                 'FaceIds' => [$faceId],
             ]);
             Log::info('AWS Rekognition: Deleted face: ' . $faceId);
+            return true;
+        } catch (\Aws\Exception\AwsException $e) {
+            Log::error('AWS Rekognition: DeleteFaces error: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    public function deleteFaces(array $faceIds): bool
+    {
+        if (empty($faceIds)) {
+            return true;
+        }
+        try {
+            $this->client->deleteFaces([
+                'CollectionId' => $this->collectionId,
+                'FaceIds' => $faceIds,
+            ]);
+            Log::info('AWS Rekognition: Deleted faces: ' . implode(', ', $faceIds));
             return true;
         } catch (\Aws\Exception\AwsException $e) {
             Log::error('AWS Rekognition: DeleteFaces error: ' . $e->getMessage());

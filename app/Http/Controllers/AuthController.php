@@ -57,7 +57,7 @@ class AuthController extends Controller
                 }
 
                 // Voter with face registered → go to face verification
-                if ($user->face_embedding || $user->aws_face_id) {
+                if ($user->face_embedding || $user->hasFace()) {
                     session([
                         'login_user_id' => $user->id,
                         'login_step' => 'face',
@@ -464,7 +464,7 @@ class AuthController extends Controller
             $user->update(['avatar' => $googleUser->getAvatar()]);
 
             // If user has face registered → verify face first
-            if ($user->face_embedding || $user->aws_face_id) {
+            if ($user->face_embedding || $user->hasFace()) {
                 session([
                     'login_user_id' => $user->id,
                     'login_step' => 'face',
@@ -490,7 +490,7 @@ class AuthController extends Controller
             ]);
 
             // If user has face registered → verify face first
-            if ($user->face_embedding || $user->aws_face_id) {
+            if ($user->face_embedding || $user->hasFace()) {
                 session([
                     'login_user_id' => $user->id,
                     'login_step' => 'face',

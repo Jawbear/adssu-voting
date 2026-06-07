@@ -110,10 +110,11 @@ class UserController extends Controller
 
         $name = $user->full_name;
 
-        if ($user->aws_face_id) {
-            $deleted = app(AwsRekognitionService::class)->deleteFace($user->aws_face_id);
+        $faceIds = $user->getFaceIds();
+        if (!empty($faceIds)) {
+            $deleted = app(AwsRekognitionService::class)->deleteFaces($faceIds);
             if (!$deleted) {
-                Log::warning('Failed to delete AWS Rekognition face for user: ' . $user->id);
+                Log::warning('Failed to delete some AWS Rekognition faces for user: ' . $user->id);
             }
         }
 

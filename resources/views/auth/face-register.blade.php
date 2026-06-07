@@ -203,6 +203,7 @@
                 faceDetected: false,
                 captureReady: false,
                 imageData: null,
+                imageDataList: [],
                 blinkPassed: false,
                 blinkStarted: null,
                 blinkPrompt: false,
@@ -360,15 +361,32 @@
 
                     const video = document.getElementById('video');
                     const canvas = document.getElementById('canvas');
-                    canvas.width = video.videoWidth || 640;
-                    canvas.height = video.videoHeight || 480;
+                    const w = video.videoWidth || 640;
+                    const h = video.videoHeight || 480;
                     const ctx = canvas.getContext('2d');
-                    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                    this.imageData = canvas.toDataURL('image/jpeg', 0.85);
-                    this.captured = true;
-                    this.processing = false;
-                    this.stopStream();
+                    const captureFrame = () => {
+                        canvas.width = w;
+                        canvas.height = h;
+                        ctx.drawImage(video, 0, 0, w, h);
+                        return canvas.toDataURL('image/jpeg', 0.85);
+                    };
+
+                    // Capture 3 frames in quick succession for better matching
+                    this.imageDataList = [];
+                    setTimeout(() => {
+                        this.imageDataList.push(captureFrame());
+                        setTimeout(() => {
+                            this.imageDataList.push(captureFrame());
+                            setTimeout(() => {
+                                this.imageDataList.push(captureFrame());
+                                this.imageData = this.imageDataList[0];
+                                this.captured = true;
+                                this.processing = false;
+                                this.stopStream();
+                            }, 300);
+                        }, 300);
+                    }, 100);
                 },
 
                 stopStream() {
@@ -382,6 +400,7 @@
                     this.stopStream();
                     this.captured = false;
                     this.imageData = null;
+                    this.imageDataList = [];
                     this.faceDetected = false;
                     this.captureReady = false;
                     this.streamActive = false;
@@ -406,7 +425,7 @@
                         const response = await fetch('{{ route('register.face.store') }}', {
                             method: 'POST',
                             headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },
-                            body: JSON.stringify({ image: this.imageData })
+                            body: JSON.stringify({ images: this.imageDataList })
                         });
 
                         const data = await response.json();

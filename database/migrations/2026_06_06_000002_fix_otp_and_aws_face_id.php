@@ -1,34 +1,41 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
     public function up()
     {
-        Schema::table('otp_verifications', function (Blueprint $table) {
-            $table->string('otp', 255)->change();
-            $table->unsignedTinyInteger('attempts')->default(0)->after('otp');
-            $table->timestamp('updated_at')->nullable()->after('created_at');
-        });
+        DB::statement('ALTER TABLE otp_verifications MODIFY otp VARCHAR(255) NOT NULL');
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->string('aws_face_id')->nullable()->unique()->change();
-        });
+        if (!Schema::hasColumn('otp_verifications', 'attempts')) {
+            Schema::table('otp_verifications', function ($table) {
+                $table->unsignedTinyInteger('attempts')->default(0)->after('otp');
+                $table->timestamp('updated_at')->nullable()->after('created_at');
+            });
+        }
+
+        try {
+            DB::statement('ALTER TABLE users ADD UNIQUE INDEX users_aws_face_id_unique (aws_face_id(255))');
+        } catch (\Exception $e) {
+            // Index may already exist
+        }
     }
 
     public function down()
     {
-        Schema::table('otp_verifications', function (Blueprint $table) {
-            $table->string('otp', 6)->change();
-            $table->dropColumn('attempts');
-            $table->dropColumn('updated_at');
+        DB::statement('ALTER TABLE otp_verifications MODIFY otp VARCHAR(6) NOT NULL');
+
+        Schema::table('otp_verifications', function ($table) {
+            $table->dropColumn(['attempts', 'updated_at']);
         });
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropUnique(['aws_face_id']);
-        });
+        try {
+            DB::statement('ALTER TABLE users DROP INDEX users_aws_face_id_unique');
+        } catch (\Exception $e) {
+            // Index may not exist
+        }
     }
 };

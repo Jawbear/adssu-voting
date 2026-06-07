@@ -207,7 +207,7 @@
                 livenessPassed: false,
                 hasLookedLeft: false,
                 hasLookedRight: false,
-                initialNoseRatio: null,
+                initialFaceX: null,
                 movementPrompt: false,
                 faceStuck: false,
 
@@ -247,7 +247,7 @@
                     this.livenessPassed = false;
                     this.hasLookedLeft = false;
                     this.hasLookedRight = false;
-                    this.initialNoseRatio = null;
+                    this.initialFaceX = null;
                     this.movementPrompt = false;
                     this.faceStuck = false;
                     try {
@@ -301,7 +301,7 @@
                             stableFrames++;
                             if (stableFrames === 1) faceFirstSeen = Date.now();
 
-                            this.checkHeadMovement(canvas, result);
+                            this.checkHeadMovement(result);
 
                             if (this.landmarksLoaded) {
                                 if (this.livenessPassed) {
@@ -333,29 +333,24 @@
                     requestAnimationFrame(detect);
                 },
 
-                async checkHeadMovement(canvas, result) {
-                    try {
-                        const landmarks = await faceapi.detectFaceLandmarks(canvas, result);
-                        if (!landmarks || this.livenessPassed || this.captured) return;
+                checkHeadMovement(result) {
+                    if (this.livenessPassed || this.captured) return;
 
-                        const box = result.detection.box;
-                        const nose = landmarks.getNose();
-                        const noseCenterX = nose.reduce((s, p) => s + p.x, 0) / nose.length;
-                        const noseRatio = (noseCenterX - box.x) / box.width;
+                    const box = result.detection.box;
+                    const centerX = box.x + box.width / 2;
 
-                        if (!this.initialNoseRatio) {
-                            this.initialNoseRatio = noseRatio;
-                        }
+                    if (this.initialFaceX === null) {
+                        this.initialFaceX = centerX;
+                    }
 
-                        const diff = noseRatio - this.initialNoseRatio;
+                    const diff = centerX - this.initialFaceX;
 
-                        if (diff > 0.10) this.hasLookedLeft = true;
-                        if (diff < -0.10) this.hasLookedRight = true;
+                    if (diff > 8) this.hasLookedLeft = true;
+                    if (diff < -8) this.hasLookedRight = true;
 
-                        if (this.hasLookedLeft && this.hasLookedRight) {
-                            this.livenessPassed = true;
-                        }
-                    } catch (_) {}
+                    if (this.hasLookedLeft && this.hasLookedRight) {
+                        this.livenessPassed = true;
+                    }
                 },
 
                 capturePhoto() {
@@ -415,7 +410,7 @@
                     this.livenessPassed = false;
                     this.hasLookedLeft = false;
                     this.hasLookedRight = false;
-                    this.initialNoseRatio = null;
+                    this.initialFaceX = null;
                     this.movementPrompt = false;
                     this.faceStuck = false;
                     this.hideError();

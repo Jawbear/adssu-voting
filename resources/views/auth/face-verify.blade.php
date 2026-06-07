@@ -261,9 +261,6 @@
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     let stableFrames = 0;
                     let scanStart = Date.now();
-                    let livenessStart = null;
-                    let minWidth = 0, maxWidth = 0;
-                    let livenessFrames = 0;
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
@@ -289,46 +286,15 @@
                             if (!result) {
                                 this.noFaceDetected = true;
                                 stableFrames = 0;
-                                livenessStart = null;
                                 requestAnimationFrame(detect);
                                 return;
                             }
 
                             this.noFaceDetected = false;
-
-                            const w = result.detection.box.width;
-
-                            if (livenessStart !== null) {
-                                if (w < minWidth) minWidth = w;
-                                if (w > maxWidth) maxWidth = w;
-                                livenessFrames++;
-
-                                if (maxWidth - minWidth >= 1) {
-                                    this.verifyFace(canvas);
-                                    return;
-                                }
-
-                                if (livenessFrames >= 10 || Date.now() - livenessStart > 2000) {
-                                    this.scanningTimeout = true;
-                                    this.scanning = false;
-                                    this.streamActive = false;
-                                    this.stopStream();
-                                    this.showError('Liveness check failed — printed photo detected. Use your actual face.');
-                                    return;
-                                }
-
-                                requestAnimationFrame(detect);
-                                return;
-                            }
-
                             stableFrames++;
 
                             if (stableFrames >= 5) {
-                                livenessStart = Date.now();
-                                minWidth = w;
-                                maxWidth = w;
-                                livenessFrames = 1;
-                                requestAnimationFrame(detect);
+                                this.verifyFace(canvas);
                                 return;
                             }
 

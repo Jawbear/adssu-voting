@@ -184,6 +184,9 @@
                 faceDetected: false,
                 captureReady: false,
                 imageData: null,
+                blinkPassed: false,
+                blinkStarted: null,
+                blinkPrompt: false,
 
                 init() {
                     // Start loading models immediately — don't await so Alpine.js renders first
@@ -195,6 +198,9 @@
                         this.loadProgress = 1;
                         const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
                         await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
+                        try {
+                            await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
+                        } catch (_) {}
                         this.loadProgress = 4;
                         this.modelsLoaded = true;
 
@@ -214,6 +220,9 @@
                     this.loadingCamera = true;
                     this.hideError();
                     this.captureReady = false;
+                    this.blinkPassed = false;
+                    this.blinkStarted = null;
+                    this.blinkPrompt = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -240,8 +249,6 @@
                 startBackgroundDetection() {
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     let stableFrames = 0;
-                    let faceMotionPassed = false;
-                    let prevFaceData = null;
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
 
@@ -265,25 +272,9 @@
                             this.faceDetected = true;
                             stableFrames++;
 
-                            if (stableFrames >= 4 && !faceMotionPassed) {
-                                const box = result.box;
-                                const fc = document.createElement('canvas');
-                                fc.width = 32; fc.height = 24;
-                                const fctx = fc.getContext('2d');
-                                fctx.drawImage(video, box.x, box.y, box.width, box.height, 0, 0, 32, 24);
-                                const pixels = fctx.getImageData(0, 0, 32, 24).data;
+                            this.checkBlinkSeparate(canvas, result);
 
-                                if (prevFaceData) {
-                                    let diff = 0;
-                                    for (let i = 0; i < pixels.length; i += 4) {
-                                        diff += Math.abs(pixels[i] - prevFaceData[i]);
-                                    }
-                                    if (diff >= 400) faceMotionPassed = true;
-                                }
-                                prevFaceData = pixels;
-                            }
-
-                            if ((faceMotionPassed && stableFrames >= 5) || stableFrames >= 20) {
+                            if (this.blinkPassed || stableFrames >= 5) {
                                 this.captureReady = true;
                                 this.hideError();
                             }
@@ -296,6 +287,34 @@
                         });
                     };
                     requestAnimationFrame(detect);
+                },
+
+                async checkBlinkSeparate(canvas, result) {
+                    try {
+                        const landmarks = await faceapi.detectFaceLandmarks(canvas, result);
+                        if (!landmarks || this.blinkPassed || this.captured) return;
+
+                        const leftEye = landmarks.getLeftEye();
+                        const rightEye = landmarks.getRightEye();
+                        const ear = (this.eyeAR(leftEye) + this.eyeAR(rightEye)) / 2;
+
+                        if (ear < 0.25) {
+                            if (!this.blinkStarted) {
+                                this.blinkStarted = Date.now();
+                            } else if (Date.now() - this.blinkStarted > 100) {
+                                this.blinkPassed = true;
+                            }
+                        } else {
+                            this.blinkStarted = null;
+                        }
+                    } catch (_) {}
+                },
+
+                eyeAR(eye) {
+                    const a = Math.sqrt((eye[1].x - eye[5].x) ** 2 + (eye[1].y - eye[5].y) ** 2);
+                    const b = Math.sqrt((eye[2].x - eye[4].x) ** 2 + (eye[2].y - eye[4].y) ** 2);
+                    const c = Math.sqrt((eye[0].x - eye[3].x) ** 2 + (eye[0].y - eye[3].y) ** 2);
+                    return (a + b) / (2 * c);
                 },
 
                 capturePhoto() {
@@ -334,6 +353,9 @@
                     this.faceDetected = false;
                     this.captureReady = false;
                     this.streamActive = false;
+                    this.blinkPassed = false;
+                    this.blinkStarted = null;
+                    this.blinkPrompt = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 200);
                 },

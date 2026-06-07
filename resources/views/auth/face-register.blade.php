@@ -108,13 +108,6 @@
                         <p class="text-gray-400 text-sm font-medium">Accessing camera...</p>
                     </div>
 
-                    <div x-show="blinkPrompt" x-cloak
-                        class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 fade-up">
-                        <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
-                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Blink to verify you're a real person</span>
-                        </div>
-                    </div>
-
                     <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg z-10">
                         <svg class="w-5 h-5 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                     </div>
@@ -191,12 +184,6 @@
                 faceDetected: false,
                 captureReady: false,
                 imageData: null,
-                motionPassed: false,
-                motionPassedAt: 0,
-                blinkDetected: false,
-                blinkStarted: null,
-                blinkPrompt: false,
-                scanStartTime: 0,
 
                 init() {
                     // Start loading models immediately — don't await so Alpine.js renders first
@@ -208,7 +195,6 @@
                         this.loadProgress = 1;
                         const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
                         await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
-                        await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
                         this.loadProgress = 4;
                         this.modelsLoaded = true;
 
@@ -227,11 +213,6 @@
                 async startCamera() {
                     this.loadingCamera = true;
                     this.hideError();
-                    this.motionPassed = false;
-                    this.motionPassedAt = 0;
-                    this.blinkDetected = false;
-                    this.blinkStarted = null;
-                    this.blinkPrompt = false;
                     this.captureReady = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -243,7 +224,6 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
-                        this.scanStartTime = Date.now();
                         this.startBackgroundDetection();
                     } catch (e) {
                         this.loadingCamera = false;
@@ -270,7 +250,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        faceapi.detectSingleFace(canvas, options).withFaceLandmarks().then(result => {
+                        faceapi.detectSingleFace(canvas, options).then(result => {
                             if (!this.streamActive || this.captured) return;
 
                             if (!result) {
@@ -281,7 +261,6 @@
                             }
 
                             this.faceDetected = true;
-                            this.checkBlink(result);
                             stableFrames++;
 
                             if (stableFrames >= 5 && !this.captured) {
@@ -297,38 +276,6 @@
                         });
                     };
                     requestAnimationFrame(detect);
-                },
-
-                checkBlink(result) {
-                    const landmarks = result.landmarks;
-                    if (!landmarks) return;
-
-                    const leftEye = landmarks.getLeftEye();
-                    const rightEye = landmarks.getRightEye();
-                    const leftEAR = this.eyeAspectRatio(leftEye);
-                    const rightEAR = this.eyeAspectRatio(rightEye);
-                    const avgEAR = (leftEAR + rightEAR) / 2;
-
-                    if (avgEAR < 0.25) {
-                        if (!this.blinkStarted) {
-                            this.blinkStarted = Date.now();
-                        } else if (Date.now() - this.blinkStarted > 100) {
-                            this.blinkDetected = true;
-                        }
-                    } else {
-                        this.blinkStarted = null;
-                    }
-                },
-
-                eyeAspectRatio(eye) {
-                    const a = this.dist(eye[1], eye[5]);
-                    const b = this.dist(eye[2], eye[4]);
-                    const c = this.dist(eye[0], eye[3]);
-                    return (a + b) / (2 * c);
-                },
-
-                dist(p1, p2) {
-                    return Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
                 },
 
                 capturePhoto() {
@@ -367,11 +314,6 @@
                     this.faceDetected = false;
                     this.captureReady = false;
                     this.streamActive = false;
-                    this.motionPassed = false;
-                    this.motionPassedAt = 0;
-                    this.blinkDetected = false;
-                    this.blinkStarted = null;
-                    this.blinkPrompt = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 200);
                 },

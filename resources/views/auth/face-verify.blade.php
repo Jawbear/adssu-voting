@@ -203,8 +203,10 @@
                 scanningInProgress: false,
                 consecutiveFails: 0,
                 livenessPassed: false,
-                minFaceWidth: null,
-                maxFaceWidth: null,
+                minFaceW: null,
+                maxFaceW: null,
+                minFaceX: null,
+                maxFaceX: null,
                 proximityPrompt: false,
                 faceStuck: false,
 
@@ -244,8 +246,10 @@
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
-                    this.minFaceWidth = null;
-                    this.maxFaceWidth = null;
+                    this.minFaceW = null;
+                    this.maxFaceW = null;
+                    this.minFaceX = null;
+                    this.maxFaceX = null;
                     this.proximityPrompt = false;
                     this.faceStuck = false;
                     try {
@@ -335,12 +339,19 @@
                 checkProximity(result) {
                     if (this.livenessPassed || this.matched) return;
 
-                    const width = result.detection.box.width;
+                    const box = result.detection.box;
+                    const w = box.width;
+                    const cx = box.x + w / 2;
 
-                    if (this.minFaceWidth === null || width < this.minFaceWidth) this.minFaceWidth = width;
-                    if (this.maxFaceWidth === null || width > this.maxFaceWidth) this.maxFaceWidth = width;
+                    if (this.minFaceW === null || w < this.minFaceW) this.minFaceW = w;
+                    if (this.maxFaceW === null || w > this.maxFaceW) this.maxFaceW = w;
+                    if (this.minFaceX === null || cx < this.minFaceX) this.minFaceX = cx;
+                    if (this.maxFaceX === null || cx > this.maxFaceX) this.maxFaceX = cx;
 
-                    if (this.maxFaceWidth / this.minFaceWidth > 1.15) {
+                    const widthRatio = this.maxFaceW / this.minFaceW;
+                    const moveX = this.maxFaceX - this.minFaceX;
+
+                    if (widthRatio > 1.08 || moveX > 20) {
                         this.livenessPassed = true;
                     }
                 },
@@ -400,8 +411,10 @@
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
-                    this.minFaceWidth = null;
-                    this.maxFaceWidth = null;
+                    this.minFaceW = null;
+                    this.maxFaceW = null;
+                    this.minFaceX = null;
+                    this.maxFaceX = null;
                     this.proximityPrompt = false;
                     this.faceStuck = false;
                     this.hideError();

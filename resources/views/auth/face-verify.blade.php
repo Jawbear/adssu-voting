@@ -138,10 +138,10 @@
                         </div>
                     </div>
 
-                    <div x-show="blinkPrompt" x-cloak
+                    <div x-show="movementPrompt" x-cloak
                         class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
                         <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
-                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Blink naturally to verify you're a real person</span>
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold" x-text="hasLookedLeft && hasLookedRight ? 'Liveness verified!' : (!hasLookedLeft ? 'Turn your head slightly left' : 'Now turn your head slightly right')"></span>
                         </div>
                     </div>
 
@@ -152,7 +152,7 @@
                                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                             </div>
                             <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
-                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Blink naturally to verify liveness. If the issue persists, contact your election administrator.</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Turn your head slightly left and right to verify liveness. If the issue persists, contact your election administrator.</p>
                         </div>
                     </div>
                 </div>
@@ -202,9 +202,11 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
-                blinkPassed: false,
-                blinkStarted: null,
-                blinkPrompt: false,
+                livenessPassed: false,
+                hasLookedLeft: false,
+                hasLookedRight: false,
+                initialNoseRatio: null,
+                movementPrompt: false,
                 faceStuck: false,
 
                 init() {
@@ -242,9 +244,11 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
-                    this.blinkPassed = false;
-                    this.blinkStarted = null;
-                    this.blinkPrompt = false;
+                    this.livenessPassed = false;
+                    this.hasLookedLeft = false;
+                    this.hasLookedRight = false;
+                    this.initialNoseRatio = null;
+                    this.movementPrompt = false;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -298,15 +302,15 @@
                             stableFrames++;
                             if (stableFrames === 1) faceFirstSeen = Date.now();
 
-                            this.checkBlinkSeparate(canvas, result);
+                            this.checkHeadMovement(canvas, result);
 
                             if (this.landmarksLoaded) {
-                                if (this.blinkPassed) {
+                                if (this.livenessPassed) {
                                     this.verifyFace(canvas);
                                     return;
                                 }
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 2000) {
-                                    this.blinkPrompt = true;
+                                    this.movementPrompt = true;
                                 }
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
                                     this.faceStuck = true;
@@ -330,32 +334,29 @@
                     requestAnimationFrame(detect);
                 },
 
-                async checkBlinkSeparate(canvas, result) {
+                async checkHeadMovement(canvas, result) {
                     try {
                         const landmarks = await faceapi.detectFaceLandmarks(canvas, result);
-                        if (!landmarks || this.blinkPassed || this.matched) return;
+                        if (!landmarks || this.livenessPassed || this.matched) return;
 
-                        const leftEye = landmarks.getLeftEye();
-                        const rightEye = landmarks.getRightEye();
-                        const ear = (this.eyeAR(leftEye) + this.eyeAR(rightEye)) / 2;
+                        const box = result.detection.box;
+                        const nose = landmarks.getNose();
+                        const noseCenterX = nose.reduce((s, p) => s + p.x, 0) / nose.length;
+                        const noseRatio = (noseCenterX - box.x) / box.width;
 
-                        if (ear < 0.22) {
-                            if (!this.blinkStarted) {
-                                this.blinkStarted = Date.now();
-                            } else if (Date.now() - this.blinkStarted > 120) {
-                                this.blinkPassed = true;
-                            }
-                        } else {
-                            this.blinkStarted = null;
+                        if (!this.initialNoseRatio) {
+                            this.initialNoseRatio = noseRatio;
+                        }
+
+                        const diff = noseRatio - this.initialNoseRatio;
+
+                        if (diff > 0.10) this.hasLookedLeft = true;
+                        if (diff < -0.10) this.hasLookedRight = true;
+
+                        if (this.hasLookedLeft && this.hasLookedRight) {
+                            this.livenessPassed = true;
                         }
                     } catch (_) {}
-                },
-
-                eyeAR(eye) {
-                    const a = Math.sqrt((eye[1].x - eye[5].x) ** 2 + (eye[1].y - eye[5].y) ** 2);
-                    const b = Math.sqrt((eye[2].x - eye[4].x) ** 2 + (eye[2].y - eye[4].y) ** 2);
-                    const c = Math.sqrt((eye[0].x - eye[3].x) ** 2 + (eye[0].y - eye[3].y) ** 2);
-                    return (a + b) / (2 * c);
                 },
 
                 async verifyFace(canvas) {
@@ -412,9 +413,11 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
-                    this.blinkPassed = false;
-                    this.blinkStarted = null;
-                    this.blinkPrompt = false;
+                    this.livenessPassed = false;
+                    this.hasLookedLeft = false;
+                    this.hasLookedRight = false;
+                    this.initialNoseRatio = null;
+                    this.movementPrompt = false;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

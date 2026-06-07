@@ -261,14 +261,9 @@
 
                 startFastScan() {
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
+                    let stableFrames = 0;
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
-
-                        if (this.scanStartTime && Date.now() - this.scanStartTime > 8000) {
-                            this.scanningTimeout = true;
-                            this.scanning = false;
-                            return;
-                        }
 
                         const video = document.getElementById('video');
                         const canvas = document.getElementById('canvas');
@@ -282,27 +277,21 @@
 
                             if (!result) {
                                 this.noFaceDetected = true;
+                                stableFrames = 0;
                                 requestAnimationFrame(detect);
                                 return;
                             }
 
                             this.noFaceDetected = false;
+                            this.checkBlink(result);
+                            stableFrames++;
 
-                            if (!this.motionPassed) {
-                                this.runMotionCheck(video, () => requestAnimationFrame(detect));
+                            if (stableFrames >= 5) {
+                                this.verifyFace(canvas);
                                 return;
                             }
 
-                            const elapsed = Date.now() - this.motionPassedAt;
-                            if (elapsed > 2000) this.blinkPrompt = true;
-
-                            if (!this.blinkDetected && elapsed < 5000) {
-                                this.checkBlink(result);
-                                requestAnimationFrame(detect);
-                                return;
-                            }
-
-                            this.verifyFace(canvas);
+                            requestAnimationFrame(detect);
                         }).catch(() => {
                             if (!this.matched && !this.scanningTimeout && this.streamActive) {
                                 requestAnimationFrame(detect);
@@ -310,25 +299,6 @@
                         });
                     };
                     requestAnimationFrame(detect);
-                },
-
-                runMotionCheck(video, callback) {
-                    const tc = document.createElement('canvas');
-                    tc.width = 80; tc.height = 60;
-                    const tcx = tc.getContext('2d');
-                    tcx.drawImage(video, 0, 0, 80, 60);
-                    const f1 = tcx.getImageData(0, 0, 80, 60).data;
-                    setTimeout(() => {
-                        tcx.drawImage(video, 0, 0, 80, 60);
-                        const f2 = tcx.getImageData(0, 0, 80, 60).data;
-                        let diff = 0;
-                        for (let i = 0; i < f1.length; i += 4) diff += Math.abs(f1[i] - f2[i]);
-                        if (diff >= 5000) {
-                            this.motionPassed = true;
-                            this.motionPassedAt = Date.now();
-                        }
-                        callback();
-                    }, 150);
                 },
 
                 checkBlink(result) {

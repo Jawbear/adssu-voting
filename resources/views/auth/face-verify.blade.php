@@ -288,20 +288,22 @@
                             const box = result.detection.box;
                             const ctx = canvas.getContext('2d');
 
-                            const pts = [
-                                {x: box.x + box.width/2, y: Math.max(0, box.y - 8)},
-                                {x: box.x + box.width/2, y: Math.min(canvas.height, box.y + box.height + 8)},
-                                {x: Math.max(0, box.x - 8), y: box.y + box.height/2},
-                                {x: Math.min(canvas.width, box.x + box.width + 8), y: box.y + box.height/2},
-                            ];
-                            let whitePts = 0;
-                            for (const p of pts) {
-                                const px = ctx.getImageData(p.x, p.y, 1, 1).data;
-                                if (px[0] > 235 && px[1] > 235 && px[2] > 235) whitePts++;
-                            }
-                            if (whitePts >= 3) {
-                                this.whiteBgDetected = true;
-                            }
+                            try {
+                                const pts = [
+                                    {x: Math.floor(box.x + box.width/2), y: Math.max(0, Math.floor(box.y) - 8)},
+                                    {x: Math.floor(box.x + box.width/2), y: Math.min(canvas.height - 1, Math.floor(box.y + box.height) + 8)},
+                                    {x: Math.max(0, Math.floor(box.x) - 8), y: Math.floor(box.y + box.height/2)},
+                                    {x: Math.min(canvas.width - 1, Math.floor(box.x + box.width) + 8), y: Math.floor(box.y + box.height/2)},
+                                ];
+                                let whitePts = 0;
+                                for (const p of pts) {
+                                    const px = ctx.getImageData(p.x, p.y, 1, 1).data;
+                                    if (px[0] > 235 && px[1] > 235 && px[2] > 235) whitePts++;
+                                }
+                                if (whitePts >= 3) {
+                                    this.whiteBgDetected = true;
+                                }
+                            } catch (_) {}
 
                             if (this.whiteBgDetected) {
                                 this.showError('White background detected - printed photos are not allowed. Use your actual face.');

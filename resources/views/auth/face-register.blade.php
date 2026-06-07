@@ -176,6 +176,7 @@
                 streamActive: false,
                 loadingCamera: false,
                 modelsLoaded: false,
+                landmarksLoaded: false,
                 loadProgress: 0,
                 captured: false,
                 processing: false,
@@ -200,6 +201,7 @@
                         await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
                         try {
                             await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
+                            this.landmarksLoaded = true;
                         } catch (_) {}
                         this.loadProgress = 4;
                         this.modelsLoaded = true;
@@ -249,6 +251,7 @@
                 startBackgroundDetection() {
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     let stableFrames = 0;
+                    let faceFirstSeen = 0;
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
 
@@ -271,10 +274,20 @@
 
                             this.faceDetected = true;
                             stableFrames++;
+                            if (stableFrames === 1) faceFirstSeen = Date.now();
 
                             this.checkBlinkSeparate(canvas, result);
 
-                            if (this.blinkPassed || stableFrames >= 5) {
+                            if (this.landmarksLoaded) {
+                                if (this.blinkPassed) {
+                                    this.captureReady = true;
+                                    this.hideError();
+                                }
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 10000) {
+                                    this.captureReady = true;
+                                    this.hideError();
+                                }
+                            } else if (stableFrames >= 5) {
                                 this.captureReady = true;
                                 this.hideError();
                             }

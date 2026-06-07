@@ -183,6 +183,7 @@
                 streamActive: false,
                 loadingCamera: false,
                 modelsLoaded: false,
+                landmarksLoaded: false,
                 loadProgress: 0,
                 scanning: false,
                 scanningTimeout: false,
@@ -205,6 +206,7 @@
                         await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
                         try {
                             await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
+                            this.landmarksLoaded = true;
                         } catch (_) { /* landmarks optional */ }
                         this.loadProgress = 4;
                         this.modelsLoaded = true;
@@ -285,13 +287,21 @@
 
                             this.checkBlinkSeparate(canvas, result);
 
-                            if (this.blinkPassed || stableFrames >= 5) {
+                            if (this.landmarksLoaded) {
+                                if (this.blinkPassed) {
+                                    this.verifyFace(canvas);
+                                    return;
+                                }
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 2000) {
+                                    this.blinkPrompt = true;
+                                }
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 10000) {
+                                    this.verifyFace(canvas);
+                                    return;
+                                }
+                            } else if (stableFrames >= 5) {
                                 this.verifyFace(canvas);
                                 return;
-                            }
-
-                            if (faceFirstSeen && Date.now() - faceFirstSeen > 3000) {
-                                this.blinkPrompt = true;
                             }
 
                             requestAnimationFrame(detect);

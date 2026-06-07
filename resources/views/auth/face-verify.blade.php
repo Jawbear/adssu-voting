@@ -323,10 +323,10 @@
                         const rightEye = landmarks.getRightEye();
                         const ear = (this.eyeAR(leftEye) + this.eyeAR(rightEye)) / 2;
 
-                        if (ear < 0.25) {
+                        if (ear < 0.18) {
                             if (!this.blinkStarted) {
                                 this.blinkStarted = Date.now();
-                            } else if (Date.now() - this.blinkStarted > 100) {
+                            } else if (Date.now() - this.blinkStarted > 120) {
                                 this.blinkPassed = true;
                             }
                         } else {

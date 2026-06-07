@@ -261,13 +261,12 @@
                 },
 
                 startBackgroundDetection() {
-                    const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     let stableFrames = 0;
                     let scanStart = Date.now();
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
 
-                        if (Date.now() - scanStart > 20000) {
+                        if (Date.now() - scanStart > 30000) {
                             this.faceStuck = true;
                             this.captureReady = false;
                             this.streamActive = false;
@@ -282,26 +281,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        // full-frame corner white detection — printed ID fills whole frame white
-                        try {
-                            const w = canvas.width, h = canvas.height;
-                            const corners = [
-                                ctx.getImageData(10, 10, 1, 1).data,
-                                ctx.getImageData(w - 11, 10, 1, 1).data,
-                                ctx.getImageData(10, h - 11, 1, 1).data,
-                                ctx.getImageData(w - 11, h - 11, 1, 1).data,
-                            ];
-                            if (corners.every(p => p[0] > 235 && p[1] > 235 && p[2] > 235)) {
-                                this.faceStuck = true;
-                                this.captureReady = false;
-                                this.streamActive = false;
-                                this.stopStream();
-                                this.showError('White background detected — printed photos are not allowed. Use your actual face.');
-                                return;
-                            }
-                        } catch (_) {}
-
-                        faceapi.detectSingleFace(canvas, options).then(result => {
+                        faceapi.detectSingleFace(canvas).then(result => {
                             if (!this.streamActive || this.captured) return;
 
                             if (!result) {
@@ -313,8 +293,6 @@
 
                             this.faceDetected = true;
                             stableFrames++;
-
-                            const box = result.detection.box;
 
                             if (stableFrames >= 5) {
                                 this.captureReady = true;

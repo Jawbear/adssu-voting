@@ -138,6 +138,13 @@
                         </div>
                     </div>
 
+                    <div x-show="livenessPassed === false && initialCx !== null && scanningInProgress" x-cloak
+                        class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Move your head slightly to either side</span>
+                        </div>
+                    </div>
+
                     <div x-show="faceStuck" x-cloak
                         class="absolute inset-0 bg-gray-900/85 flex items-center justify-center z-20 rounded-xl sm:rounded-2xl">
                         <div class="text-center p-6 fade-in">
@@ -195,6 +202,8 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
+                livenessPassed: false,
+                initialCx: null,
                 faceStuck: false,
 
                 init() {
@@ -232,6 +241,8 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
+                    this.livenessPassed = false;
+                    this.initialCx = null;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -283,9 +294,18 @@
                             this.noFaceDetected = false;
                             stableFrames++;
 
-                            stableFrames++;
+                            const box = result.detection.box;
+                            const cx = box.x + box.width / 2;
+                            if (this.initialCx === null) {
+                                this.initialCx = cx;
+                                this.scanningInProgress = true;
+                            }
+                            if (Math.abs(cx - this.initialCx) > 15) {
+                                this.livenessPassed = true;
+                                this.initialCx = cx;
+                            }
 
-                            if (stableFrames >= 5) {
+                            if (this.livenessPassed && stableFrames >= 5) {
                                 this.verifyFace(canvas);
                                 return;
                             }
@@ -354,6 +374,8 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
+                    this.livenessPassed = false;
+                    this.initialCx = null;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

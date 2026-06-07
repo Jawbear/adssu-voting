@@ -108,6 +108,24 @@
                         <p class="text-gray-400 text-sm font-medium">Accessing camera...</p>
                     </div>
 
+                    <div x-show="blinkPrompt" x-cloak
+                        class="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Blink naturally to verify you're a real person</span>
+                        </div>
+                    </div>
+
+                    <div x-show="faceStuck" x-cloak
+                        class="absolute inset-0 bg-gray-900/85 flex items-center justify-center z-20 rounded-xl sm:rounded-2xl">
+                        <div class="text-center p-6 fade-in">
+                            <div class="w-16 h-16 mx-auto mb-3 bg-amber-500/20 rounded-full flex items-center justify-center border-2 border-amber-400/40">
+                                <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                            </div>
+                            <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto">Blink naturally to verify liveness. If the issue persists, contact your election administrator.</p>
+                        </div>
+                    </div>
+
                     <div x-show="captured" x-cloak class="absolute top-3 right-3 w-10 h-10 bg-brand-500 rounded-full flex items-center justify-center shadow-lg z-10">
                         <svg class="w-5 h-5 text-white checkmark" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
                     </div>
@@ -188,6 +206,7 @@
                 blinkPassed: false,
                 blinkStarted: null,
                 blinkPrompt: false,
+                faceStuck: false,
 
                 init() {
                     // Start loading models immediately — don't await so Alpine.js renders first
@@ -225,6 +244,7 @@
                     this.blinkPassed = false;
                     this.blinkStarted = null;
                     this.blinkPrompt = false;
+                    this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -283,9 +303,8 @@
                                     this.captureReady = true;
                                     this.hideError();
                                 }
-                                if (faceFirstSeen && Date.now() - faceFirstSeen > 10000) {
-                                    this.captureReady = true;
-                                    this.hideError();
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
+                                    this.faceStuck = true;
                                 }
                             } else if (stableFrames >= 5) {
                                 this.captureReady = true;
@@ -369,6 +388,7 @@
                     this.blinkPassed = false;
                     this.blinkStarted = null;
                     this.blinkPrompt = false;
+                    this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 200);
                 },

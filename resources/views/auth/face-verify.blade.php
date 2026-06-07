@@ -144,6 +144,17 @@
                             <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Blink naturally to verify you're a real person</span>
                         </div>
                     </div>
+
+                    <div x-show="faceStuck" x-cloak
+                        class="absolute inset-0 bg-gray-900/85 flex items-center justify-center z-20 rounded-xl sm:rounded-2xl">
+                        <div class="text-center p-6 fade-in">
+                            <div class="w-16 h-16 mx-auto mb-3 bg-amber-500/20 rounded-full flex items-center justify-center border-2 border-amber-400/40">
+                                <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+                            </div>
+                            <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Blink naturally to verify liveness. If the issue persists, contact your election administrator.</p>
+                        </div>
+                    </div>
                 </div>
 
                 <canvas id="canvas"></canvas>
@@ -194,6 +205,7 @@
                 blinkPassed: false,
                 blinkStarted: null,
                 blinkPrompt: false,
+                faceStuck: false,
 
                 init() {
                     this._loadModels();
@@ -233,6 +245,7 @@
                     this.blinkPassed = false;
                     this.blinkStarted = null;
                     this.blinkPrompt = false;
+                    this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -295,9 +308,8 @@
                                 if (faceFirstSeen && Date.now() - faceFirstSeen > 2000) {
                                     this.blinkPrompt = true;
                                 }
-                                if (faceFirstSeen && Date.now() - faceFirstSeen > 10000) {
-                                    this.verifyFace(canvas);
-                                    return;
+                                if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
+                                    this.faceStuck = true;
                                 }
                             } else if (stableFrames >= 5) {
                                 this.verifyFace(canvas);
@@ -399,6 +411,7 @@
                     this.blinkPassed = false;
                     this.blinkStarted = null;
                     this.blinkPrompt = false;
+                    this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);
                 },

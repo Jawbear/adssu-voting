@@ -2,16 +2,24 @@
 @section('title', 'Election Results - ADSSU')
 
 @section('content')
-<div class="fade-up">
+<div x-data="{ search: '' }" class="fade-up">
     <div class="mb-8">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Election Results</h2>
         <p class="text-white/60 text-sm mt-1">View voting outcomes and statistics</p>
     </div>
 
+    {{-- Search --}}
+    <div class="mb-6">
+        <div class="relative max-w-md">
+            <svg class="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-dark-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+            <input type="text" x-model="search" placeholder="Search elections by title..." class="w-full bg-white border-2 border-dark-200 rounded-2xl pl-11 pr-4 py-3 text-sm focus:outline-none focus:border-brand-500 focus:ring-4 focus:ring-brand-500/10 transition-all font-medium">
+        </div>
+    </div>
+
     @if($elections->count() > 0)
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             @foreach($elections as $idx => $election)
-                <div class="bg-white rounded-2xl border border-dark-200/60 shadow-glass overflow-hidden card-hover fade-up" style="animation-delay: {{ $idx * 0.1 }}s">
+                <div x-show="search === '' || '{{ addslashes(strtolower($election->title)) }}'.includes(search.toLowerCase())" class="bg-white rounded-2xl border border-dark-200/60 shadow-glass overflow-hidden card-hover fade-up" style="animation-delay: {{ $idx * 0.1 }}s">
                     <div class="bg-gradient-to-r from-brand-700 to-brand-600 px-5 py-4">
                         <div class="flex justify-between items-center gap-2 mb-1">
                             <h3 class="text-white font-bold text-sm truncate">{{ $election->title }}</h3>

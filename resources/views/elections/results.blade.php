@@ -107,6 +107,7 @@
         <div class="bg-gradient-to-r from-dark-800 to-dark-700 px-5 py-3.5 flex items-center gap-3">
             <div class="w-8 h-8 bg-white/10 rounded-lg flex items-center justify-center"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg></div>
             <h3 class="text-white font-bold text-sm">{{ $positionTitle }}</h3>
+            <span class="ml-auto bg-white/10 text-white/80 px-3 py-1 rounded-lg text-[10px] font-bold tracking-wide">{{ $candidates[0]->pos_total }} total votes</span>
         </div>
         <div class="p-5 space-y-4">
             @foreach($candidates as $idx => $c)
@@ -135,11 +136,14 @@
                                 style="width: {{ $maxVotes > 0 ? round(($c->vote_count / $maxVotes) * 100) : 0 }}%"></div>
                         </div>
                     </div>
-                    <div class="flex-shrink-0">
+                    <div class="flex-shrink-0 text-right">
                         <span class="inline-block px-3.5 py-1.5 rounded-xl font-extrabold text-sm
                             {{ $idx === 0 ? 'bg-gradient-to-r from-brand-600 to-brand-700 text-white shadow-md shadow-brand-600/20' : 'bg-dark-100 text-dark-600' }}">
-                            {{ $c->vote_count }}
+                            {{ $c->vote_count }} <span class="font-medium opacity-70">({{ $c->vote_pct }}%)</span>
                         </span>
+                        @if($idx === 0 && $c->margin > 0)
+                            <div class="text-[10px] font-bold text-brand-600 mt-1">Won by {{ $c->margin }} vote{{ $c->margin !== 1 ? 's' : '' }}</div>
+                        @endif
                     </div>
                 </div>
             @endforeach
@@ -148,14 +152,15 @@
 
     {{-- PRINT VERSION — Clean formal table --}}
     <div class="print-position-block">
-        <h4 class="print-position-title">{{ $positionTitle }}</h4>
+        <h4 class="print-position-title">{{ $positionTitle }} <span style="font-weight:400;font-size:8pt;">— {{ $candidates[0]->pos_total }} total votes</span></h4>
         <table class="print-results-table">
             <thead>
                 <tr>
                     <th style="width: 50px;">Rank</th>
                     <th>Candidate Name</th>
                     <th>Party / Affiliation</th>
-                    <th style="width: 100px;">Votes</th>
+                    <th style="width: 80px;">Votes</th>
+                    <th style="width: 60px;">%</th>
                     <th style="width: 80px;">Remarks</th>
                 </tr>
             </thead>
@@ -166,6 +171,7 @@
                         <td><strong>{{ $c->candidate_name }}</strong></td>
                         <td>{{ $c->party ?: 'Independent' }}</td>
                         <td style="text-align: center; font-weight: 700;">{{ $c->vote_count }}</td>
+                        <td style="text-align: center;">{{ $c->vote_pct }}%</td>
                         <td style="text-align: center;">{{ $idx === 0 ? 'WINNER' : '' }}</td>
                     </tr>
                 @endforeach

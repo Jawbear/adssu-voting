@@ -207,10 +207,23 @@ class VoteController extends Controller
             'turnout' => $eligibleVoters > 0 ? round(($totalVoters / $eligibleVoters) * 100, 1) : 0,
         ];
 
-        // Group results by position
+        // Group results by position with computed per-candidate stats
         $grouped = [];
         foreach ($results as $row) {
             $grouped[$row->position_title][] = $row;
+        }
+
+        // Compute position totals, percentages, and margins
+        foreach ($grouped as $pos => $candidates) {
+            $posTotal = (int) collect($candidates)->sum('vote_count');
+            $sorted = collect($candidates)->sortByDesc('vote_count')->values();
+            $margin = $sorted->count() >= 2 ? (int) $sorted[0]->vote_count - (int) $sorted[1]->vote_count : 0;
+
+            foreach ($candidates as $c) {
+                $c->vote_pct = $posTotal > 0 ? round(($c->vote_count / $posTotal) * 100, 1) : 0;
+                $c->pos_total = $posTotal;
+                $c->margin = $margin;
+            }
         }
 
         return view('elections.results', compact('election', 'grouped', 'stats'));

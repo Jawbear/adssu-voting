@@ -261,6 +261,14 @@
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
+
+                        if (this.scanStartTime && Date.now() - this.scanStartTime > 8000) {
+                            this.showError('Face scan timed out. Please try again.');
+                            this.stopStream();
+                            this.streamActive = false;
+                            return;
+                        }
+
                         const video = document.getElementById('video');
                         const canvas = document.getElementById('canvas');
                         canvas.width = video.videoWidth || 640;
@@ -277,12 +285,9 @@
                                 if (!this.motionPassed) {
                                     this.checkMotion(video);
                                 } else if (!this.blinkDetected) {
-                                    if (this.motionPassedAt && Date.now() - this.motionPassedAt > 4000) {
-                                        this.blinkPrompt = true;
-                                    }
-                                    if (this.scanStartTime && Date.now() - this.scanStartTime > 12000) {
-                                        this.blinkDetected = true;
-                                    } else {
+                                    const elapsed = Date.now() - this.motionPassedAt;
+                                    if (elapsed > 2000) this.blinkPrompt = true;
+                                    if (elapsed < 5000) {
                                         this.checkBlink(result);
                                     }
                                 } else if (!this.captureReady) {
@@ -328,10 +333,10 @@
                     const rightEAR = this.eyeAspectRatio(rightEye);
                     const avgEAR = (leftEAR + rightEAR) / 2;
 
-                    if (avgEAR < 0.2) {
+                    if (avgEAR < 0.25) {
                         if (!this.blinkStarted) {
                             this.blinkStarted = Date.now();
-                        } else if (Date.now() - this.blinkStarted > 150) {
+                        } else if (Date.now() - this.blinkStarted > 100) {
                             this.blinkDetected = true;
                         }
                     } else {

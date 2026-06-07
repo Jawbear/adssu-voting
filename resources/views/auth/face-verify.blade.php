@@ -264,6 +264,12 @@
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
+                        if (this.scanStartTime && Date.now() - this.scanStartTime > 8000) {
+                            this.scanningTimeout = true;
+                            this.scanning = false;
+                            return;
+                        }
+
                         const video = document.getElementById('video');
                         const canvas = document.getElementById('canvas');
                         canvas.width = video.videoWidth || 640;
@@ -287,17 +293,13 @@
                                 return;
                             }
 
-                            if (!this.blinkDetected) {
-                                if (this.motionPassedAt && Date.now() - this.motionPassedAt > 4000) {
-                                    this.blinkPrompt = true;
-                                }
-                                if (this.scanStartTime && Date.now() - this.scanStartTime > 12000) {
-                                    this.blinkDetected = true;
-                                } else {
-                                    this.checkBlink(result);
-                                    requestAnimationFrame(detect);
-                                    return;
-                                }
+                            const elapsed = Date.now() - this.motionPassedAt;
+                            if (elapsed > 2000) this.blinkPrompt = true;
+
+                            if (!this.blinkDetected && elapsed < 5000) {
+                                this.checkBlink(result);
+                                requestAnimationFrame(detect);
+                                return;
                             }
 
                             this.verifyFace(canvas);
@@ -324,13 +326,6 @@
                         if (diff >= 5000) {
                             this.motionPassed = true;
                             this.motionPassedAt = Date.now();
-                        } else {
-                            this.consecutiveFails++;
-                            if (this.consecutiveFails >= 5) {
-                                this.scanningTimeout = true;
-                                this.scanning = false;
-                                return;
-                            }
                         }
                         callback();
                     }, 150);
@@ -346,10 +341,10 @@
                     const rightEAR = this.eyeAspectRatio(rightEye);
                     const avgEAR = (leftEAR + rightEAR) / 2;
 
-                    if (avgEAR < 0.2) {
+                    if (avgEAR < 0.25) {
                         if (!this.blinkStarted) {
                             this.blinkStarted = Date.now();
-                        } else if (Date.now() - this.blinkStarted > 150) {
+                        } else if (Date.now() - this.blinkStarted > 100) {
                             this.blinkDetected = true;
                         }
                     } else {

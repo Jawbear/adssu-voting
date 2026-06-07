@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Election;
 use App\Models\Program;
 use App\Models\AuditLog;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 
 class ElectionController extends Controller
@@ -78,10 +79,22 @@ class ElectionController extends Controller
             'program_ids.*' => 'exists:programs,id',
         ]);
 
+        $originalStatus = $election->status;
+
         $election->update($request->only('title', 'description', 'start_date', 'end_date', 'status'));
 
         // Sync programs (empty array = open to all)
         $election->programs()->sync($request->program_ids ?? []);
+
+        // Send email notifications on status change
+        if ($originalStatus !== $election->status) {
+            $notifier = app(NotificationService::class);
+            if ($election->status === 'active') {
+                $notifier->sendElectionActivated($election);
+            } elseif ($election->status === 'closed') {
+                $notifier->sendResultsPublished($election);
+            }
+        }
 
         AuditLog::log('election.updated', 'Updated election: ' . $election->title, $election);
 

@@ -138,10 +138,10 @@
                         </div>
                     </div>
 
-                    <div x-show="livenessPassed === false && initialCx !== null && scanningInProgress" x-cloak
+                    <div x-show="scanningInProgress && !livenessPassed" x-cloak
                         class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
                         <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
-                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Move your head slightly to either side</span>
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold" x-text="landmarksLoaded ? '(Blink twice naturally)' : 'Move your head slightly'"></span>
                         </div>
                     </div>
 
@@ -203,6 +203,9 @@
                 scanningInProgress: false,
                 consecutiveFails: 0,
                 livenessPassed: false,
+                blinkCount: 0,
+                earBelow: false,
+                earBelowSince: null,
                 initialCx: null,
                 faceStuck: false,
 
@@ -242,6 +245,9 @@
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
+                    this.blinkCount = 0;
+                    this.earBelow = false;
+                    this.earBelowSince = null;
                     this.initialCx = null;
                     this.faceStuck = false;
                     try {
@@ -294,15 +300,19 @@
                             this.noFaceDetected = false;
                             stableFrames++;
 
-                            const box = result.detection.box;
-                            const cx = box.x + box.width / 2;
-                            if (this.initialCx === null) {
-                                this.initialCx = cx;
+                            if (!this.scanningInProgress) {
                                 this.scanningInProgress = true;
                             }
-                            if (Math.abs(cx - this.initialCx) > 15) {
-                                this.livenessPassed = true;
-                                this.initialCx = cx;
+
+                            if (this.landmarksLoaded) {
+                                this.checkBlink(canvas, result);
+                            } else {
+                                const box = result.detection.box;
+                                const cx = box.x + box.width / 2;
+                                if (this.initialCx === null) this.initialCx = cx;
+                                if (Math.abs(cx - this.initialCx) > 15) {
+                                    this.livenessPassed = true;
+                                }
                             }
 
                             if (this.livenessPassed && stableFrames >= 5) {
@@ -318,6 +328,40 @@
                         });
                     };
                     requestAnimationFrame(detect);
+                },
+
+                async checkBlink(canvas, result) {
+                    try {
+                        const landmarks = await faceapi.detectFaceLandmarks(canvas, result);
+                        if (!landmarks || this.livenessPassed || this.matched) return;
+
+                        const leftEye = landmarks.getLeftEye();
+                        const rightEye = landmarks.getRightEye();
+                        const ear = (this.eyeAR(leftEye) + this.eyeAR(rightEye)) / 2;
+
+                        if (ear < 0.22) {
+                            if (!this.earBelow) {
+                                this.earBelow = true;
+                                this.earBelowSince = Date.now();
+                            }
+                        } else {
+                            if (this.earBelow && Date.now() - this.earBelowSince > 100) {
+                                this.blinkCount++;
+                            }
+                            this.earBelow = false;
+                        }
+
+                        if (this.blinkCount >= 2) {
+                            this.livenessPassed = true;
+                        }
+                    } catch (_) {}
+                },
+
+                eyeAR(eye) {
+                    const a = Math.sqrt((eye[1].x - eye[5].x) ** 2 + (eye[1].y - eye[5].y) ** 2);
+                    const b = Math.sqrt((eye[2].x - eye[4].x) ** 2 + (eye[2].y - eye[4].y) ** 2);
+                    const c = Math.sqrt((eye[0].x - eye[3].x) ** 2 + (eye[0].y - eye[3].y) ** 2);
+                    return (a + b) / (2 * c);
                 },
 
                 async verifyFace(canvas) {
@@ -375,6 +419,9 @@
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
                     this.livenessPassed = false;
+                    this.blinkCount = 0;
+                    this.earBelow = false;
+                    this.earBelowSince = null;
                     this.initialCx = null;
                     this.faceStuck = false;
                     this.hideError();

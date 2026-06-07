@@ -267,6 +267,7 @@
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     let stableFrames = 0;
                     let scanStart = Date.now();
+                    let faceMeans = [];
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
@@ -319,7 +320,37 @@
                             this.noFaceDetected = false;
                             stableFrames++;
 
+                            const box = result.detection.box;
+
+                            // micro-movement liveness: compute face region mean, compare across frames
+                            try {
+                                const fd = ctx.getImageData(
+                                    Math.floor(box.x), Math.floor(box.y),
+                                    Math.floor(box.width), Math.floor(box.height)
+                                ).data;
+                                let sum = 0, cnt = 0;
+                                for (let i = 0; i < fd.length; i += 4) {
+                                    sum += fd[i] + fd[i+1] + fd[i+2];
+                                    cnt += 3;
+                                }
+                                faceMeans.push(sum / cnt);
+                            } catch (_) {}
+
                             if (stableFrames >= 5) {
+                                if (faceMeans.length >= 3) {
+                                    let totalDiff = 0;
+                                    for (let i = 1; i < faceMeans.length; i++) {
+                                        totalDiff += Math.abs(faceMeans[i] - faceMeans[i-1]);
+                                    }
+                                    if (totalDiff / (faceMeans.length - 1) < 0.3) {
+                                        this.scanningTimeout = true;
+                                        this.scanning = false;
+                                        this.streamActive = false;
+                                        this.stopStream();
+                                        this.showError('Liveness check failed — static image detected. Use your actual face.');
+                                        return;
+                                    }
+                                }
                                 this.verifyFace(canvas);
                                 return;
                             }

@@ -240,6 +240,8 @@
                 startBackgroundDetection() {
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     let stableFrames = 0;
+                    let faceMotionPassed = false;
+                    let prevFaceData = null;
                     const detect = () => {
                         if (!this.streamActive || this.captured) return;
 
@@ -263,7 +265,25 @@
                             this.faceDetected = true;
                             stableFrames++;
 
-                            if (stableFrames >= 5 && !this.captured) {
+                            if (stableFrames >= 4 && !faceMotionPassed) {
+                                const box = result.box;
+                                const fc = document.createElement('canvas');
+                                fc.width = 32; fc.height = 24;
+                                const fctx = fc.getContext('2d');
+                                fctx.drawImage(video, box.x, box.y, box.width, box.height, 0, 0, 32, 24);
+                                const pixels = fctx.getImageData(0, 0, 32, 24).data;
+
+                                if (prevFaceData) {
+                                    let diff = 0;
+                                    for (let i = 0; i < pixels.length; i += 4) {
+                                        diff += Math.abs(pixels[i] - prevFaceData[i]);
+                                    }
+                                    if (diff >= 400) faceMotionPassed = true;
+                                }
+                                prevFaceData = pixels;
+                            }
+
+                            if ((faceMotionPassed && stableFrames >= 5) || stableFrames >= 20) {
                                 this.captureReady = true;
                                 this.hideError();
                             }

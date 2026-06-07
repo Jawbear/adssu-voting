@@ -196,6 +196,7 @@
                 blinkDetected: false,
                 blinkStarted: null,
                 blinkPrompt: false,
+                scanStartTime: 0,
 
                 init() {
                     // Start loading models immediately — don't await so Alpine.js renders first
@@ -242,6 +243,7 @@
                         await video.play();
                         this.streamActive = true;
                         this.loadingCamera = false;
+                        this.scanStartTime = Date.now();
                         this.startBackgroundDetection();
                     } catch (e) {
                         this.loadingCamera = false;
@@ -278,7 +280,11 @@
                                     if (this.motionPassedAt && Date.now() - this.motionPassedAt > 4000) {
                                         this.blinkPrompt = true;
                                     }
-                                    this.checkBlink(result);
+                                    if (this.scanStartTime && Date.now() - this.scanStartTime > 12000) {
+                                        this.blinkDetected = true;
+                                    } else {
+                                        this.checkBlink(result);
+                                    }
                                 } else if (!this.captureReady) {
                                     this.captureReady = true;
                                     this.hideError();

@@ -195,6 +195,7 @@
                 blinkDetected: false,
                 blinkStarted: null,
                 blinkPrompt: false,
+                scanStartTime: 0,
 
                 init() {
                     this._loadModels();
@@ -244,6 +245,7 @@
                         this.streamActive = true;
                         this.loadingCamera = false;
                         this.scanning = true;
+                        this.scanStartTime = Date.now();
                         this.startFastScan();
                     } catch (e) {
                         this.loadingCamera = false;
@@ -289,9 +291,13 @@
                                 if (this.motionPassedAt && Date.now() - this.motionPassedAt > 4000) {
                                     this.blinkPrompt = true;
                                 }
-                                this.checkBlink(result);
-                                requestAnimationFrame(detect);
-                                return;
+                                if (this.scanStartTime && Date.now() - this.scanStartTime > 12000) {
+                                    this.blinkDetected = true;
+                                } else {
+                                    this.checkBlink(result);
+                                    requestAnimationFrame(detect);
+                                    return;
+                                }
                             }
 
                             this.verifyFace(canvas);

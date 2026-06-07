@@ -317,27 +317,35 @@
                             const box = result.detection.box;
 
                             if (stableFrames >= 5) {
-                                // single-frame skin texture check — printed photos are smooth, real skin has texture
+                                // liveness: compare face texture to background texture
+                                // printed photo face and paper border both smooth (ratio ~1)
+                                // real face has more texture than wall/background (ratio >1.3)
                                 try {
-                                    const fd = ctx.getImageData(
-                                        Math.floor(box.x), Math.floor(box.y),
-                                        Math.floor(box.width), Math.floor(box.height)
-                                    ).data;
-                                    let sum = 0, sumSq = 0, count = 0;
-                                    for (let i = 0; i < fd.length; i += 4) {
-                                        const gray = 0.299 * fd[i] + 0.587 * fd[i+1] + 0.114 * fd[i+2];
-                                        sum += gray; sumSq += gray * gray; count++;
-                                    }
-                                    const mean = sum / count;
-                                    const variance = sumSq / count - mean * mean;
-                                    const std = Math.sqrt(variance);
-                                    if (std < 30) {
-                                        this.faceStuck = true;
-                                        this.captureReady = false;
-                                        this.streamActive = false;
-                                        this.stopStream();
-                                        this.showError('Liveness check failed — printed photo detected. Use your actual face.');
-                                        return;
+                                    const fx = Math.floor(box.x), fy = Math.floor(box.y);
+                                    const fw = Math.floor(box.width), fh = Math.floor(box.height);
+                                    const bgx = fx, bgy = Math.min(canvas.height - 5, fy + fh + 10);
+                                    const bgw = fw, bgh = Math.min(Math.floor(fh * 0.4), canvas.height - bgy - 1);
+                                    if (fw > 10 && fh > 10 && bgw > 10 && bgh > 5) {
+                                        const fd = ctx.getImageData(fx, fy, fw, fh).data;
+                                        const bd = ctx.getImageData(bgx, bgy, bgw, bgh).data;
+                                        const computeStd = (d) => {
+                                            let s = 0, sq = 0, c = 0;
+                                            for (let i = 0; i < d.length; i += 4) {
+                                                const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                                                s += g; sq += g * g; c++;
+                                            }
+                                            return Math.sqrt(sq / c - (s / c) ** 2);
+                                        };
+                                        const faceStd = computeStd(fd);
+                                        const bgStd = computeStd(bd);
+                                        if (faceStd < 30 && bgStd < 30 && faceStd < bgStd * 1.3) {
+                                            this.faceStuck = true;
+                                            this.captureReady = false;
+                                            this.streamActive = false;
+                                            this.stopStream();
+                                            this.showError('Liveness check failed — printed photo detected. Use your actual face.');
+                                            return;
+                                        }
                                     }
                                 } catch (_) {}
                                 this.captureReady = true;

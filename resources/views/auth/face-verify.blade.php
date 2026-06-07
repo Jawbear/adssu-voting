@@ -322,38 +322,6 @@
                             const box = result.detection.box;
 
                             if (stableFrames >= 5) {
-                                // liveness: compare face texture to background texture
-                                // printed photo face and paper border both smooth (ratio ~1)
-                                // real face has more texture than wall/background (ratio >1.3)
-                                try {
-                                    const fx = Math.floor(box.x), fy = Math.floor(box.y);
-                                    const fw = Math.floor(box.width), fh = Math.floor(box.height);
-                                    const bgx = fx, bgy = Math.min(canvas.height - 5, fy + fh + 10);
-                                    const bgw = fw, bgh = Math.min(Math.floor(fh * 0.4), canvas.height - bgy - 1);
-                                    if (fw > 10 && fh > 10 && bgw > 10 && bgh > 5) {
-                                        const fd = ctx.getImageData(fx, fy, fw, fh).data;
-                                        const bd = ctx.getImageData(bgx, bgy, bgw, bgh).data;
-                                        const computeStd = (d) => {
-                                            let s = 0, sq = 0, c = 0;
-                                            for (let i = 0; i < d.length; i += 4) {
-                                                const g = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
-                                                s += g; sq += g * g; c++;
-                                            }
-                                            return Math.sqrt(sq / c - (s / c) ** 2);
-                                        };
-                                        const faceStd = computeStd(fd);
-                                        const bgStd = computeStd(bd);
-                                        if (faceStd < 30 && bgStd < 30 && faceStd < bgStd * 1.3) {
-                                            this.scanningTimeout = true;
-                                            this.scanning = false;
-                                            this.streamActive = false;
-                                            this.stopStream();
-                                            this.showError('Liveness check failed — printed photo detected. Use your actual face.');
-                                            return;
-                                        }
-                                    }
-                                } catch (_) {}
-
                                 this.verifyFace(canvas);
                                 return;
                             }

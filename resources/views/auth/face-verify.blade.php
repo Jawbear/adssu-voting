@@ -138,13 +138,6 @@
                         </div>
                     </div>
 
-                    <div x-show="proximityPrompt" x-cloak
-                        class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
-                        <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
-                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold" x-text="livenessPassed ? 'Liveness verified!' : 'Lean your face slightly closer to the camera'"></span>
-                        </div>
-                    </div>
-
                     <div x-show="faceStuck" x-cloak
                         class="absolute inset-0 bg-gray-900/85 flex items-center justify-center z-20 rounded-xl sm:rounded-2xl">
                         <div class="text-center p-6 fade-in">
@@ -152,7 +145,7 @@
                                 <svg class="w-8 h-8 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
                             </div>
                             <p class="text-white font-bold text-sm sm:text-base mb-2">Face Scan Taking Too Long</p>
-                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto mb-4">Make sure your face is well-lit and centered. Lean slightly closer to the camera to verify liveness. If the issue persists, contact your election administrator.</p>
+                            <p class="text-gray-400 text-[10px] sm:text-xs leading-relaxed max-w-xs mx-auto">Make sure your face is well-lit and centered. If the issue persists, contact your election administrator.</p>
                         </div>
                     </div>
                 </div>
@@ -202,12 +195,6 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
-                livenessPassed: false,
-                minFaceW: null,
-                maxFaceW: null,
-                minFaceX: null,
-                maxFaceX: null,
-                proximityPrompt: false,
                 faceStuck: false,
 
                 init() {
@@ -245,12 +232,6 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
-                    this.livenessPassed = false;
-                    this.minFaceW = null;
-                    this.maxFaceW = null;
-                    this.minFaceX = null;
-                    this.maxFaceX = null;
-                    this.proximityPrompt = false;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -279,7 +260,6 @@
                 startFastScan() {
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 160, scoreThreshold: 0.3 });
                     let stableFrames = 0;
-                    let faceFirstSeen = 0;
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
@@ -302,26 +282,10 @@
 
                             this.noFaceDetected = false;
                             stableFrames++;
-                            if (stableFrames === 1) faceFirstSeen = Date.now();
 
-                            this.checkProximity(result);
+                            stableFrames++;
 
-                            if (this.landmarksLoaded) {
-                                if (this.livenessPassed) {
-                                    this.verifyFace(canvas);
-                                    return;
-                                }
-                                if (faceFirstSeen && Date.now() - faceFirstSeen > 2000) {
-                                    this.proximityPrompt = true;
-                                }
-                                if (faceFirstSeen && Date.now() - faceFirstSeen > 15000) {
-                                    this.faceStuck = true;
-                                }
-                                if (faceFirstSeen && Date.now() - faceFirstSeen > 20000) {
-                                    this.verifyFace(canvas);
-                                    return;
-                                }
-                            } else if (stableFrames >= 5) {
+                            if (stableFrames >= 5) {
                                 this.verifyFace(canvas);
                                 return;
                             }
@@ -334,26 +298,6 @@
                         });
                     };
                     requestAnimationFrame(detect);
-                },
-
-                checkProximity(result) {
-                    if (this.livenessPassed || this.matched) return;
-
-                    const box = result.detection.box;
-                    const w = box.width;
-                    const cx = box.x + w / 2;
-
-                    if (this.minFaceW === null || w < this.minFaceW) this.minFaceW = w;
-                    if (this.maxFaceW === null || w > this.maxFaceW) this.maxFaceW = w;
-                    if (this.minFaceX === null || cx < this.minFaceX) this.minFaceX = cx;
-                    if (this.maxFaceX === null || cx > this.maxFaceX) this.maxFaceX = cx;
-
-                    const widthRatio = this.maxFaceW / this.minFaceW;
-                    const moveX = this.maxFaceX - this.minFaceX;
-
-                    if (widthRatio > 1.08 || moveX > 20) {
-                        this.livenessPassed = true;
-                    }
                 },
 
                 async verifyFace(canvas) {
@@ -410,12 +354,6 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
-                    this.livenessPassed = false;
-                    this.minFaceW = null;
-                    this.maxFaceW = null;
-                    this.minFaceX = null;
-                    this.maxFaceX = null;
-                    this.proximityPrompt = false;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

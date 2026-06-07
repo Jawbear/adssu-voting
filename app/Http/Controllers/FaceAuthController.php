@@ -124,7 +124,7 @@ class FaceAuthController extends Controller
             return response()->json(['success' => false, 'message' => 'No face registered. Please re-register your face.'], 422);
         }
 
-        $match = $this->aws->searchFace($request->image, 95.0);
+        $match = $this->aws->searchFace($request->image, 99.0);
         if (!$match) {
             return response()->json(['success' => false, 'message' => 'Face does not match. Please try again.']);
         }

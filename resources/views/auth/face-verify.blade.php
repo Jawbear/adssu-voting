@@ -195,6 +195,9 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
+                livenessPassed: false,
+                minW: null,
+                maxW: null,
                 faceStuck: false,
 
                 init() {
@@ -232,6 +235,9 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
+                    this.livenessPassed = false;
+                    this.minW = null;
+                    this.maxW = null;
                     this.faceStuck = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
@@ -283,7 +289,14 @@
                             this.noFaceDetected = false;
                             stableFrames++;
 
-                            if (stableFrames >= 5) {
+                            const w = result.detection.box.width;
+                            if (this.minW === null || w < this.minW) this.minW = w;
+                            if (this.maxW === null || w > this.maxW) this.maxW = w;
+                            if (this.maxW / this.minW > 1.03) {
+                                this.livenessPassed = true;
+                            }
+
+                            if (this.livenessPassed && stableFrames >= 5) {
                                 this.verifyFace(canvas);
                                 return;
                             }
@@ -352,6 +365,9 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
+                    this.livenessPassed = false;
+                    this.minW = null;
+                    this.maxW = null;
                     this.faceStuck = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);

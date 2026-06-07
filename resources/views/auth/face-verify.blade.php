@@ -267,8 +267,6 @@
                     const options = new faceapi.TinyFaceDetectorOptions({ inputSize: 320, scoreThreshold: 0.5 });
                     let stableFrames = 0;
                     let scanStart = Date.now();
-                    let prevCenter = null;
-                    let movementFrames = 0;
                     const detect = () => {
                         if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
@@ -322,24 +320,32 @@
                             stableFrames++;
 
                             const box = result.detection.box;
-                            const cx = box.x + box.width / 2;
-                            const cy = box.y + box.height / 2;
-
-                            if (prevCenter) {
-                                const dist = Math.sqrt((cx - prevCenter.x) ** 2 + (cy - prevCenter.y) ** 2);
-                                if (dist > 1.0) movementFrames++;
-                            }
-                            prevCenter = { x: cx, y: cy };
 
                             if (stableFrames >= 5) {
-                                if (movementFrames < 2) {
-                                    this.scanningTimeout = true;
-                                    this.scanning = false;
-                                    this.streamActive = false;
-                                    this.stopStream();
-                                    this.showError('Liveness check failed — static image detected. Use your actual face.');
-                                    return;
-                                }
+                                // single-frame skin texture check — printed photos are smooth, real skin has texture
+                                try {
+                                    const fd = ctx.getImageData(
+                                        Math.floor(box.x), Math.floor(box.y),
+                                        Math.floor(box.width), Math.floor(box.height)
+                                    ).data;
+                                    let sum = 0, sumSq = 0, count = 0;
+                                    for (let i = 0; i < fd.length; i += 4) {
+                                        const gray = 0.299 * fd[i] + 0.587 * fd[i+1] + 0.114 * fd[i+2];
+                                        sum += gray; sumSq += gray * gray; count++;
+                                    }
+                                    const mean = sum / count;
+                                    const variance = sumSq / count - mean * mean;
+                                    const std = Math.sqrt(variance);
+                                    if (std < 30) {
+                                        this.scanningTimeout = true;
+                                        this.scanning = false;
+                                        this.streamActive = false;
+                                        this.stopStream();
+                                        this.showError('Liveness check failed — printed photo detected. Use your actual face.');
+                                        return;
+                                    }
+                                } catch (_) {}
+
                                 this.verifyFace(canvas);
                                 return;
                             }

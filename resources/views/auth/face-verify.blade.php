@@ -137,6 +137,13 @@
                             <span class="text-amber-200 text-[10px] sm:text-xs font-semibold">No face detected — position your face in the frame</span>
                         </div>
                     </div>
+
+                    <div x-show="blinkPrompt" x-cloak
+                        class="absolute bottom-14 sm:bottom-16 left-1/2 -translate-x-1/2 z-20 fade-in">
+                        <div class="bg-indigo-900/80 backdrop-blur-md rounded-full px-3 sm:px-4 py-1.5 sm:py-2 border border-indigo-400/30">
+                            <span class="text-indigo-200 text-[10px] sm:text-xs font-semibold">Blink to verify you're a real person</span>
+                        </div>
+                    </div>
                 </div>
 
                 <canvas id="canvas"></canvas>
@@ -183,6 +190,11 @@
                 noFaceDetected: false,
                 scanningInProgress: false,
                 consecutiveFails: 0,
+                motionPassed: false,
+                motionPassedAt: 0,
+                blinkDetected: false,
+                blinkStarted: null,
+                blinkPrompt: false,
 
                 init() {
                     this._loadModels();
@@ -193,10 +205,10 @@
                         this.loadProgress = 1;
                         const modelPath = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1/model';
                         await faceapi.nets.tinyFaceDetector.loadFromUri(modelPath);
+                        await faceapi.nets.faceLandmark68TinyNet.loadFromUri(modelPath);
                         this.loadProgress = 4;
                         this.modelsLoaded = true;
 
-                        // Warmup: compile WebGL shader
                         setTimeout(() => {
                             try {
                                 const w = document.createElement('canvas');
@@ -216,6 +228,11 @@
                     this.matched = false;
                     this.consecutiveFails = 0;
                     this.noFaceDetected = false;
+                    this.motionPassed = false;
+                    this.motionPassedAt = 0;
+                    this.blinkDetected = false;
+                    this.blinkStarted = null;
+                    this.blinkPrompt = false;
                     try {
                         this.stream = await navigator.mediaDevices.getUserMedia({
                             video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
@@ -252,7 +269,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
 
-                        faceapi.detectSingleFace(canvas, options).then(result => {
+                        faceapi.detectSingleFace(canvas, options).withFaceLandmarks().then(result => {
                             if (this.matched || this.scanningTimeout || !this.streamActive) return;
 
                             if (!result) {
@@ -262,6 +279,21 @@
                             }
 
                             this.noFaceDetected = false;
+
+                            if (!this.motionPassed) {
+                                this.runMotionCheck(video, () => requestAnimationFrame(detect));
+                                return;
+                            }
+
+                            if (!this.blinkDetected) {
+                                if (this.motionPassedAt && Date.now() - this.motionPassedAt > 4000) {
+                                    this.blinkPrompt = true;
+                                }
+                                this.checkBlink(result);
+                                requestAnimationFrame(detect);
+                                return;
+                            }
+
                             this.verifyFace(canvas);
                         }).catch(() => {
                             if (!this.matched && !this.scanningTimeout && this.streamActive) {
@@ -272,36 +304,67 @@
                     requestAnimationFrame(detect);
                 },
 
-                async verifyFace() {
-                    try {
-                        const video = document.getElementById('video');
-
-                        // Motion check
-                        const tc = document.createElement('canvas');
-                        tc.width = 80; tc.height = 60;
-                        const tcx = tc.getContext('2d');
-                        tcx.drawImage(video, 0, 0, 80, 60);
-                        const f1 = tcx.getImageData(0, 0, 80, 60).data;
-                        await new Promise(r => setTimeout(r, 150));
+                runMotionCheck(video, callback) {
+                    const tc = document.createElement('canvas');
+                    tc.width = 80; tc.height = 60;
+                    const tcx = tc.getContext('2d');
+                    tcx.drawImage(video, 0, 0, 80, 60);
+                    const f1 = tcx.getImageData(0, 0, 80, 60).data;
+                    setTimeout(() => {
                         tcx.drawImage(video, 0, 0, 80, 60);
                         const f2 = tcx.getImageData(0, 0, 80, 60).data;
                         let diff = 0;
                         for (let i = 0; i < f1.length; i += 4) diff += Math.abs(f1[i] - f2[i]);
-                        if (diff < 5000) {
+                        if (diff >= 5000) {
+                            this.motionPassed = true;
+                            this.motionPassedAt = Date.now();
+                        } else {
                             this.consecutiveFails++;
                             if (this.consecutiveFails >= 5) {
-                                this.scanningTimeout = true; this.scanning = false;
-                            } else {
-                                requestAnimationFrame(() => this.startFastScan());
+                                this.scanningTimeout = true;
+                                this.scanning = false;
+                                return;
                             }
-                            return;
                         }
+                        callback();
+                    }, 150);
+                },
 
-                        // Capture frame and send to server for AWS Rekognition
-                        const c = document.createElement('canvas');
-                        c.width = 640; c.height = 480;
-                        c.getContext('2d').drawImage(video, 0, 0, 640, 480);
-                        const imageData = c.toDataURL('image/jpeg', 0.85);
+                checkBlink(result) {
+                    const landmarks = result.landmarks;
+                    if (!landmarks) return;
+
+                    const leftEye = landmarks.getLeftEye();
+                    const rightEye = landmarks.getRightEye();
+                    const leftEAR = this.eyeAspectRatio(leftEye);
+                    const rightEAR = this.eyeAspectRatio(rightEye);
+                    const avgEAR = (leftEAR + rightEAR) / 2;
+
+                    if (avgEAR < 0.2) {
+                        if (!this.blinkStarted) {
+                            this.blinkStarted = Date.now();
+                        } else if (Date.now() - this.blinkStarted > 150) {
+                            this.blinkDetected = true;
+                        }
+                    } else {
+                        this.blinkStarted = null;
+                    }
+                },
+
+                eyeAspectRatio(eye) {
+                    const a = this.dist(eye[1], eye[5]);
+                    const b = this.dist(eye[2], eye[4]);
+                    const c = this.dist(eye[0], eye[3]);
+                    return (a + b) / (2 * c);
+                },
+
+                dist(p1, p2) {
+                    return Math.sqrt((p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2);
+                },
+
+                async verifyFace(canvas) {
+                    try {
+                        const imageData = canvas.toDataURL('image/jpeg', 0.85);
 
                         const response = await fetch('{{ route('login.face.verify') }}', {
                             method: 'POST',
@@ -353,6 +416,11 @@
                     this.scanning = false;
                     this.scanningInProgress = false;
                     this.noFaceDetected = false;
+                    this.motionPassed = false;
+                    this.motionPassedAt = 0;
+                    this.blinkDetected = false;
+                    this.blinkStarted = null;
+                    this.blinkPrompt = false;
                     this.hideError();
                     setTimeout(() => this.startCamera(), 100);
                 },

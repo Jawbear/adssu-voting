@@ -14,41 +14,43 @@ class SendElectionNotifications extends Command
     public function handle(NotificationService $notifier)
     {
         $today = now()->startOfDay();
-        $yesterday = now()->subDay()->startOfDay();
         $tomorrow = now()->addDay()->startOfDay();
         $sent = 0;
 
-        // Notify for auto-activated elections (start_date was yesterday or today)
+        // Notify for active elections that have NOT yet sent activation notice
+        // but whose start_date has already passed (auto-activated or late manual)
         $activated = Election::where('status', 'active')
-            ->where(function ($q) use ($today, $yesterday) {
-                $q->whereDate('start_date', $today)->orWhereDate('start_date', $yesterday);
-            })
+            ->whereNull('activated_notified_at')
+            ->where('start_date', '<=', $today)
             ->get();
 
         foreach ($activated as $election) {
-            $notifier->sendElectionActivated($election);
+            $election->update(['activated_notified_at' => now()]);
+            $notifier->sendElectionActivated($election->load('programs'));
             $sent++;
         }
 
-        // Notify for auto-closed elections (end_date was yesterday or today)
+        // Notify for closed elections that have NOT yet sent results notice
+        // but whose end_date has already passed
         $closed = Election::where('status', 'closed')
-            ->where(function ($q) use ($today, $yesterday) {
-                $q->whereDate('end_date', $today)->orWhereDate('end_date', $yesterday);
-            })
+            ->whereNull('results_notified_at')
+            ->where('end_date', '<', $today)
             ->get();
 
         foreach ($closed as $election) {
-            $notifier->sendResultsPublished($election);
+            $election->update(['results_notified_at' => now()]);
+            $notifier->sendResultsPublished($election->load('programs'));
             $sent++;
         }
 
-        // Closing-soon reminders (elections closing tomorrow)
+        // Closing-soon reminders (elections closing tomorrow) — only if already activated-notified
         $closingSoon = Election::where('status', 'active')
+            ->whereNotNull('activated_notified_at')
             ->whereDate('end_date', $tomorrow)
             ->get();
 
         foreach ($closingSoon as $election) {
-            $notifier->sendElectionClosingSoon($election);
+            $notifier->sendElectionClosingSoon($election->load('programs'));
             $sent++;
         }
 

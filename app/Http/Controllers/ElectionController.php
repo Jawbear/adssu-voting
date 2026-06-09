@@ -15,7 +15,6 @@ class ElectionController extends Controller
         $user = auth()->user();
 
         if ($user->isVoter()) {
-            // Only show active elections that the voter's program has access to
             $elections = Election::with('programs')->where('status', 'active')
                 ->orderBy('created_at', 'desc')
                 ->get()
@@ -50,9 +49,16 @@ class ElectionController extends Controller
             'status' => 'pending',
         ]);
 
-        // Attach selected programs (if any — empty means open to all)
         if ($request->program_ids) {
             $election->programs()->attach($request->program_ids);
+        }
+
+        // If the election starts today, activate and notify immediately
+        $today = now()->startOfDay();
+        if ($election->start_date <= $today && $election->end_date >= $today) {
+            $election->update(['status' => 'active', 'activated_notified_at' => now()]);
+            $notifier = app(NotificationService::class);
+            $notifier->sendElectionActivated($election->fresh()->load('programs'));
         }
 
         AuditLog::log('election.created', 'Created election: ' . $election->title, $election);
@@ -83,16 +89,16 @@ class ElectionController extends Controller
 
         $election->update($request->only('title', 'description', 'start_date', 'end_date', 'status'));
 
-        // Sync programs (empty array = open to all)
         $election->programs()->sync($request->program_ids ?? []);
 
-        // Send email notifications on status change
         if ($originalStatus !== $election->status) {
             $notifier = app(NotificationService::class);
-            if ($election->status === 'active') {
-                $notifier->sendElectionActivated($election);
-            } elseif ($election->status === 'closed') {
-                $notifier->sendResultsPublished($election);
+            if ($election->status === 'active' && !$election->activated_notified_at) {
+                $election->update(['activated_notified_at' => now()]);
+                $notifier->sendElectionActivated($election->fresh()->load('programs'));
+            } elseif ($election->status === 'closed' && !$election->results_notified_at) {
+                $election->update(['results_notified_at' => now()]);
+                $notifier->sendResultsPublished($election->fresh()->load('programs'));
             }
         }
 

@@ -432,9 +432,8 @@
 <h2>A. System Architecture Diagram</h2>
 
 <div class="screenshot-box">
-    <div class="placeholder-text">[System Architecture Diagram – See Appendix]<br>
-    Diagram showing: Client Browser → Web Server (Laravel) → Application Logic → Database (MySQL)<br>
-    With external services: Brevo API (Email), Google OAuth, jsDelivr CDN (face-api.js models)</div>
+    <div class="placeholder-text">[See Appendix A.1 – System Architecture Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.1 into app.diagrams.net (Arrange → Insert → Advanced → Mermaid)</div>
 </div>
 <p class="footer-note">Figure 2.1 – System Architecture Overview</p>
 
@@ -522,9 +521,8 @@
 <h2>B. Use Case Diagram</h2>
 
 <div class="screenshot-box">
-    <div class="placeholder-text">[Use Case Diagram – See Appendix]<br>
-    Actors: Guest, Voter, Administrator, Super Administrator<br>
-    Use Cases: Register, Login with Face, Manage Elections, Manage Users, Vote, View Results, etc.</div>
+    <div class="placeholder-text">[See Appendix A.2 – Use Case Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.2 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 3.1 – Use Case Diagram</p>
 
@@ -670,10 +668,8 @@
 
 <h3>Sequence Diagram 1: User Registration</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – User Registration]<br>
-    Guest → RegisterForm → AuthController → sendOTP() → Brevo API → Email<br>
-    Guest → OTPForm → AuthController → verifyOTP() → Database<br>
-    Guest → FaceRegisterForm → FaceAuthController → register() → Database → Auto-login</div>
+    <div class="placeholder-text">[See Appendix A.3 – Registration Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.3 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.1 – User Registration Sequence</p>
 
@@ -681,10 +677,8 @@
 
 <h3>Sequence Diagram 2: Login with Face Verification</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – Login with Face Verification]<br>
-    Voter → LoginForm → AuthController → validateCredentials() → Users table<br>
-    AuthController → FaceVerifyForm (if voter with face_embedding)<br>
-    Voter → FaceVerifyForm → FaceAuthController → compareEmbeddings() → Users table → Login</div>
+    <div class="placeholder-text">[See Appendix A.4 – Face Login Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.4 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.2 – Login with Face Verification Sequence</p>
 
@@ -692,9 +686,8 @@
 
 <h3>Sequence Diagram 3: Cast Vote</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – Cast Vote]<br>
-    Voter → BallotPage → ElectionController → showBallot() → Database (positions, candidates)<br>
-    Voter → SubmitVote → VoteController → submitVote() → Database (votes table) → Receipt</div>
+    <div class="placeholder-text">[See Appendix A.5 – Cast Vote Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.5 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.3 – Cast Vote Sequence</p>
 
@@ -702,10 +695,8 @@
 
 <h3>Sequence Diagram 4: Manage Election (Admin)</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – Manage Election]<br>
-    Admin → CreateElectionForm → ElectionController → store() → Database → Redirect<br>
-    Admin → EditElectionForm → ElectionController → update() → Database → Redirect<br>
-    Admin → DeleteElection → ElectionController → destroy() → Database → Redirect</div>
+    <div class="placeholder-text">[See Appendix A.6 – Manage Election Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.6 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.4 – Manage Election Sequence</p>
 
@@ -713,11 +704,8 @@
 
 <h3>Sequence Diagram 5: Manage Users (Super Admin)</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – Manage Users]<br>
-    SuperAdmin → UserIndex → UserController → index() → Database → User List<br>
-    SuperAdmin → CreateUserForm → UserController → store() → Database → Redirect<br>
-    SuperAdmin → EditUserForm → UserController → update() → Database → Redirect<br>
-    SuperAdmin → DeleteUser → UserController → destroy() → Database → Redirect</div>
+    <div class="placeholder-text">[See Appendix A.7 – Manage Users Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.7 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.5 – Manage Users Sequence</p>
 
@@ -725,9 +713,8 @@
 
 <h3>Sequence Diagram 6: View Results</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – View Results]<br>
-    User → ResultsIndex → VoteController → results() → Database (elections, votes) → Results List<br>
-    User → ResultsDetail → VoteController → showResults() → Database → Results with stats</div>
+    <div class="placeholder-text">[See Appendix A.8 – View Results Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.8 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.6 – View Results Sequence</p>
 
@@ -735,11 +722,8 @@
 
 <h3>Sequence Diagram 7: Google Sign-In</h3>
 <div class="screenshot-box">
-    <div class="placeholder-text">[Sequence Diagram – Google Sign-In]<br>
-    Guest → LoginPage → Google OAuth → GoogleCallback → AuthController<br>
-    AuthController → checkDomain() → if new: OTP flow → Face Register → Login<br>
-    AuthController → if existing with face: Face Verify → Login<br>
-    AuthController → if existing without face: Direct Login</div>
+    <div class="placeholder-text">[See Appendix A.9 – Google Sign-In Sequence Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.9 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 4.7 – Google Sign-In Sequence</p>
 
@@ -919,14 +903,8 @@
 <h3>Entity Relationship Diagram</h3>
 
 <div class="screenshot-box">
-    <div class="placeholder-text">[Entity Relationship Diagram – See Appendix]<br>
-    Showing all 9 tables with primary keys, foreign keys, and relationships:<br>
-    users (1) ──→ (N) votes<br>
-    programs (1) ──→ (N) users<br>
-    elections (1) ──→ (N) positions ──→ (1) candidates<br>
-    elections (1) ──→ (N) votes<br>
-    elections (N) ──→ (M) programs (via election_program pivot)<br>
-    users (1) ──→ (N) audit_logs</div>
+    <div class="placeholder-text">[See Appendix A.10 – ERD Diagram Prompt]<br>
+    Paste the Mermaid code from Appendix A.10 into app.diagrams.net</div>
 </div>
 <p class="footer-note">Figure 5.1 – Entity Relationship Diagram</p>
 
@@ -1510,6 +1488,415 @@ public function index(Request $request)
     <li>An audit log entry is created to record the deletion.</li>
     <li>The user is redirected with a success message.</li>
 </ol>
+</div>
+
+<!-- ============================================================ -->
+<!-- APPENDIX A – DIAGRAM PROMPTS FOR APP.DIAGRAMS.NET -->
+<!-- ============================================================ -->
+<div class="chapter-title">
+    <div class="chap-num">APPENDIX A</div>
+    <h1>DIAGRAM PROMPTS FOR APP.DIAGRAMS.NET</h1>
+</div>
+
+<div class="content">
+
+<p><strong>How to use:</strong> Open <a href="https://app.diagrams.net">app.diagrams.net</a>, click <strong>Arrange → Insert → Advanced → Mermaid</strong>, paste the code below, and click <strong>Insert</strong>. Each diagram can be further styled using the draw.io formatting tools.</p>
+
+<h2>A.1 – System Architecture Diagram</h2>
+<p><em>Corresponds to Figure 2.1</em></p>
+<pre>graph TD
+    subgraph Client["Client Browser"]
+        UI["HTML / CSS / JS (Blade)"]
+        FA["face-api.js (TinyFaceDetector)"]
+        AX["Alpine.js"]
+    end
+    subgraph Server["Laravel Web Server"]
+        RT["Router (web.php)"]
+        MW["Middleware (auth, role)"]
+        CTRL["Controllers"]
+        SVC["Services"]
+        BL["Blade Views"]
+    end
+    subgraph DB["MySQL Database"]
+        US["users"]
+        EL["elections"]
+        PO["positions"]
+        CA["candidates"]
+        VO["votes"]
+        PR["programs"]
+        EP["election_program"]
+        OT["otp_verifications"]
+        AL["audit_logs"]
+    end
+    subgraph EXT["External Services"]
+        BREVO["Brevo Email API"]
+        GOOGLE["Google OAuth 2.0"]
+        AWS["AWS Rekognition"]
+        CDN["jsDelivr CDN"]
+    end
+    UI -->|"HTTP Request"| RT
+    RT --> MW
+    MW --> CTRL
+    CTRL --> SVC
+    CTRL --> BL
+    SVC -->|"Eloquent ORM"| DB
+    CTRL -->|"Transactional Email"| BREVO
+    CTRL -->|"OAuth Callback"| GOOGLE
+    SVC -->|"IndexFaces / SearchFacesByImage"| AWS
+    FA -->|"Load Models"| CDN
+    style Client fill:#e1f5fe,stroke:#0288d1
+    style Server fill:#f3e5f5,stroke:#7b1fa2
+    style DB fill:#fff3e0,stroke:#e65100
+    style EXT fill:#e8f5e9,stroke:#2e7d32</pre>
+
+<h2>A.2 – Use Case Diagram</h2>
+<p><em>Corresponds to Figure 3.1</em></p>
+<pre>graph TD
+    subgraph System["ADSSU Online Voting System"]
+        UC1["Register Account"]
+        UC2["Login with Password"]
+        UC3["Login with Face"]
+        UC4["Cast Vote"]
+        UC5["View Results"]
+        UC6["Manage Elections"]
+        UC7["Manage Positions"]
+        UC8["Manage Candidates"]
+        UC9["Manage Users"]
+        UC10["View Audit Logs"]
+        UC11["Verify Receipt"]
+        UC12["Manage Profile"]
+        UC13["Forgot Password"]
+    end
+    Guest --> UC1
+    Guest --> UC11
+    Guest --> UC13
+    Voter --> UC2
+    Voter --> UC3
+    Voter --> UC4
+    Voter --> UC5
+    Voter --> UC12
+    Admin --> UC6
+    Admin --> UC7
+    Admin --> UC8
+    Admin --> UC10
+    Admin --> UC5
+    SuperAdmin --> UC6
+    SuperAdmin --> UC7
+    SuperAdmin --> UC8
+    SuperAdmin --> UC9
+    SuperAdmin --> UC10
+    SuperAdmin --> UC5
+    UC3 -.->|"extends"| UC2
+    style System fill:#f5f5f5,stroke:#333,stroke-width:2px
+    style Guest fill:#e1f5fe
+    style Voter fill:#fff3e0
+    style Admin fill:#f3e5f5
+    style SuperAdmin fill:#fce4ec</pre>
+
+<h2>A.3 – User Registration Sequence</h2>
+<p><em>Corresponds to Figure 4.1</em></p>
+<pre>sequenceDiagram
+    participant Guest
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+    participant Brevo as Brevo API
+
+    Guest->>Browser: Fill registration form
+    Browser->>Server: POST /register
+    Server->>Server: Validate input
+    Server->>DB: INSERT otp_verifications (hashed OTP, form_data)
+    Server->>Brevo: POST /smtp/email (OTP)
+    Brevo-->>Guest: OTP email
+    Guest->>Browser: Enter 6-digit OTP
+    Browser->>Server: POST /verify-otp
+    Server->>DB: SELECT otp_verifications WHERE email
+    Server->>Server: Hash::check(otp)
+    Server->>DB: DELETE otp_verifications (cleanup)
+    Server-->>Browser: Redirect to /face-register
+    Guest->>Browser: Position face for camera
+    Browser->>Browser: 5-frame stable detection<br>(TinyFaceDetector)
+    Guest->>Browser: Click "Capture Photo"
+    Browser->>Browser: Capture 3 frames at 300ms intervals
+    Browser->>Server: POST /register-face { images[] }
+    Server->>Server: FaceAuthController@register
+    Server->>Server: AWS Rekognition indexFaces()
+    Server->>DB: INSERT users (aws_face_ids)
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Auto-login → Dashboard</pre>
+
+<h2>A.4 – Face Login Sequence</h2>
+<p><em>Corresponds to Figure 4.2</em></p>
+<pre>sequenceDiagram
+    participant Voter
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+
+    Voter->>Browser: Enter username + password
+    Browser->>Server: POST /login
+    Server->>DB: SELECT users WHERE username
+    Server->>Server: Hash::check(password)
+    Server->>Server: Check $user->hasFace()
+    Server-->>Browser: Redirect to /face-verify
+    Browser->>Browser: Activate webcam
+    Browser->>Browser: 5-frame stable detection<br>(inputSize:320, scoreThreshold:0.5, 30s timeout)
+    Browser->>Server: POST /login/face { image }
+    Server->>Server: FaceAuthController@verify
+    Server->>Server: AWS Rekognition searchFace(99.0)
+    Server->>DB: SELECT user.aws_face_ids
+    Server->>Server: in_array(match.face_id, getFaceIds())
+    Server->>Server: Auth::login()
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect to Dashboard
+    Note over Voter,Browser: Admin / Super Admin bypass face step entirely</pre>
+
+<h2>A.5 – Cast Vote Sequence</h2>
+<p><em>Corresponds to Figure 4.3</em></p>
+<pre>sequenceDiagram
+    participant Voter
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+
+    Voter->>Browser: Select active election
+    Browser->>Server: GET /elections/{id}
+    Server->>DB: SELECT election + positions + candidates
+    DB-->>Server: Election data
+    Server-->>Browser: Render ballot
+    Voter->>Browser: Select candidates
+    Voter->>Browser: Click Submit
+    Browser->>Server: POST /elections/{id}/vote
+    Server->>DB: SELECT votes WHERE voter_id + election_id<br>(prevent double vote)
+    Server->>Server: Validate eligibility (program, status, dates)
+    Server->>DB: BEGIN TRANSACTION
+    Server->>DB: INSERT votes (voter_id, election_id, position_id, candidate_id)
+    Server->>DB: COMMIT
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Show receipt with encrypted token
+    Browser-->>Voter: Display voting receipt</pre>
+
+<h2>A.6 – Manage Election Sequence</h2>
+<p><em>Corresponds to Figure 4.4</em></p>
+<pre>sequenceDiagram
+    participant Admin
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+
+    Note over Admin,DB: Create Election
+    Admin->>Browser: Fill election form
+    Browser->>Server: POST /elections
+    Server->>Server: Validate input
+    Server->>DB: INSERT elections
+    Server->>DB: SYNC election_program (pivot)
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect to list
+
+    Note over Admin,DB: Update Election
+    Admin->>Browser: Edit election fields
+    Browser->>Server: PUT /elections/{id}
+    Server->>DB: UPDATE elections
+    Server->>DB: SYNC election_program
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect to list
+
+    Note over Admin,DB: Delete Election
+    Admin->>Browser: Click delete
+    Browser->>Server: DELETE /elections/{id}
+    Server->>DB: DELETE elections (CASCADE: positions,<br>candidates, votes, pivot)
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect to list</pre>
+
+<h2>A.7 – Manage Users Sequence</h2>
+<p><em>Corresponds to Figure 4.5</em></p>
+<pre>sequenceDiagram
+    participant SuperAdmin
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+
+    Note over SuperAdmin,DB: List Users
+    SuperAdmin->>Browser: Navigate to /users
+    Browser->>Server: GET /users
+    Server->>DB: SELECT users + programs
+    DB-->>Server: User list
+    Server-->>Browser: Render table with search
+
+    Note over SuperAdmin,DB: Create User
+    SuperAdmin->>Browser: Fill create form
+    Browser->>Server: POST /users
+    Server->>DB: INSERT users
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect with success
+
+    Note over SuperAdmin,DB: Update User
+    SuperAdmin->>Browser: Edit user fields
+    Browser->>Server: PUT /users/{id}
+    Server->>DB: UPDATE users
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect with success
+
+    Note over SuperAdmin,DB: Delete User
+    SuperAdmin->>Browser: Click delete
+    Browser->>Server: DELETE /users/{id}
+    Server->>Server: AWS Rekognition deleteFaces()
+    Server->>DB: DELETE users (CASCADE: votes)
+    Server->>DB: INSERT audit_logs
+    Server-->>Browser: Redirect with success</pre>
+
+<h2>A.8 – View Results Sequence</h2>
+<p><em>Corresponds to Figure 4.6</em></p>
+<pre>sequenceDiagram
+    participant User
+    participant Browser
+    participant Server as Laravel Server
+    participant DB as MySQL DB
+
+    Note over User,DB: Results List
+    User->>Browser: Navigate to results
+    Browser->>Server: GET /results
+    Server->>DB: SELECT elections (closed for voters,<br>all for admins)
+    DB-->>Server: Election list
+    Server-->>Browser: Render filtered list
+
+    Note over User,DB: Results Detail
+    User->>Browser: Select an election
+    Browser->>Server: GET /results/{id}
+    Server->>DB: SELECT election + positions<br>+ candidates + votes
+    Server->>Server: Compute per-candidate vote_pct,<br>pos_total, margin of victory
+    Server->>DB: SELECT COUNT eligible voters
+    Server->>Server: Compute turnout %
+    DB-->>Server: All data
+    Server-->>Browser: Render results with stats</pre>
+
+<h2>A.9 – Google Sign-In Sequence</h2>
+<p><em>Corresponds to Figure 4.7</em></p>
+<pre>sequenceDiagram
+    participant Guest
+    participant Browser
+    participant Server as Laravel Server
+    participant Google as Google OAuth
+    participant DB as MySQL DB
+
+    Guest->>Browser: Click "Sign In with Google"
+    Browser->>Server: GET /auth/google/redirect
+    Server->>Google: Redirect to OAuth consent
+    Google-->>Guest: Google login prompt
+    Guest->>Google: Authenticate &amp; authorize
+    Google-->>Server: Callback with code
+    Server->>Google: Exchange code for token
+    Server->>Google: GET user info (email, name)
+    Server->>Server: Check domain is @adssu.edu.ph
+
+    alt New user
+        Server-->>Browser: Redirect to OTP verification
+        Browser-->>Guest: Complete OTP + face registration
+    else Existing user with face
+        Server-->>Browser: Redirect to face verify
+        Browser-->>Guest: Complete face verification
+    else Existing user without face
+        Server->>Server: Direct login
+        Server-->>Browser: Redirect to Dashboard
+    end</pre>
+
+<h2>A.10 – Entity Relationship Diagram</h2>
+<p><em>Corresponds to Figure 5.1</em></p>
+<pre>erDiagram
+    users ||--o{ votes : "voter_id"
+    users }o--|| programs : "program_id"
+    elections ||--o{ positions : "election_id"
+    positions ||--o{ candidates : "position_id"
+    elections ||--o{ votes : "election_id"
+    positions ||--o{ votes : "position_id"
+    candidates ||--o{ votes : "candidate_id"
+    elections }o--o{ programs : "election_program"
+    users ||--o{ audit_logs : "user_id"
+
+    users {
+        bigint id PK
+        varchar username UK
+        varchar password
+        varchar full_name
+        varchar email UK
+        varchar student_id UK
+        bigint program_id FK
+        enum role
+        enum status
+        varchar google_id UK
+        varchar avatar
+        varchar session_token
+        json aws_face_ids
+        timestamp created_at
+        timestamp updated_at
+    }
+    elections {
+        bigint id PK
+        varchar title
+        text description
+        date start_date
+        date end_date
+        enum status
+        timestamp created_at
+        timestamp updated_at
+    }
+    positions {
+        bigint id PK
+        bigint election_id FK
+        varchar title
+        text description
+        int max_votes
+        int display_order
+        timestamp created_at
+    }
+    candidates {
+        bigint id PK
+        bigint position_id FK
+        varchar full_name
+        varchar party
+        text platform
+        varchar photo_url
+        timestamp created_at
+    }
+    votes {
+        bigint id PK
+        bigint voter_id FK
+        bigint election_id FK
+        bigint position_id FK
+        bigint candidate_id FK
+        timestamp voted_at
+    }
+    programs {
+        bigint id PK
+        varchar college
+        varchar name
+        varchar abbreviation
+    }
+    election_program {
+        bigint election_id PK FK
+        bigint program_id PK FK
+    }
+    otp_verifications {
+        bigint id PK
+        varchar email
+        varchar otp
+        text form_data
+        timestamp expires_at
+        timestamp created_at
+    }
+    audit_logs {
+        bigint id PK
+        bigint user_id FK
+        varchar action
+        text description
+        varchar subject_type
+        bigint subject_id
+        varchar ip_address
+        timestamp created_at
+    }</pre>
+
+<p class="footer-note">End of Appendix A — All diagrams are importable into app.diagrams.net via Arrange → Insert → Advanced → Mermaid.</p>
+
 </div>
 
 </body>

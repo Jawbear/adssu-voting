@@ -3,38 +3,66 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Services\NotificationService;
 
 class Election extends Model
 {
-    protected $fillable = ['title', 'description', 'start_date', 'end_date', 'status'];
+    protected $fillable = ['title', 'description', 'start_date', 'end_date', 'status', 'activated_notified_at', 'results_notified_at'];
 
     protected $casts = [
         'start_date' => 'date',
         'end_date' => 'date',
+        'activated_notified_at' => 'datetime',
+        'results_notified_at' => 'datetime',
     ];
 
     /**
      * Auto-close expired elections and auto-activate pending ones on every access.
+     * Sends notifications and marks notified_at columns to prevent duplicates.
      */
     protected static function booted()
     {
         static::retrieved(function () {
-            // Only run once per request
             if (app()->bound('elections_auto_status_checked')) return;
             app()->instance('elections_auto_status_checked', true);
 
             $today = now()->startOfDay();
+            $notifier = app(NotificationService::class);
 
-            // Auto-close: active elections past their end_date
-            static::where('status', 'active')
+            // Auto-close active elections past their end_date
+            $toClose = static::where('status', 'active')
                 ->where('end_date', '<', $today)
-                ->update(['status' => 'closed']);
+                ->whereNull('results_notified_at')
+                ->pluck('id');
 
-            // Auto-activate: pending elections that have reached their start_date
-            static::where('status', 'pending')
+            if ($toClose->isNotEmpty()) {
+                static::whereIn('id', $toClose)->update([
+                    'status' => 'closed',
+                    'results_notified_at' => now(),
+                ]);
+                $closed = static::whereIn('id', $toClose)->get();
+                foreach ($closed as $election) {
+                    $notifier->sendResultsPublished($election);
+                }
+            }
+
+            // Auto-activate pending elections that have reached their start_date
+            $toActivate = static::where('status', 'pending')
                 ->where('start_date', '<=', $today)
                 ->where('end_date', '>=', $today)
-                ->update(['status' => 'active']);
+                ->whereNull('activated_notified_at')
+                ->pluck('id');
+
+            if ($toActivate->isNotEmpty()) {
+                static::whereIn('id', $toActivate)->update([
+                    'status' => 'active',
+                    'activated_notified_at' => now(),
+                ]);
+                $activated = static::whereIn('id', $toActivate)->get();
+                foreach ($activated as $election) {
+                    $notifier->sendElectionActivated($election);
+                }
+            }
         });
     }
 
@@ -53,31 +81,21 @@ class Election extends Model
         return $this->belongsToMany(Program::class, 'election_program');
     }
 
-    /**
-     * Check if this election is open to all programs (no restriction).
-     */
     public function isOpenToAll()
     {
         return $this->programs()->count() === 0;
     }
 
-    /**
-     * Check if a user can access this election based on their program.
-     * Admins/super_admins always have access.
-     * If no programs are assigned, the election is open to everyone.
-     */
     public function isAccessibleBy(User $user)
     {
         if ($user->isAdminOrAbove()) {
             return true;
         }
 
-        // If no programs assigned, open to all
         if ($this->isOpenToAll()) {
             return true;
         }
 
-        // Check if the user's program is in the election's allowed programs
         if (!$user->program_id) {
             return false;
         }

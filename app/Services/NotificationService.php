@@ -11,12 +11,13 @@ class NotificationService
 {
     public function sendElectionActivated(Election $election): void
     {
+        $election->load('programs');
         $users = $this->getEligibleVoters($election);
         foreach ($users as $user) {
             $this->sendEmail(
                 $user->email,
                 $user->full_name,
-                '📢 New Election Open: ' . $election->title,
+                'New Election Open: ' . $election->title,
                 'emails.election-activated',
                 ['election' => $election, 'user' => $user, 'userName' => $user->full_name]
             );
@@ -25,12 +26,13 @@ class NotificationService
 
     public function sendElectionClosingSoon(Election $election): void
     {
+        $election->load('programs');
         $users = $this->getEligibleVoters($election);
         foreach ($users as $user) {
             $this->sendEmail(
                 $user->email,
                 $user->full_name,
-                '⏰ Reminder: ' . $election->title . ' closing soon',
+                'Reminder: ' . $election->title . ' closing soon',
                 'emails.election-closing',
                 ['election' => $election, 'user' => $user, 'userName' => $user->full_name]
             );
@@ -39,12 +41,13 @@ class NotificationService
 
     public function sendResultsPublished(Election $election): void
     {
+        $election->load('programs');
         $users = $this->getEligibleVoters($election);
         foreach ($users as $user) {
             $this->sendEmail(
                 $user->email,
                 $user->full_name,
-                '📊 Results Published: ' . $election->title,
+                'Results Published: ' . $election->title,
                 'emails.election-results',
                 ['election' => $election, 'user' => $user, 'userName' => $user->full_name]
             );
@@ -57,7 +60,7 @@ class NotificationService
             return User::where('role', 'voter')->where('status', 'active')->get();
         }
 
-        $programIds = $election->programs()->pluck('programs.id');
+        $programIds = $election->programs->pluck('id');
         return User::whereIn('program_id', $programIds)
             ->where('role', 'voter')
             ->where('status', 'active')
